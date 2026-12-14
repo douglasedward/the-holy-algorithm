@@ -1,4 +1,4 @@
-"""The upstream Bible texts: one pinned helloao file per translation.
+"""The upstream sources: one pinned helloao file per translation, and the Holy Algorithm data.
 
 Each file is pinned by the SHA-256 of its bytes, so a run is byte-reproducible and an
 upstream change fails `lamp ingest` instead of slipping in. helloao's own `sha256` field in
@@ -28,6 +28,10 @@ class Source:
     @property
     def url(self) -> str:
         return f"{HELLOAO_API}/{self.helloao_id}/complete.json"
+
+    @property
+    def cache_name(self) -> str:
+        return f"helloao/{self.helloao_id}.complete.json"
 
 
 # Editions chosen in unit 3 (2026-12-14). KJV is eng_kjv, which keeps the LORD/Lord
@@ -81,5 +85,85 @@ SOURCES: tuple[Source, ...] = (
             ("ROM.14.26", "ROM.16.27"),
         ),
         omitted=frozenset({"LUK.17.36", "ACT.8.37", "ACT.15.34", "ACT.24.7"}),
+    ),
+)
+
+
+# --- Holy Algorithm open data ----------------------------------------------------------
+
+ZENODO_API = "https://zenodo.org/api"
+
+
+@dataclass(frozen=True, slots=True)
+class DataFile:
+    """One file of a Zenodo record, pinned by the SHA-256 of its bytes."""
+
+    record: str
+    name: str
+    sha256: str
+
+    @property
+    def url(self) -> str:
+        return f"{ZENODO_API}/records/{self.record}/files/{self.name}/content"
+
+    @property
+    def cache_name(self) -> str:
+        return f"zenodo/{self.record}/{self.name}"
+
+
+@dataclass(frozen=True, slots=True)
+class Dataset:
+    """A pinned open dataset and the credit its license asks for."""
+
+    title: str
+    creator: str
+    homepage: str
+    version: str
+    doi: str
+    license: str
+    license_url: str
+    credit: str
+    """The credit line shown wherever the data is used (see ui-context.md)."""
+    topics: DataFile
+    topic_verses: DataFile
+    verse_meanings: DataFile
+    devotionals: DataFile
+
+    @property
+    def files(self) -> tuple[DataFile, ...]:
+        return (self.topics, self.topic_verses, self.verse_meanings, self.devotionals)
+
+
+_RECORD = "25138091"
+
+# Holy Algorithm Bible Topic Index and Verse Notes, v1.0 (Zenodo, CC BY 4.0). Only the
+# four CSV tables are used. Zenodo records are immutable, so a new upstream version is a
+# new record: review it, then update the record and the pins here.
+HOLY_ALGORITHM = Dataset(
+    title="Holy Algorithm Bible Topic Index and Verse Notes",
+    creator="Holy Algorithm",
+    homepage="https://holyalgorithm.app",
+    version="1.0",
+    doi="10.5281/zenodo.25138091",
+    license="CC BY 4.0",
+    license_url="https://creativecommons.org/licenses/by/4.0/",
+    credit="Topic data: Holy Algorithm (holyalgorithm.app), CC BY 4.0",
+    topics=DataFile(
+        _RECORD, "topics.csv", "bcf33817bcd0566bf1c68e4d8a95992f45de441940e32fe4dca144f30897018a"
+    ),
+    topic_verses=DataFile(
+        _RECORD,
+        "topic_verses.csv",
+        "cc720b6982cc0b34932442ad339278542c56d0b195273b49ed08b46c85fb5996",
+    ),
+    verse_meanings=DataFile(
+        _RECORD,
+        "verse_meanings.csv",
+        "07e5de114b42cdd5851967710f457935eef8ba11aa3769b87e29bca140ffe333",
+    ),
+    devotionals=DataFile(
+        _RECORD,
+        "devotionals.csv",
+        "96d83d1ff939dfb09c0e7d30f40dca350fa1b92a9a2783cbaa7a82b48740b94e",
     ),
 )

@@ -227,6 +227,53 @@ How the pipeline turns helloao's text into verses (unit 3, decided 2026-12-14).
   the source, its checksum and the remaps. The same pinned input always gives
   the same bytes.
 
+## Holy Algorithm Data
+
+How the pipeline turns the Holy Algorithm dataset into OSIS-keyed records
+(unit 4, decided 2026-12-14).
+
+- **Source, pinned:** Zenodo record 25138091 (v1.0,
+  DOI 10.5281/zenodo.25138091, CC BY 4.0). Only its four CSV tables are used:
+  `topics`, `topic_verses`, `verse_meanings` and `devotionals`. Each is pinned
+  by its SHA-256 in `pipeline/lamp/sources.py`. Zenodo records are immutable,
+  so a new upstream version is a new record and a deliberate re-pin.
+- **Parsing:** strict. UTF-8 with no byte-order mark, exactly the header in
+  the dataset's codebook, the field count on every row, and pydantic models
+  per row (page URLs must be on holyalgorithm.app). The cross-table rules also
+  fail the run:
+  - topic names are unique;
+  - every `topic_verses` topic exists;
+  - positions run 1..n;
+  - `verse_count` matches;
+  - devotional days run 1..n.
+- **Resolution (`lamp validate`):** a reference resolves when it parses, names
+  verses (not a whole chapter), and every verse it covers has text in BSB, KJV
+  and WEB. Verse 0, a verse past the end of its chapter and an omitted verse
+  all fail.
+  - The verses cited in each topic's answer prose are resolved the same way.
+  - Any `chapter:verse` in an answer that the citation pattern doesn't
+    recognize is itself reported, so a misspelled book can't slip through.
+- **Unresolved references fail the run.** `pipeline/out/report.json` is always
+  written: whether the run is ok, the count checked per table, and each
+  unresolved reference with its table, row, reason, and the translation and
+  verse at fault. Any entry fails the run, and the dataset isn't written (a
+  stale copy is removed). Nothing is dropped silently.
+- **Output:** `pipeline/out/holy_algorithm.json`:
+  - the `attribution`: title, creator, version, DOI, license, credit line, and
+    the pinned files;
+  - `topics`, each with its question, answer and URL, the answer's
+    `citations`, and its `verses` in position order;
+  - `verse_meanings` and `devotionals`, with all their text fields.
+  Every reference is `{ reference, osis, start, end }`: the display string as
+  published, the OSIS ID, and its first and last verse. So `PRO.3.5` joins to
+  `PRO.3.5-PRO.3.6` by containment. The same pinned input always gives the
+  same bytes.
+- **Tests without the network:** the four CSVs are committed byte for byte
+  under `pipeline/tests/fixtures/holy_algorithm/` (checked against the pins,
+  `-text` in `.gitattributes`), together with `versification.json`: each
+  translation's verse counts and omitted verses, with no text. Both are
+  written by `tests/fixtures/write_validation_fixtures.py`.
+
 ## Auth and Access Model
 
 - **App users:** no accounts, no auth, no IDs. The device owner is the only

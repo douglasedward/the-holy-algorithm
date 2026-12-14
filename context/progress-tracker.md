@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 4: Pipeline, Holy Algorithm data.
+- Unit 5: Pipeline, load and build.
 
 ## Completed
 
@@ -38,10 +38,20 @@ Update this file after every meaningful implementation change.
   - WEB's Romans doxology is moved to 16:25–27.
   - BSB `[’’]` and KJV `¶` are stripped.
   - A golden test covers Philippians 4. See "Bible Text" in `architecture.md`.
+- Unit 4, Holy Algorithm data (2026-12-14):
+  - `lamp ingest` also caches the four Zenodo CSVs (record 25138091, v1.0),
+    each pinned by SHA-256.
+  - `lamp validate` resolves all 755 references in BSB, KJV and WEB: 510
+    topic_verses, 100 verse_meanings and 30 devotionals rows, plus 115
+    citations in topic answers.
+  - It always writes `out/report.json`. It writes `out/holy_algorithm.json`
+    (start/end OSIS IDs and the CC BY attribution) only when every reference
+    resolves; otherwise the run fails.
+  - See "Holy Algorithm Data" in `architecture.md`.
 
 ## In Progress
 
-- None. Unit 4 is next.
+- None. Unit 5 is next.
 
 ## Next Up
 
@@ -53,17 +63,7 @@ first.
 1. **Monorepo scaffold.** Done; see Completed.
 2. **OSIS references.** Done; see Completed.
 3. **Pipeline: ingest and normalize Bible text.** Done; see Completed.
-4. **Pipeline: Holy Algorithm data.**
-   - Ingest the Zenodo CSVs (topics, topic_verses, verse_meanings,
-     devotionals). Use only this CC BY 4.0 data (the repo's `data/` folder);
-     `app/app-data.json` (their 61 topics, 30 situations and 42 sayings) has
-     no stated license.
-   - Don't depend on the `bible-verse-topics` package: it isn't published on
-     npm or PyPI (404 as of 2026-12-14).
-   - Normalize the references and validate them against the text, down to the
-     verse number. Store ranges as start/end OSIS IDs and join by containment,
-     so `Proverbs 3:5` joins to `Proverbs 3:5-6`.
-   - Emit `report.json` with the unresolved rows. Record the attribution.
+4. **Pipeline: Holy Algorithm data.** Done; see Completed.
 5. **Pipeline: load and build.**
    - Postgres schema through drizzle-kit (owned by `apps/api`).
    - `lamp load` writes the verses and books.
@@ -176,11 +176,6 @@ first.
   verse pieces (`Nevertheless ,`, `( which`, `‘ I`, `“No, ” he said`). The
   pipeline keeps the published text. Report them upstream, or add a pinned
   per-verse errata list like the WEB remap? Decide before unit 6 serves text.
-- **Unresolved references: fail or report?** `code-standards.md` says
-  validation failures fail the run; success criterion 1 says unresolvable
-  references are reported, not dropped. KJV/WEB versification differences
-  could make `lamp all` fail on Holy Algorithm rows, which have only been
-  checked against BSB verse counts. Decide in unit 4.
 - **ASV rows in the Accuracy Set.** 100 of its 300 `quote_verse` rows are ASV,
   which Lamp doesn't ingest. Skip and report them, or add ASV to the pipeline?
   Decide before unit 11.
@@ -192,6 +187,13 @@ first.
   the KJV has "LORD". Once unit 3 keeps the distinction, exact match fails
   unless the comparison ignores case or the errata covers those rows. Decide
   in unit 11.
+
+- **Scripture quoted in Holy Algorithm prose.** The topic answers and the
+  `meaning` fields quote short Scripture fragments (for example "My grace is
+  sufficient for you"). They are the dataset's commentary, not
+  pipeline-validated verse text. When units 6–7 serve them, present them only
+  as commentary, credited and never as a verse's text, or invariant 1 is
+  bypassed. Decide the presentation before unit 7.
 
 - **Which OpenAI models.** Which chat model for classification and fit
   scoring, and which embedding model (`text-embedding-3-small` is the likely
@@ -213,6 +215,20 @@ first.
   truthfully. Decide in unit 9.
 
 ## Architecture Decisions
+
+- **Holy Algorithm data, decided 2026-12-14 (unit 4; see "Holy Algorithm
+  Data" in `architecture.md`):**
+  - the source is Zenodo record 25138091 (v1.0), with the four CSVs pinned by
+    SHA-256;
+  - unresolved references are reported and fail the run. `report.json` is
+    always written, and the dataset only when every reference resolves. Since
+    the input is pinned, a failure can only follow a deliberate re-pin or a
+    pipeline change. A pinned allow-list can be added then if a row needs
+    accepting;
+  - a reference resolves only when every verse it covers has text in all three
+    translations;
+  - the verses cited in topic answers are resolved too, and stored as
+    `citations`.
 
 - **Bible text, decided 2026-12-14 (unit 3; see "Bible Text" in
   `architecture.md`):**

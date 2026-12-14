@@ -1,0 +1,2 @@
+# Upstream bytes, pinned by SHA-256: never convert line endings.
+pipeline/tests/fixtures/holy_algorithm/*.csv -text

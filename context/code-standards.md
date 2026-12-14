@@ -73,8 +73,11 @@
     the SHA-256 checksums recorded in `pipeline/lamp/sources.py`;
   - upstream records are parsed with strict pydantic models (unknown fields
     and block types fail), so a format change can't leak into verse text.
-- Tests never hit the network. Upstream input for tests is raw helloao
-  chapters cut from the pinned cache by `tests/fixtures/slice_helloao.py`.
+- Tests never hit the network. Upstream input for tests comes from the pinned
+  cache:
+  - raw helloao chapters, cut by `tests/fixtures/slice_helloao.py`;
+  - the Holy Algorithm CSVs, copied byte for byte (with the versification, no
+    verse text) by `tests/fixtures/write_validation_fixtures.py`.
   Golden files are reviewed pipeline output, written by
   `tests/fixtures/write_golden.py`.
 - One CLI entry point: `uv run lamp <step>`, with the steps `ingest`,

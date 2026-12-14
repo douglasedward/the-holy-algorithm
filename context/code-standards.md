@@ -69,8 +69,14 @@
   rows) and for every output.
 - Pipeline steps are pure functions plus thin I/O, and re-runnable:
   - the same inputs give byte-identical outputs;
-  - downloads are cached under `pipeline/.cache/` (gitignored) with their
-    checksums recorded.
+  - downloads are cached under `pipeline/.cache/` (gitignored), pinned by
+    the SHA-256 checksums recorded in `pipeline/lamp/sources.py`;
+  - upstream records are parsed with strict pydantic models (unknown fields
+    and block types fail), so a format change can't leak into verse text.
+- Tests never hit the network. Upstream input for tests is raw helloao
+  chapters cut from the pinned cache by `tests/fixtures/slice_helloao.py`.
+  Golden files are reviewed pipeline output, written by
+  `tests/fixtures/write_golden.py`.
 - One CLI entry point: `uv run lamp <step>`, with the steps `ingest`,
   `normalize`, `validate`, `load`, `embed`, `build-bible-db` and `pack`, and
   `all` to run them in order.

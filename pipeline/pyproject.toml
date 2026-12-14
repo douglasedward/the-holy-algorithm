@@ -3,7 +3,9 @@ name = "lamp"
 version = "0.1.0"
 description = "Lamp data pipeline: Bible text and Holy Algorithm open data to OSIS-keyed verses, Postgres, bible.db and data packs."
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pydantic>=2.14.4",
+]
 
 [project.scripts]
 lamp = "lamp.cli:main"
@@ -22,8 +24,9 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "UP", "B", "SIM", "RUF"]
-# The en dash is the display range separator ("Philippians 4:6–7").
-allowed-confusables = ["–"]
+# The en dash is the display range separator ("Philippians 4:6–7"). Curly single
+# quotes are Bible-text punctuation the normalizer matches on.
+allowed-confusables = ["–", "‘", "’"]
 
 [tool.mypy]
 strict = true

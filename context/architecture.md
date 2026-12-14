@@ -145,6 +145,52 @@ never calls those sources (invariant 5).
 - **Logs:** request metadata only (route, status, latency, tokens, cost, pack
   version). Never user text, IPs or device IDs.
 
+## Reference IDs
+
+Every verse, range and chapter is keyed by one ID format, used across Postgres,
+`bible.db`, packs, API URLs, MCP output and the app's saved verses.
+
+- **Shape:** OSIS-style dotted IDs, but with **USFM book codes** (the codes
+  helloao, API.Bible and Paratext use), not OSIS book names. So `PHP.4.6`,
+  not `Phil.4.6`. The docs say "OSIS ID" for short.
+- **Book table:** the 66-book Protestant canon in canonical order, with
+  chapter counts. BSB, KJV and WEB on helloao agree on the order and on all
+  1,189 chapters.
+- **Forms** (ID, then display):
+
+  | Form | ID | Display |
+  | ---- | -- | ------- |
+  | Verse | `PHP.4.6` | Philippians 4:6 |
+  | Same-chapter range | `PHP.4.6-PHP.4.7` | Philippians 4:6–7 |
+  | Cross-chapter range | `ISA.52.13-ISA.53.12` | Isaiah 52:13–53:12 |
+  | Chapter | `PSA.23` | Psalm 23 |
+  | Chapter range | `PSA.23-PSA.24` | Psalms 23–24 |
+  | Verse, one-chapter book | `JUD.1.24` | Jude 1:24 |
+  | Chapter, one-chapter book | `JUD.1` | Jude |
+
+- **Rules:**
+  - a range stays within one book;
+  - both ends of a range have the same granularity (verse or chapter);
+  - a range runs forward;
+  - a single verse or chapter is never written as a range;
+  - chapters run from 1 to the book's count;
+  - verses start at 1, so verse 0 is rejected and never widened to the
+    chapter.
+  Whether a verse exists in a translation (the last verse of a chapter,
+  omitted verses) isn't checked here. The pipeline checks it against the
+  text.
+- **Parsing people's input** (Holy Algorithm data, MCP arguments):
+  - book names are matched without regard to case, periods or spaces,
+    through the alias list (`Psalm`, `Psalms`, `Ps`, `1 Jn`, `I John`, the
+    USFM codes…);
+  - `:` or `.` separates chapter and verse;
+  - `-`, `–` or `—` marks a range.
+  In a one-chapter book a bare number is a verse (`Jude 24` is `JUD.1.24`),
+  and the bare name is the whole book (`Jude` is `JUD.1`).
+- **Containment:** a reference contains another when it's in the same book and
+  the other's span lies within its span. A chapter covers all its verses. This
+  is how `PRO.3.5` joins to `PRO.3.5-PRO.3.6`.
+
 ## Auth and Access Model
 
 - **App users:** no accounts, no auth, no IDs. The device owner is the only

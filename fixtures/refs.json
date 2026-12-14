@@ -1,0 +1,858 @@
+{
+  "description": "Shared fixture for @lamp/shared/refs (Vitest) and pipeline/lamp/refs.py (pytest). Both implementations must pass every case. See 'Reference IDs' in context/architecture.md.",
+  "books": [
+    {
+      "id": "GEN",
+      "name": "Genesis",
+      "chapters": 50,
+      "aliases": ["Ge", "Gn"]
+    },
+    {
+      "id": "EXO",
+      "name": "Exodus",
+      "chapters": 40,
+      "aliases": ["Exod", "Ex"]
+    },
+    {
+      "id": "LEV",
+      "name": "Leviticus",
+      "chapters": 27,
+      "aliases": ["Lv"]
+    },
+    {
+      "id": "NUM",
+      "name": "Numbers",
+      "chapters": 36,
+      "aliases": ["Nm", "Nb"]
+    },
+    {
+      "id": "DEU",
+      "name": "Deuteronomy",
+      "chapters": 34,
+      "aliases": ["Deut", "Dt"]
+    },
+    {
+      "id": "JOS",
+      "name": "Joshua",
+      "chapters": 24,
+      "aliases": ["Josh", "Jsh"]
+    },
+    {
+      "id": "JDG",
+      "name": "Judges",
+      "chapters": 21,
+      "aliases": ["Judg", "Jg"]
+    },
+    {
+      "id": "RUT",
+      "name": "Ruth",
+      "chapters": 4,
+      "aliases": ["Rth", "Ru"]
+    },
+    {
+      "id": "1SA",
+      "name": "1 Samuel",
+      "chapters": 31,
+      "aliases": ["1 Sam", "1 Sm"]
+    },
+    {
+      "id": "2SA",
+      "name": "2 Samuel",
+      "chapters": 24,
+      "aliases": ["2 Sam", "2 Sm"]
+    },
+    {
+      "id": "1KI",
+      "name": "1 Kings",
+      "chapters": 22,
+      "aliases": ["1 Kgs", "1 Kgdms"]
+    },
+    {
+      "id": "2KI",
+      "name": "2 Kings",
+      "chapters": 25,
+      "aliases": ["2 Kgs", "2 Kgdms"]
+    },
+    {
+      "id": "1CH",
+      "name": "1 Chronicles",
+      "chapters": 29,
+      "aliases": ["1 Chr", "1 Chron"]
+    },
+    {
+      "id": "2CH",
+      "name": "2 Chronicles",
+      "chapters": 36,
+      "aliases": ["2 Chr", "2 Chron"]
+    },
+    {
+      "id": "EZR",
+      "name": "Ezra",
+      "chapters": 10,
+      "aliases": []
+    },
+    {
+      "id": "NEH",
+      "name": "Nehemiah",
+      "chapters": 13,
+      "aliases": []
+    },
+    {
+      "id": "EST",
+      "name": "Esther",
+      "chapters": 10,
+      "aliases": ["Esth"]
+    },
+    {
+      "id": "JOB",
+      "name": "Job",
+      "chapters": 42,
+      "aliases": ["Jb"]
+    },
+    {
+      "id": "PSA",
+      "name": "Psalm",
+      "chapters": 150,
+      "aliases": ["Psalms", "Ps", "Pss"]
+    },
+    {
+      "id": "PRO",
+      "name": "Proverbs",
+      "chapters": 31,
+      "aliases": ["Prov", "Prv", "Pr"]
+    },
+    {
+      "id": "ECC",
+      "name": "Ecclesiastes",
+      "chapters": 12,
+      "aliases": ["Eccl", "Eccles", "Qoh"]
+    },
+    {
+      "id": "SNG",
+      "name": "Song of Solomon",
+      "chapters": 8,
+      "aliases": ["Song of Songs", "Song", "Sg", "Canticles"]
+    },
+    {
+      "id": "ISA",
+      "name": "Isaiah",
+      "chapters": 66,
+      "aliases": ["Is"]
+    },
+    {
+      "id": "JER",
+      "name": "Jeremiah",
+      "chapters": 52,
+      "aliases": ["Jr"]
+    },
+    {
+      "id": "LAM",
+      "name": "Lamentations",
+      "chapters": 5,
+      "aliases": ["La"]
+    },
+    {
+      "id": "EZK",
+      "name": "Ezekiel",
+      "chapters": 48,
+      "aliases": ["Ezek", "Eze"]
+    },
+    {
+      "id": "DAN",
+      "name": "Daniel",
+      "chapters": 12,
+      "aliases": ["Dn"]
+    },
+    {
+      "id": "HOS",
+      "name": "Hosea",
+      "chapters": 14,
+      "aliases": ["Ho"]
+    },
+    {
+      "id": "JOL",
+      "name": "Joel",
+      "chapters": 3,
+      "aliases": ["Jl"]
+    },
+    {
+      "id": "AMO",
+      "name": "Amos",
+      "chapters": 9,
+      "aliases": ["Am"]
+    },
+    {
+      "id": "OBA",
+      "name": "Obadiah",
+      "chapters": 1,
+      "aliases": ["Obad", "Ob"]
+    },
+    {
+      "id": "JON",
+      "name": "Jonah",
+      "chapters": 4,
+      "aliases": ["Jnh"]
+    },
+    {
+      "id": "MIC",
+      "name": "Micah",
+      "chapters": 7,
+      "aliases": ["Mi"]
+    },
+    {
+      "id": "NAM",
+      "name": "Nahum",
+      "chapters": 3,
+      "aliases": ["Nah", "Na"]
+    },
+    {
+      "id": "HAB",
+      "name": "Habakkuk",
+      "chapters": 3,
+      "aliases": ["Hb"]
+    },
+    {
+      "id": "ZEP",
+      "name": "Zephaniah",
+      "chapters": 3,
+      "aliases": ["Zeph", "Zp"]
+    },
+    {
+      "id": "HAG",
+      "name": "Haggai",
+      "chapters": 2,
+      "aliases": ["Hg"]
+    },
+    {
+      "id": "ZEC",
+      "name": "Zechariah",
+      "chapters": 14,
+      "aliases": ["Zech", "Zc"]
+    },
+    {
+      "id": "MAL",
+      "name": "Malachi",
+      "chapters": 4,
+      "aliases": ["Ml"]
+    },
+    {
+      "id": "MAT",
+      "name": "Matthew",
+      "chapters": 28,
+      "aliases": ["Matt", "Mt"]
+    },
+    {
+      "id": "MRK",
+      "name": "Mark",
+      "chapters": 16,
+      "aliases": ["Mk"]
+    },
+    {
+      "id": "LUK",
+      "name": "Luke",
+      "chapters": 24,
+      "aliases": ["Lk"]
+    },
+    {
+      "id": "JHN",
+      "name": "John",
+      "chapters": 21,
+      "aliases": ["Jn"]
+    },
+    {
+      "id": "ACT",
+      "name": "Acts",
+      "chapters": 28,
+      "aliases": ["Ac"]
+    },
+    {
+      "id": "ROM",
+      "name": "Romans",
+      "chapters": 16,
+      "aliases": ["Rm"]
+    },
+    {
+      "id": "1CO",
+      "name": "1 Corinthians",
+      "chapters": 16,
+      "aliases": ["1 Cor"]
+    },
+    {
+      "id": "2CO",
+      "name": "2 Corinthians",
+      "chapters": 13,
+      "aliases": ["2 Cor"]
+    },
+    {
+      "id": "GAL",
+      "name": "Galatians",
+      "chapters": 6,
+      "aliases": ["Ga"]
+    },
+    {
+      "id": "EPH",
+      "name": "Ephesians",
+      "chapters": 6,
+      "aliases": ["Ephes"]
+    },
+    {
+      "id": "PHP",
+      "name": "Philippians",
+      "chapters": 4,
+      "aliases": ["Phil"]
+    },
+    {
+      "id": "COL",
+      "name": "Colossians",
+      "chapters": 4,
+      "aliases": []
+    },
+    {
+      "id": "1TH",
+      "name": "1 Thessalonians",
+      "chapters": 5,
+      "aliases": ["1 Thess", "1 Thes"]
+    },
+    {
+      "id": "2TH",
+      "name": "2 Thessalonians",
+      "chapters": 3,
+      "aliases": ["2 Thess", "2 Thes"]
+    },
+    {
+      "id": "1TI",
+      "name": "1 Timothy",
+      "chapters": 6,
+      "aliases": ["1 Tim", "1 Tm"]
+    },
+    {
+      "id": "2TI",
+      "name": "2 Timothy",
+      "chapters": 4,
+      "aliases": ["2 Tim", "2 Tm"]
+    },
+    {
+      "id": "TIT",
+      "name": "Titus",
+      "chapters": 3,
+      "aliases": []
+    },
+    {
+      "id": "PHM",
+      "name": "Philemon",
+      "chapters": 1,
+      "aliases": ["Philem"]
+    },
+    {
+      "id": "HEB",
+      "name": "Hebrews",
+      "chapters": 13,
+      "aliases": []
+    },
+    {
+      "id": "JAS",
+      "name": "James",
+      "chapters": 5,
+      "aliases": ["Jm"]
+    },
+    {
+      "id": "1PE",
+      "name": "1 Peter",
+      "chapters": 5,
+      "aliases": ["1 Pet", "1 Pt"]
+    },
+    {
+      "id": "2PE",
+      "name": "2 Peter",
+      "chapters": 3,
+      "aliases": ["2 Pet", "2 Pt"]
+    },
+    {
+      "id": "1JN",
+      "name": "1 John",
+      "chapters": 5,
+      "aliases": []
+    },
+    {
+      "id": "2JN",
+      "name": "2 John",
+      "chapters": 1,
+      "aliases": []
+    },
+    {
+      "id": "3JN",
+      "name": "3 John",
+      "chapters": 1,
+      "aliases": []
+    },
+    {
+      "id": "JUD",
+      "name": "Jude",
+      "chapters": 1,
+      "aliases": []
+    },
+    {
+      "id": "REV",
+      "name": "Revelation",
+      "chapters": 22,
+      "aliases": ["Re", "Rv", "Revelations"]
+    }
+  ],
+  "format": [
+    {
+      "osis": "GEN.1.1",
+      "display": "Genesis 1:1"
+    },
+    {
+      "osis": "PHP.4.6",
+      "display": "Philippians 4:6"
+    },
+    {
+      "osis": "PHP.4.6-PHP.4.7",
+      "display": "Philippians 4:6–7"
+    },
+    {
+      "osis": "PHP.4.1-PHP.4.9",
+      "display": "Philippians 4:1–9"
+    },
+    {
+      "osis": "PHP.3.20-PHP.4.1",
+      "display": "Philippians 3:20–4:1"
+    },
+    {
+      "osis": "ISA.52.13-ISA.53.12",
+      "display": "Isaiah 52:13–53:12"
+    },
+    {
+      "osis": "PSA.23",
+      "display": "Psalm 23"
+    },
+    {
+      "osis": "PSA.23-PSA.24",
+      "display": "Psalms 23–24"
+    },
+    {
+      "osis": "GEN.1-GEN.3",
+      "display": "Genesis 1–3"
+    },
+    {
+      "osis": "PSA.34.18",
+      "display": "Psalm 34:18"
+    },
+    {
+      "osis": "PSA.119.105",
+      "display": "Psalm 119:105"
+    },
+    {
+      "osis": "1PE.5.7",
+      "display": "1 Peter 5:7"
+    },
+    {
+      "osis": "SNG.2.4",
+      "display": "Song of Solomon 2:4"
+    },
+    {
+      "osis": "LAM.3.22-LAM.3.23",
+      "display": "Lamentations 3:22–23"
+    },
+    {
+      "osis": "JUD.1.24",
+      "display": "Jude 1:24"
+    },
+    {
+      "osis": "JUD.1.24-JUD.1.25",
+      "display": "Jude 1:24–25"
+    },
+    {
+      "osis": "JUD.1",
+      "display": "Jude"
+    },
+    {
+      "osis": "3JN.1.4",
+      "display": "3 John 1:4"
+    },
+    {
+      "osis": "REV.22.21",
+      "display": "Revelation 22:21"
+    }
+  ],
+  "parse": [
+    {
+      "input": "Philippians 4:6-7",
+      "osis": "PHP.4.6-PHP.4.7"
+    },
+    {
+      "input": "Proverbs 3:5-6",
+      "osis": "PRO.3.5-PRO.3.6"
+    },
+    {
+      "input": "Psalm 103:12",
+      "osis": "PSA.103.12"
+    },
+    {
+      "input": "Psalm 34:12-22",
+      "osis": "PSA.34.12-PSA.34.22"
+    },
+    {
+      "input": "Psalms 23",
+      "osis": "PSA.23"
+    },
+    {
+      "input": "Psalm23",
+      "osis": "PSA.23"
+    },
+    {
+      "input": "Ps 23:1",
+      "osis": "PSA.23.1"
+    },
+    {
+      "input": "ps. 23:1",
+      "osis": "PSA.23.1"
+    },
+    {
+      "input": "PSALM 23:1",
+      "osis": "PSA.23.1"
+    },
+    {
+      "input": "  Philippians   4 : 6  ",
+      "osis": "PHP.4.6"
+    },
+    {
+      "input": "John 3.16",
+      "osis": "JHN.3.16"
+    },
+    {
+      "input": "Jn 3:16",
+      "osis": "JHN.3.16"
+    },
+    {
+      "input": "JHN.3.16",
+      "osis": "JHN.3.16"
+    },
+    {
+      "input": "1 John 1:9",
+      "osis": "1JN.1.9"
+    },
+    {
+      "input": "1John 1:9",
+      "osis": "1JN.1.9"
+    },
+    {
+      "input": "I John 1:9",
+      "osis": "1JN.1.9"
+    },
+    {
+      "input": "1 Jn 1:9",
+      "osis": "1JN.1.9"
+    },
+    {
+      "input": "III John 4",
+      "osis": "3JN.1.4"
+    },
+    {
+      "input": "2 Kgs 2:11",
+      "osis": "2KI.2.11"
+    },
+    {
+      "input": "Song of Songs 2:4",
+      "osis": "SNG.2.4"
+    },
+    {
+      "input": "Matthew 6:34",
+      "osis": "MAT.6.34"
+    },
+    {
+      "input": "Matthew 11:28",
+      "osis": "MAT.11.28"
+    },
+    {
+      "input": "Isaiah 41:10",
+      "osis": "ISA.41.10"
+    },
+    {
+      "input": "Isaiah 26:3",
+      "osis": "ISA.26.3"
+    },
+    {
+      "input": "Psalm 56:3",
+      "osis": "PSA.56.3"
+    },
+    {
+      "input": "Isaiah 52:13 - 53:12",
+      "osis": "ISA.52.13-ISA.53.12"
+    },
+    {
+      "input": "Genesis 1—3",
+      "osis": "GEN.1-GEN.3"
+    },
+    {
+      "input": "Jude 24",
+      "osis": "JUD.1.24"
+    },
+    {
+      "input": "Jude 24-25",
+      "osis": "JUD.1.24-JUD.1.25"
+    },
+    {
+      "input": "Jude",
+      "osis": "JUD.1"
+    },
+    {
+      "input": "Jude 1",
+      "osis": "JUD.1.1"
+    },
+    {
+      "input": "Philemon 1:6",
+      "osis": "PHM.1.6"
+    },
+    {
+      "input": "Obadiah 1:4",
+      "osis": "OBA.1.4"
+    },
+    {
+      "input": "Psalm 23:1-23:6",
+      "osis": "PSA.23.1-PSA.23.6"
+    },
+    {
+      "input": "Philippians 4:6-6",
+      "osis": "PHP.4.6"
+    },
+    {
+      "input": "Psalm 23-23",
+      "osis": "PSA.23"
+    },
+    {
+      "input": "Revelations 21:4",
+      "osis": "REV.21.4"
+    },
+    {
+      "input": "Psalm 23:1",
+      "osis": "PSA.23.1"
+    }
+  ],
+  "invalidOsis": [
+    {
+      "input": "",
+      "error": "syntax"
+    },
+    {
+      "input": "PHP",
+      "error": "syntax"
+    },
+    {
+      "input": "PHP 4:6",
+      "error": "syntax"
+    },
+    {
+      "input": " PHP.4.6",
+      "error": "syntax"
+    },
+    {
+      "input": "PHP.4.6-",
+      "error": "syntax"
+    },
+    {
+      "input": "PHP.4.6-7",
+      "error": "syntax"
+    },
+    {
+      "input": "PHP.4.07",
+      "error": "syntax"
+    },
+    {
+      "input": "PHP.٤.6",
+      "error": "syntax"
+    },
+    {
+      "input": "PHP.4.6-PHP.4.6",
+      "error": "syntax"
+    },
+    {
+      "input": "PSA.23-PSA.24.1",
+      "error": "syntax"
+    },
+    {
+      "input": "Phil.4.6",
+      "error": "unknown_book"
+    },
+    {
+      "input": "php.4.6",
+      "error": "unknown_book"
+    },
+    {
+      "input": "XYZ.1.1",
+      "error": "unknown_book"
+    },
+    {
+      "input": "PHP.0.1",
+      "error": "chapter_out_of_range"
+    },
+    {
+      "input": "PHP.5.1",
+      "error": "chapter_out_of_range"
+    },
+    {
+      "input": "PSA.151",
+      "error": "chapter_out_of_range"
+    },
+    {
+      "input": "PHP.4.0",
+      "error": "verse_out_of_range"
+    },
+    {
+      "input": "PHP.4.7-PHP.4.6",
+      "error": "reversed_range"
+    },
+    {
+      "input": "PSA.24-PSA.23",
+      "error": "reversed_range"
+    },
+    {
+      "input": "PHP.4.6-COL.1.1",
+      "error": "cross_book_range"
+    }
+  ],
+  "invalidReference": [
+    {
+      "input": "",
+      "error": "syntax"
+    },
+    {
+      "input": "   ",
+      "error": "syntax"
+    },
+    {
+      "input": "1",
+      "error": "syntax"
+    },
+    {
+      "input": "Genesis",
+      "error": "syntax"
+    },
+    {
+      "input": "John 3:16-",
+      "error": "syntax"
+    },
+    {
+      "input": "John 3-4:2",
+      "error": "syntax"
+    },
+    {
+      "input": "John 3:16; 4:1",
+      "error": "syntax"
+    },
+    {
+      "input": "John 3:16 KJV",
+      "error": "syntax"
+    },
+    {
+      "input": "Joſhua 1:1",
+      "error": "syntax"
+    },
+    {
+      "input": "Hezekiah 1:1",
+      "error": "unknown_book"
+    },
+    {
+      "input": "John 0:1",
+      "error": "chapter_out_of_range"
+    },
+    {
+      "input": "John 22:1",
+      "error": "chapter_out_of_range"
+    },
+    {
+      "input": "John 3:0",
+      "error": "verse_out_of_range"
+    },
+    {
+      "input": "Jude 0",
+      "error": "verse_out_of_range"
+    },
+    {
+      "input": "John 3:16-14",
+      "error": "reversed_range"
+    },
+    {
+      "input": "John 3-2",
+      "error": "reversed_range"
+    }
+  ],
+  "contains": [
+    {
+      "outer": "PRO.3.5-PRO.3.6",
+      "inner": "PRO.3.5",
+      "expected": true
+    },
+    {
+      "outer": "PRO.3.5-PRO.3.6",
+      "inner": "PRO.3.6",
+      "expected": true
+    },
+    {
+      "outer": "PRO.3.5-PRO.3.6",
+      "inner": "PRO.3.7",
+      "expected": false
+    },
+    {
+      "outer": "PRO.3.5",
+      "inner": "PRO.3.5-PRO.3.6",
+      "expected": false
+    },
+    {
+      "outer": "PHP.4.6",
+      "inner": "PHP.4.6",
+      "expected": true
+    },
+    {
+      "outer": "PHP.4",
+      "inner": "PHP.4.6-PHP.4.7",
+      "expected": true
+    },
+    {
+      "outer": "PHP.4",
+      "inner": "PHP.3.20-PHP.4.1",
+      "expected": false
+    },
+    {
+      "outer": "PHP.3.20-PHP.4.1",
+      "inner": "PHP.4.1",
+      "expected": true
+    },
+    {
+      "outer": "PHP.3.20-PHP.4.1",
+      "inner": "PHP.3.21",
+      "expected": true
+    },
+    {
+      "outer": "PHP.3.20-PHP.4.1",
+      "inner": "PHP.4.2",
+      "expected": false
+    },
+    {
+      "outer": "PHP.3.20-PHP.4.1",
+      "inner": "PHP.3",
+      "expected": false
+    },
+    {
+      "outer": "PSA.23-PSA.24",
+      "inner": "PSA.24.10",
+      "expected": true
+    },
+    {
+      "outer": "PSA.23-PSA.24",
+      "inner": "PSA.24",
+      "expected": true
+    },
+    {
+      "outer": "PSA.23.1",
+      "inner": "PSA.23",
+      "expected": false
+    },
+    {
+      "outer": "PHP.4.6",
+      "inner": "COL.4.6",
+      "expected": false
+    }
+  ]
+}

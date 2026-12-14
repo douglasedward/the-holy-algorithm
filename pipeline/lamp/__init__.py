@@ -1,0 +1,1 @@
+"""Lamp data pipeline."""

@@ -2,32 +2,62 @@
 
 ## Shape
 
+Two views, data flowing top to bottom. Build time is the pipeline, the only
+code that reads upstream sources. Runtime is everything that serves people and
+never calls those sources (invariant 5).
+
+**Build time**
+
 ```
-   bible.helloao.org (BSB, KJV, WEB)      Holy Algorithm open data (Zenodo, CC BY 4.0)
-                    \                         /
-              pipeline/  (Python, uv): ingest → normalize to OSIS → validate
-                    |                    |                      |
-   Postgres (Neon) + pgvector     versioned data packs      apps/mobile/assets/bible.db
-                    |              (Vercel CDN, immutable)            |
-         apps/api  (Hono on Vercel Functions)                         |
-          ├─ /v1/*      data API (ETag, Cache-Control)                |
-          ├─ /v1/match  free text → moderation + moment + search → refs |
-          ├─ /mcp       MCP server (verse tools)                      |
-          └─ /admin     content review → publish new pack version     |
-                    |                                                 |
-         apps/mobile  (Expo, iPhone) ── bundled bible.db + cached packs + /v1/match
+  bible.helloao.org              Holy Algorithm open data
+  BSB, KJV, WEB                  Zenodo, CC BY 4.0
+         │                              │
+         └──────────────┬───────────────┘
+                        ▼
+  pipeline/  (Python, uv)                               OpenAI
+  ingest → normalize to OSIS → validate        ◄─────── lamp embed (vectors)
+  → load → embed → build-bible-db → pack                lamp draft (content)
+                        │
+       ┌────────────────┼───────────────────────┐
+       ▼                ▼                       ▼
+  Postgres (Neon)   Vercel Blob + CDN       apps/mobile/assets/bible.db
+  + pgvector        /packs/{version}/*      bundled in the app binary,
+  verses, vectors,  immutable               updated with app releases
+  content drafts
+```
+
+**Runtime**
+
+```
+  ChatGPT, Claude,       apps/mobile  (Expo, iPhone)
+  other MCP clients      on device: bible.db (bundled, read-only),
+        │                lamp.db (user data, cached packs),
+        │                App Group storage → home screen widget
+        │                   │                            │
+        │ /mcp              │ /v1/* reads, /v1/match     │ pack files
+        ▼                   ▼                            ▼
+  apps/api  (Hono on Vercel Functions)            Vercel Blob + CDN
+  ├─ /mcp        public, read-only verse tools    /packs/{version}/*
+  ├─ /v1/*       read API, ETag, Cache-Control    immutable, cached forever
+  ├─ /v1/match   free text → OSIS refs only                 ▲
+  └─ /admin      review drafts → publish ───────────────────┘
+        │                          │
+        ▼                          ▼
+  Postgres (Neon) + pgvector     OpenAI: moderation, classify,
+  only through apps/api/src/db/  embed, score (/v1/match and the
+                                 MCP tools that share its limit)
 ```
 
 ## Stack
 
 | Layer | Technology | Role |
 | ----- | ---------- | ---- |
-| Monorepo | pnpm workspaces + Turborepo | Builds, tests and lints `apps/*` and `packages/*` with caching |
-| Lint and format (TypeScript) | Biome | Formats and lints `apps/*` and `packages/*`; enforces the import boundaries |
-| Pipeline | Python 3.12+, uv, pydantic, pytest, ruff | Ingest, normalize, validate, load Postgres, build `bible.db`, emit packs, compute embeddings |
+| Monorepo | pnpm workspaces + Turborepo, shared versions in the pnpm catalog (`pnpm-workspace.yaml`) | Builds, tests and lints `apps/*` and `packages/*` with caching. Internal packages (`@lamp/shared`) export TypeScript source; there is no build step between packages |
+| Lint and format (TypeScript) | Biome, plus a GritQL plugin (`biome/no-hex-colors.grit`) | Formats and lints TypeScript, JavaScript and JSON only (Markdown is left alone); enforces the `openai` import boundary and the raw-hex ban in `apps/mobile` outside `src/theme/tokens.ts` |
+| Pipeline | Python 3.12+, uv, pydantic, pytest, ruff, mypy (strict) | Ingest, normalize, validate, load Postgres, build `bible.db`, emit packs, compute embeddings |
 | Database | Postgres on Neon (through the Vercel Marketplace), pgvector | Canonical verse index, content, drafts, pack versions, counters |
 | DB access (TypeScript) | Drizzle ORM + drizzle-kit migrations, Neon serverless driver | Typed queries from the API |
-| API | Hono (TypeScript) on Vercel Functions | Data API, `/v1/match`, MCP server, admin pages |
+| API | Hono (TypeScript) on Vercel Functions; locally `@hono/node-server` run by `tsx` (dev only) | Data API, `/v1/match`, MCP server, admin pages. `src/index.ts` is the Vercel entry, `src/server.ts` the local dev server |
 | CDN and blobs | Vercel CDN; Vercel Blob for pack files | Immutable versioned packs; cache headers on API reads |
 | AI | OpenAI API, official `openai` SDK called directly (no gateway), behind a small adapter in `apps/api/src/ai/` | Classify free text into a moment; score search-found verses for fit; draft content in the pipeline (Python `openai` SDK) |
 | Embeddings | OpenAI embeddings (for example `text-embedding-3-small`; confirm in unit 9) | Verse vectors for retrieval, built by the pipeline, query embedded per request |

@@ -3,3 +3,24 @@ research_notes/
 .claude/settings.local.json
 CLAUDE.local.md
 .DS_Store
+
+# Node
+node_modules/
+.turbo/
+dist/
+coverage/
+.vercel/
+
+# Secrets: only the .env.example templates are committed
+.env
+.env.*
+!.env.example
+
+# Python pipeline
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+pipeline/.cache/
+pipeline/out/

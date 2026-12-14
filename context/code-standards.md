@@ -25,6 +25,8 @@
   - `pipeline/` (Python, outside the pnpm workspace, run by its own scripts and
     by CI).
 - Run tasks through Turborepo from the root: `pnpm turbo typecheck lint test`.
+- Shared dependency versions live in the pnpm catalog in `pnpm-workspace.yaml`;
+  packages depend on `catalog:`.
 - Each package declares its own scripts (`typecheck`, `lint`, `test`, `build`)
   and its dependencies. No hoisting tricks.
 - Workspace imports use the package name (`@lamp/shared`). Never import across
@@ -59,7 +61,7 @@
 ## Python (pipeline)
 
 - Python 3.12+, managed with uv (`uv sync`, `uv run`). Lockfile committed.
-- ruff for lint and format; pyright or mypy in strict mode for `lamp/`.
+- ruff for lint and format; mypy in strict mode for `lamp/` and `tests/`.
 - pydantic models for every external record (helloao chapters, Zenodo CSV
   rows) and for every output.
 - Pipeline steps are pure functions plus thin I/O, and re-runnable:

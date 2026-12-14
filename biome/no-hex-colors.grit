@@ -1,0 +1,19 @@
+engine biome(1.0)
+language js(typescript, jsx)
+
+// Invariant 8: raw hex colors live only in apps/mobile/src/theme/tokens.ts.
+// biome.json scopes this plugin to apps/mobile, outside src/theme.
+// Matches #rgb, #rgba, #rrggbb and #rrggbbaa in strings, JSX attributes and
+// template literals. The groups are non-capturing because GritQL treats a
+// capture group as a variable.
+or {
+  JsStringLiteralExpression(),
+  JsxString(),
+  JsTemplateChunkElement()
+} as $literal where {
+  $literal <: r".*#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?:[^0-9a-zA-Z_].*)?",
+  register_diagnostic(
+    span = $literal,
+    message = "Raw hex color outside apps/mobile/src/theme/. Use a theme token from useTheme() instead."
+  )
+}

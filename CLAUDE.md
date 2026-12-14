@@ -22,9 +22,11 @@ invent behavior.
 
 ## Commands
 
-- JS/TS (from the repo root): `pnpm turbo typecheck lint test`
-- Pipeline (in `pipeline/`): `uv run ruff check`, `uv run pytest`,
-  `uv run lamp <step>`
+- JS/TS (from the repo root): `pnpm turbo typecheck lint test`, plus
+  `pnpm exec biome ci .` for the root config files
+- API locally: `pnpm --filter api dev` (port 3000, or `PORT`)
+- Pipeline (in `pipeline/`): `uv run ruff check`, `uv run mypy`,
+  `uv run pytest`, `uv run lamp <step>`
 - Evals: `pnpm --filter api eval` (CI gate); `pnpm --filter api eval:live`
   (manual, real models)
 

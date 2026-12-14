@@ -4,12 +4,11 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Not started. The product, design and architecture are defined; there is no
-  code yet.
+- Phase A (data platform).
 
 ## Current Goal
 
-- Unit 1: scaffold the monorepo and the pipeline skeleton.
+- Unit 2: OSIS references (`@lamp/shared/refs` and `pipeline/lamp/refs.py`).
 
 ## Completed
 
@@ -17,10 +16,16 @@ Update this file after every meaningful implementation change.
 - Design tokens finalized and checked against WCAG AA in all three themes
   (approved 2026-12-14; see `ui-context.md`).
 - Product and architecture decisions, 2026-12-14 (see Architecture Decisions).
+- Unit 1, monorepo scaffold (2026-12-14): pnpm + Turborepo with a pnpm
+  catalog; `apps/api` (Hono hello route, Vitest), `packages/shared` (empty
+  `refs`, zod); `pipeline/` (uv, ruff, mypy strict, pytest, `lamp` CLI stub);
+  GitHub Actions CI; `.env.example` files; Biome with the `openai` import
+  boundary and a GritQL raw-hex ban for `apps/mobile`; Biome in the
+  PostToolUse hook.
 
 ## In Progress
 
-- None.
+- None. Unit 2 is next.
 
 ## Next Up
 
@@ -29,19 +34,7 @@ first.
 
 ### Phase A: data platform
 
-1. **Monorepo scaffold.**
-   - pnpm workspaces + Turborepo: `apps/api` (Hono, a hello route, Vitest),
-     `packages/shared` (an empty `refs`, zod).
-   - `pipeline/` with uv, ruff, pytest and a `lamp` CLI stub.
-   - GitHub Actions running `turbo typecheck lint test` and the pipeline tests.
-   - `.env.example` files. No mobile app yet.
-   - Lint rules that enforce the boundaries: `no-restricted-imports` for
-     `openai` outside `apps/api/src/ai/`, and a ban on raw hex color
-     literals outside `apps/mobile/src/theme/` (ready for unit 13).
-   - Biome formats and lints the TypeScript: its `noRestrictedImports` covers
-     the `openai` rule; the hex ban may need a custom rule or a grep check in
-     CI. Add Biome to the PostToolUse hook in `.claude/settings.json` next to
-     ruff.
+1. **Monorepo scaffold.** Done; see Completed.
 2. **OSIS references.**
    - `@lamp/shared/refs` (TypeScript) and `pipeline/lamp/refs.py`: the book
      table, aliases (Psalm/Psalms/Ps…), parsing, formatting and ranges.
@@ -170,6 +163,24 @@ first.
     VoiceOver, a dark-mode contrast pass, the app icon and splash.
 
 ## Open Questions
+
+- **Does `lamp all` run `embed`?** `code-standards.md` lists `embed` among the
+  steps `all` runs, but `all` is meant to stay byte-reproducible and never
+  spend on OpenAI (the reason `draft` is kept out). The unit 1 CLI stub
+  follows `code-standards.md` for now. Decide before unit 5, when `all` first
+  runs for real.
+- **Unresolved references: fail or report?** `code-standards.md` says
+  validation failures fail the run; success criterion 1 says unresolvable
+  references are reported, not dropped. KJV/WEB versification differences
+  could make `lamp all` fail on Holy Algorithm rows, which have only been
+  checked against BSB verse counts. Decide in unit 4.
+- **ASV rows in the Accuracy Set.** 100 of its 300 `quote_verse` rows are ASV,
+  which Lamp doesn't ingest. Skip and report them, or add ASV to the pipeline?
+  Decide before unit 11.
+- **KJV "LORD" in the Accuracy Set gold.** Its KJV gold prints "Lord" where
+  the KJV has "LORD". Once unit 3 keeps the distinction, exact match fails
+  unless the comparison ignores case or the errata covers those rows. Decide
+  in unit 11.
 
 - **Which OpenAI models.** Which chat model for classification and fit
   scoring, and which embedding model (`text-embedding-3-small` is the likely

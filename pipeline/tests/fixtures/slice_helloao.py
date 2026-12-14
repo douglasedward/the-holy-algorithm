@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from lamp.ingest import cache_path
+from lamp.ingest import read_pinned
 from lamp.sources import SOURCES
 
 PIPELINE = Path(__file__).resolve().parents[2]
@@ -51,7 +51,7 @@ def slice_translation(complete: dict[str, Any]) -> dict[str, Any]:
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     for source in SOURCES:
-        complete = json.loads(cache_path(PIPELINE / ".cache", source).read_text("utf-8"))
+        complete = json.loads(read_pinned(PIPELINE / ".cache", source))
         sliced = slice_translation(complete)
         target = OUT / f"{source.helloao_id}.json"
         target.write_text(json.dumps(sliced, ensure_ascii=False) + "\n", "utf-8")

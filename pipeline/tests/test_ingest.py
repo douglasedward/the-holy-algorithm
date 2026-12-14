@@ -93,3 +93,12 @@ def test_load_source_rejects_a_cache_that_no_longer_matches(tmp_path: Path) -> N
     cache_path(tmp_path, source).write_bytes(b"edited by hand")
     with pytest.raises(SourceError, match="lamp ingest"):
         load_source(tmp_path, source)
+
+
+def test_load_source_reports_a_pinned_file_that_fails_the_models(tmp_path: Path) -> None:
+    payload = b'{"translation": {"id": "TEST", "name": "Test"}, "books": [{"id": 1}]}'
+    source = make_source(payload)
+    ingest([source], tmp_path, FakeFetch(payload))
+
+    with pytest.raises(SourceError, match="source models"):
+        load_source(tmp_path, source)

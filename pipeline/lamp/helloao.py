@@ -103,5 +103,9 @@ class Complete(_Loose):
     books: list[RawBook]
 
 
+def parse_complete(data: bytes) -> Complete:
+    return Complete.model_validate_json(data)
+
+
 def load_complete(path: Path) -> Complete:
-    return Complete.model_validate_json(path.read_bytes())
+    return parse_complete(path.read_bytes())

@@ -8,7 +8,9 @@ import urllib.request
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from lamp.helloao import Complete, load_complete
+from pydantic import ValidationError
+
+from lamp.helloao import Complete, parse_complete
 from lamp.sources import Source
 
 Fetch = Callable[[str], bytes]
@@ -60,9 +62,19 @@ def ingest(sources: Iterable[Source], cache_dir: Path, fetch: Fetch = http_get) 
 
 def load_source(cache_dir: Path, source: Source) -> Complete:
     """Read a cached source, refusing one that is missing or no longer matches its pin."""
+    try:
+        return parse_complete(read_pinned(cache_dir, source))
+    except ValidationError as error:
+        path = cache_path(cache_dir, source)
+        raise SourceError(f"{path} doesn't match the source models: {error}") from error
+
+
+def read_pinned(cache_dir: Path, source: Source) -> bytes:
+    """A cached source's bytes, read once, so the checksum covers exactly what is parsed."""
     path = cache_path(cache_dir, source)
     if not path.exists():
         raise SourceError(f"{path} is missing: run `uv run lamp ingest` first.")
-    if _sha256(path.read_bytes()) != source.sha256:
+    data = path.read_bytes()
+    if _sha256(data) != source.sha256:
         raise SourceError(f"{path} doesn't match its pin: run `uv run lamp ingest` again.")
-    return load_complete(path)
+    return data

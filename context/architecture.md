@@ -1,0 +1,196 @@
+# Architecture Context
+
+## Shape
+
+```
+   bible.helloao.org (BSB, KJV, WEB)      Holy Algorithm open data (Zenodo, CC BY 4.0)
+                    \                         /
+              pipeline/  (Python, uv): ingest → normalize to OSIS → validate
+                    |                    |                      |
+   Postgres (Neon) + pgvector     versioned data packs      apps/mobile/assets/bible.db
+                    |              (Vercel CDN, immutable)            |
+         apps/api  (Hono on Vercel Functions)                         |
+          ├─ /v1/*      data API (ETag, Cache-Control)                |
+          ├─ /v1/match  free text → moderation + moment + search → refs |
+          ├─ /mcp       MCP server (verse tools)                      |
+          └─ /admin     content review → publish new pack version     |
+                    |                                                 |
+         apps/mobile  (Expo, iPhone) ── bundled bible.db + cached packs + /v1/match
+```
+
+## Stack
+
+| Layer | Technology | Role |
+| ----- | ---------- | ---- |
+| Monorepo | pnpm workspaces + Turborepo | Builds, tests and lints `apps/*` and `packages/*` with caching |
+| Lint and format (TypeScript) | Biome | Formats and lints `apps/*` and `packages/*`; enforces the import boundaries |
+| Pipeline | Python 3.12+, uv, pydantic, pytest, ruff | Ingest, normalize, validate, load Postgres, build `bible.db`, emit packs, compute embeddings |
+| Database | Postgres on Neon (through the Vercel Marketplace), pgvector | Canonical verse index, content, drafts, pack versions, counters |
+| DB access (TypeScript) | Drizzle ORM + drizzle-kit migrations, Neon serverless driver | Typed queries from the API |
+| API | Hono (TypeScript) on Vercel Functions | Data API, `/v1/match`, MCP server, admin pages |
+| CDN and blobs | Vercel CDN; Vercel Blob for pack files | Immutable versioned packs; cache headers on API reads |
+| AI | OpenAI API, official `openai` SDK called directly (no gateway), behind a small adapter in `apps/api/src/ai/` | Classify free text into a moment; score search-found verses for fit; draft content in the pipeline (Python `openai` SDK) |
+| Embeddings | OpenAI embeddings (for example `text-embedding-3-small`; confirm in unit 9) | Verse vectors for retrieval, built by the pipeline, query embedded per request |
+| Crisis detection | A shared keyword list first (device and server), then the OpenAI Moderation API (free; self-harm categories) as a second check | Decides whether the support card shows. The matching model never decides crisis |
+| MCP | `@modelcontextprotocol/sdk` over Streamable HTTP, mounted in the Hono app | Verse tools for AI assistants |
+| Observability | Structured JSON logs (Vercel log drain), Sentry (API and app), uptime and error-rate alerts | Errors, latency, cost, alerts |
+| Mobile | Expo (latest stable SDK), React Native, TypeScript strict, Expo Router | iPhone app |
+| Mobile styling | `StyleSheet` + typed theme (`useTheme`) | light, dark and kids token sets |
+| Mobile storage | `expo-sqlite` | Bundled read-only `bible.db`; user data `lamp.db`; cached packs |
+| Mobile UI libraries | `expo-symbols`, `react-native-svg`, Reanimated, Gesture Handler, `expo-font` (Newsreader), `react-native-view-shot`, `expo-sharing`, `expo-notifications`, NetInfo, `expo-localization` | Icons, motion, share images, reminders, offline state, crisis-line region |
+| Widget | `@bacons/apple-targets`, SwiftUI + WidgetKit, an App Group | Medium home screen widget: verse of the day and ritual state |
+| Shared code | `packages/shared` (TypeScript), with a Python twin in `pipeline/lamp/refs.py` | OSIS reference parsing and formatting, zod schemas, domain types |
+| Testing | Vitest (API, shared), jest-expo + React Native Testing Library (mobile), pytest (pipeline), evals in CI (accuracy and crisis recall gates, matching report) | |
+| CI | GitHub Actions | `turbo` typecheck/lint/test, pipeline tests, accuracy eval, preview deploys |
+
+## System Boundaries
+
+- `pipeline/`: the only code that talks to the upstream sources (helloao, the
+  Zenodo dataset). It writes Postgres, `bible.db` and the pack files.
+  Re-runnable and deterministic. Never imported by the apps.
+- `apps/api/src/routes/v1/`: public read API and `/v1/match`. Thin handlers:
+  validate, call a service, set cache headers.
+- `apps/api/src/mcp/`: MCP tool definitions. They call the same services as
+  `/v1`; no separate data access.
+- `apps/api/src/admin/`: the server-rendered review pages. The only writer of
+  content in production; it publishes pack versions.
+- `apps/api/src/services/`: business logic, such as verses, moments, match,
+  publish and counters.
+- `apps/api/src/ai/`: the AI adapter. One interface (`classifyMoment`,
+  `scoreCandidates`, `embed`, `moderate`) with an OpenAI implementation. Services
+  depend on the interface, never on the SDK, so a vendor swap or a model
+  comparison touches one folder.
+- `apps/api/src/db/`: Drizzle schema, migrations and queries. The only code
+  that touches Postgres.
+- `packages/shared/`: framework-free types, OSIS reference helpers and zod
+  schemas for API and pack payloads. Used by the API and the mobile app.
+- `apps/mobile/src/app/`: Expo Router routes only (thin screens).
+- `apps/mobile/src/features/<feature>/`: feature hooks, state and
+  feature-specific components (`moments`, `feed`, `bible`, `saved`, `ritual`,
+  `context`, `onboarding`, `settings`, `kids`, `share`, `sync`).
+- `apps/mobile/src/components/`: shared design-system components; props only.
+- `apps/mobile/src/theme/`: tokens, `ThemeProvider`, `useTheme`.
+- `apps/mobile/src/data/`: `expo-sqlite` access: the bundled Bible, user data,
+  and the pack cache.
+- `apps/mobile/targets/widget/`: the SwiftUI WidgetKit extension, managed by
+  `@bacons/apple-targets` (outside the generated `ios/` folder). It reads only
+  App Group storage. Its colors come from a Swift file generated from
+  `src/theme/tokens.ts`.
+
+## Storage Model
+
+- **Postgres (Neon), the source of truth on the server:**
+  - `books`, `verses` (OSIS ID, translation, text) and `verse_embeddings`
+    (pgvector, one per OSIS verse, embedded from BSB, with the model name
+    stored so a model change means a full re-embed);
+  - `moments` and `moment_verses` (ordered OSIS refs), `feelings` (Kids),
+    `passage_context`, `new_reader_notes`, `verse_of_the_day` (365 entries keyed
+    by month and day; Feb 29 reuses Feb 28), `ritual_days`;
+  - `helplines` (region → line);
+  - `drafts` (status draft/approved/rejected, the reviewer's edits);
+  - `pack_versions` (which version the manifest currently points to);
+  - `admin_audit_log` (time, action such as approve/reject/edit/publish/rollback,
+    target IDs; no IPs);
+  - `counters_daily` (date, metric, key, count).
+- **Data packs (Vercel Blob behind the CDN):**
+  - immutable files at `/packs/{version}/{name}.json`: `moments`, `kids`,
+    `context`, `notes`, `votd`, `ritual`, `helplines`;
+  - `GET /v1/packs/manifest` names the current version and file hashes. It has
+    `Cache-Control: max-age=300` and an ETag;
+  - pack files use `Cache-Control: public, max-age=31536000, immutable`;
+  - a published version is never modified. A change means a new version.
+- **Bundled `bible.db` (in the app):** the full BSB, KJV and WEB text by OSIS
+  ID, built by the pipeline and shipped in the binary for offline reading.
+  Bible text changes rarely, so it updates with app releases, not packs.
+- **App `lamp.db` (on the device):**
+  - saves, notes, ritual completions and settings;
+  - the cached current pack set.
+  The first launch uses a pack set bundled with the binary, so the app works
+  offline from install.
+- **App Group storage (on the device, shared with the widget):** the next 7
+  days of verse-of-the-day references and text (copied from `bible.db` in the
+  current translation) and today's ritual state. The app refreshes it on launch,
+  on ritual completion and on translation change, then reloads the widget
+  timeline.
+- **Logs:** request metadata only (route, status, latency, tokens, cost, pack
+  version). Never user text, IPs or device IDs.
+
+## Auth and Access Model
+
+- **App users:** no accounts, no auth, no IDs. The device owner is the only
+  user.
+- **Public API and MCP:** anonymous and read-only, apart from `/v1/match`. The
+  MCP server is public on purpose, so anyone (including a reviewer) can connect
+  it to ChatGPT or Claude.
+  - Rate-limited per IP (store decided in unit 9); IPs are never stored or
+    logged. MCP tools that call OpenAI share `/v1/match`'s limit.
+  - Input capped at 500 characters.
+- **Admin:** one admin account. Its hashed password lives in an env var. A
+  signed, HTTP-only session cookie with a short TTL guards `/admin` and the
+  publish action. CSRF tokens on forms.
+- **Secrets** (OpenAI, database, Blob, Sentry, admin) live only in server
+  env vars. Never in the app bundle or `EXPO_PUBLIC_*`.
+
+## Free-text Matching (`POST /v1/match`)
+
+1. Validate `{ text (1–500 chars), translation: 'BSB'|'KJV'|'WEB', region? }`.
+2. **Crisis, keywords first:** the shared crisis keyword list runs on `text`
+   before anything else. A hit sets `crisis: true` at once, without waiting for
+   any network call. Then, in parallel:
+   - **Crisis, second check:** OpenAI Moderation on `text`. Any self-harm
+     category flagged also sets `crisis: true`. It adds no new processor: the
+     text already goes to OpenAI for classification and embedding.
+   - **Moment:** the model classifies `text` into one of the 10 moments, or
+     `none`, with structured output parsed by zod.
+   - **Search:** embed `text` and retrieve the top N candidate verses (for
+     example 30) from the whole Bible with pgvector.
+3. Hybrid result:
+   - start from the moment's curated, reviewed 12-verse list;
+   - the model scores the search candidates for fit with the person's situation
+     (it sees only OSIS ID plus text, and answers by ID); keep the best 2–3 that
+     pass a threshold and aren't already in the list;
+   - insert them after the first curated verse (positions 2–4);
+   - drop any ref not among the candidates.
+   With `none` as the moment, use the best search results only if enough pass
+   the threshold, otherwise `no_match`. If search or scoring fails, return the
+   curated list alone.
+
+   **Budget cutoff:** once the day's AI spend (a running total in
+   `counters_daily`) reaches the daily budget, `/v1/match` makes no paid model
+   calls (classification, embedding, scoring) until the next UTC day. It picks
+   the moment from the per-moment keyword list in `packages/shared`, or returns
+   `no_match`. Moderation is free and still runs, so crisis detection is
+   unchanged.
+4. Respond with `{ status: 'ok'|'no_match', crisis, moment?, references: OsisRef[] }`.
+   No verse text. Log tokens and cost per step, never the text.
+5. The app renders the text from `bible.db`. If `crisis` is true, the feed
+   leads with the support card for the device region, then Psalm 34:18. The app
+   runs the same keyword list on the device first, before it sends the text. On
+   a hit the card shows at once, including offline or when the request fails.
+
+## Invariants
+
+1. Verse text shown anywhere (app, API, MCP) comes from pipeline-validated
+   public-domain sources, addressed by OSIS ID. Models choose references and
+   never produce verse text. The accuracy eval guards this in CI.
+2. Every rendered or returned verse carries its reference and translation label.
+3. No accounts and no personal data:
+   - no app analytics SDK;
+   - no client events;
+   - no stored IPs, text or device IDs.
+   Metrics are server-side daily aggregates of requests the server already
+   receives. The Settings line "Everything stays on this iPhone. No account, no
+   tracking." must stay true.
+4. A published data-pack version is immutable. Clients and CDN may cache it
+   forever.
+5. At runtime, neither the apps nor the API call upstream sources (helloao,
+   GitHub, Zenodo, jsDelivr). Only `pipeline/` does.
+6. Only server code holds secrets.
+7. The app works offline for everything except free-text matching:
+   - moments, reader, Saved, ritual and Kids;
+   - the last cached or bundled pack.
+8. Theme tokens only in UI. Raw hex values only in `apps/mobile/src/theme/tokens.ts`
+   (and the widget's Swift color file generated from it).
+9. No streaks or guilt copy. The crisis path never uses red or warning styling.
+10. Holy Algorithm data is credited wherever it appears: pack metadata, the API
+    `/v1/sources`, and the app's Sources and credits screen.

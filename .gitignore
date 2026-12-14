@@ -1,0 +1,5 @@
+reports/
+research_notes/
+.claude/settings.local.json
+CLAUDE.local.md
+.DS_Store

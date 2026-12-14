@@ -1,0 +1,301 @@
+# Progress Tracker
+
+Update this file after every meaningful implementation change.
+
+## Current Phase
+
+- Not started. The product, design and architecture are defined; there is no
+  code yet.
+
+## Current Goal
+
+- Unit 1: scaffold the monorepo and the pipeline skeleton.
+
+## Completed
+
+- Product and screen spec, in `project-overview.md` and `ui-context.md`.
+- Design tokens finalized and checked against WCAG AA in all three themes
+  (approved 2026-12-14; see `ui-context.md`).
+- Product and architecture decisions, 2026-12-14 (see Architecture Decisions).
+
+## In Progress
+
+- None.
+
+## Next Up
+
+Build in this order. Each line is one unit. Phase A is the backend; it comes
+first.
+
+### Phase A: data platform
+
+1. **Monorepo scaffold.**
+   - pnpm workspaces + Turborepo: `apps/api` (Hono, a hello route, Vitest),
+     `packages/shared` (an empty `refs`, zod).
+   - `pipeline/` with uv, ruff, pytest and a `lamp` CLI stub.
+   - GitHub Actions running `turbo typecheck lint test` and the pipeline tests.
+   - `.env.example` files. No mobile app yet.
+   - Lint rules that enforce the boundaries: `no-restricted-imports` for
+     `openai` outside `apps/api/src/ai/`, and a ban on raw hex color
+     literals outside `apps/mobile/src/theme/` (ready for unit 13).
+   - Biome formats and lints the TypeScript: its `noRestrictedImports` covers
+     the `openai` rule; the hex ban may need a custom rule or a grep check in
+     CI. Add Biome to the PostToolUse hook in `.claude/settings.json` next to
+     ruff.
+2. **OSIS references.**
+   - `@lamp/shared/refs` (TypeScript) and `pipeline/lamp/refs.py`: the book
+     table, aliases (Psalm/Psalms/Ps…), parsing, formatting and ranges.
+   - One shared fixture file tested by both.
+3. **Pipeline: ingest and normalize Bible text.**
+   - Fetch BSB, KJV and WEB from helloao. Check the translation ids at
+     `/api/available_translations.json`.
+   - Cache the downloads, normalize to OSIS-keyed verses, and strip artifacts
+     such as the `[’’]` in Matthew 6:34 BSB.
+   - Psalm superscriptions go in their own field, never inside verse 1.
+   - Verses a translation omits (for example Acts 8:37 and John 5:4 in BSB) are
+     marked explicitly, never stored as empty text.
+   - Check that KJV keeps the LORD/Lord distinction.
+   - Golden test on Philippians 4, plus tests for a Psalm superscription and an
+     omitted verse.
+4. **Pipeline: Holy Algorithm data.**
+   - Ingest the Zenodo CSVs (topics, topic_verses, verse_meanings,
+     devotionals). Use only this CC BY 4.0 data (the repo's `data/` folder);
+     `app/app-data.json` (their 61 topics, 30 situations and 42 sayings) has
+     no stated license.
+   - Don't depend on the `bible-verse-topics` package: it isn't published on
+     npm or PyPI (404 as of 2026-12-14).
+   - Normalize the references and validate them against the text, down to the
+     verse number. Store ranges as start/end OSIS IDs and join by containment,
+     so `Proverbs 3:5` joins to `Proverbs 3:5-6`.
+   - Emit `report.json` with the unresolved rows. Record the attribution.
+5. **Pipeline: load and build.**
+   - Postgres schema through drizzle-kit (owned by `apps/api`).
+   - `lamp load` writes the verses and books.
+   - `lamp build-bible-db` writes `apps/mobile/assets/bible.db`.
+   - Provision a Neon database through the Vercel Marketplace.
+6. **Data API v1.**
+   - `GET /v1/passages/:osis`, `/v1/verses/:osis`, `/v1/sources`.
+   - Translation query param, `ETag`, `Cache-Control`, `304`.
+   - Structured logging, the error handler, Sentry.
+   - Deploy to Vercel.
+7. **Moments content and packs.**
+   - The pipeline drafts, with OpenAI, the moment lists (12 per moment, seeded
+     from Holy Algorithm topic_verses), new-reader notes, helplines, the
+     365-day verse of the day (seeded from their 30 devotionals) and ritual
+     content, all as `draft`, through `uv run lamp draft`. It costs money and
+     isn't deterministic, so `lamp all` never runs it; it's run on purpose.
+   - `lamp pack` and the publish service write immutable `/packs/{version}/*`
+     to Vercel Blob.
+   - `GET /v1/packs/manifest`.
+   - Read routes for the curated content, with `ETag` and `Cache-Control`:
+     `GET /v1/moments`, `/v1/moments/:id` and `/v1/context/:osis`.
+8. **Admin tool.**
+   - Login, a draft list, review and edit, approve or reject, one at a time or
+     in bulk by group.
+   - "Publish" creates a new pack version, with a diff against the current
+     one. Rollback points the manifest at an earlier version.
+   - `admin_audit_log` records every approve, reject, edit, publish and
+     rollback.
+   - The user approves the first content set here (bulk approve plus
+     spot-checks).
+9. **AI adapter, embeddings and `/v1/match`.**
+   - `apps/api/src/ai/`: the adapter interface plus the OpenAI implementation
+     (direct `openai` SDK), and a fake for tests.
+   - `lamp embed`: OpenAI embeddings for every verse into pgvector.
+   - Hybrid matching: Moderation + keywords for crisis, moment classification,
+     vector search, fit scoring, merge into the curated list (see
+     `architecture.md`).
+   - Rate limit; per-step token and cost logging; a daily budget alarm and a
+     hard cutoff (keyword moment fallback, a per-moment keyword list in
+     `packages/shared`).
+10. **MCP server.**
+    - `/mcp`, public and read-only: `find_verses_for_moment`,
+      `find_verses_for_situation`, `get_passage`, `lookup_reference`,
+      `check_saying`. The tools that call OpenAI share `/v1/match`'s rate limit.
+    - Tested with the MCP Inspector, ChatGPT and Claude.
+11. **Evals in CI.**
+    - Import the Holy Algorithm Bible Accuracy Set into `apps/api/eval/`.
+    - Its expected answers include Psalm superscriptions in 11 rows (8
+      `quote_verse`, 3 `locate_verse`), so correct quotes fail exact match.
+      Keep the imported originals untouched and add a separate errata file
+      that the runner applies, then offer the fix upstream.
+    - `pnpm --filter api eval`; it blocks deploys.
+    - A deliberately broken quote must fail it.
+    - Crisis recall gate (blocking) and the matching quality report
+      (non-blocking), from the labeled set built in unit 9.
+12. **Observability pass.**
+    - Uptime and error-rate alerts, the cost dashboard query, `counters_daily`
+      (aggregates only).
+    - A short `README` "How it runs" section.
+
+### Phase B: iPhone app
+
+13. **Mobile scaffold.**
+    - `apps/mobile`: Expo, TypeScript strict, Expo Router, `src/` layout,
+      jest-expo.
+    - `src/theme` with the light, dark and kids tokens, the type scale,
+      `ThemeProvider`, and Newsreader.
+    - Base components: `Text`, `Button`, `MomentChip`, `Icon`.
+    - Tab shell (Today, Bible, Saved).
+14. **Bible tab.** `src/data/bible.ts`, then B-01 Books (Old/New, search), B-02
+    Chapters, B-03 Reader with the BSB/KJV/WEB switch.
+15. **Packs on device.** `src/data/packs.ts`: a bundled pack set, manifest sync,
+    zod validation and an atomic swap.
+16. **Today and feed.** T-01 Today (chips, the verse-of-the-day card, the input
+    with its privacy note), T-03 moment feed, T-04 new-reader note.
+17. **User data and verse actions.**
+    - `lamp.db` with migrations, Save (with the glow) and the T-06 Note sheet.
+    - The reader's inline action bar.
+18. **Saved tab.** S-01, S-02, S-03.
+19. **Share.** The T-07 share sheet (Paper, Night, Amber).
+20. **Context.** T-08 Context and the T-09 Sources sheet, from the context pack.
+21. **Daily ritual.** R-01 to R-04, with the days-this-month count.
+22. **Home screen widget.**
+    - A medium WidgetKit widget (SwiftUI, through `@bacons/apple-targets`):
+      today's verse of the day with its reference, plus a quiet "Done today"
+      check once the ritual is complete. No streaks.
+    - The app writes the next 7 days of verse text, and today's ritual state, to
+      App Group storage, so the widget changes at midnight without the app.
+    - A tap deep-links into today's ritual.
+23. **Onboarding and reminder.** O-01 to O-05, the O-05b permission prompt, and
+    a local daily notification.
+24. **Settings.** X-01, including Sources and credits, and Erase all my data.
+25. **Free text in the app.** T-02 typing, Z-01, Z-03, Z-02 offline, and the
+    T-05 support card from the helplines pack (with the local keyword
+    fallback).
+26. **Kids.** Kids theme, K-01 to K-03, with six hand-written SVG feeling
+    scenes (Reanimated idle loops). The Kids content and art are approved by
+    the user; the content goes through the admin tool.
+27. **Polish.** Dynamic Type at the largest size (T-03a), Reduce Motion,
+    VoiceOver, a dark-mode contrast pass, the app icon and splash.
+
+## Open Questions
+
+- **Which OpenAI models.** Which chat model for classification and fit
+  scoring, and which embedding model (`text-embedding-3-small` is the likely
+  default)? Decide in unit 9 from current OpenAI docs and pricing, measured on
+  a small labeled set of sample texts.
+- **Fit-score threshold.** How many search extras (2 or 3) and the cut-off.
+  Tune in unit 9 with the labeled set.
+- **Hosting details.** Vercel (Functions + Blob + CDN) with Neon through the
+  Marketplace is the plan. Confirm the project domain and the Neon region (near
+  the Vercel function region).
+- **Rate-limit store.** In-memory per instance is weak on serverless. An
+  Upstash Redis from the Marketplace is the likely choice; decide in unit 9.
+- **Helpline table.** Which regions to cover in v1 beyond the US, and how each
+  entry's source is recorded.
+- **OpenAI data retention.** Free text goes to OpenAI for Moderation,
+  classification and embedding. Check OpenAI's current API retention terms
+  (default abuse-monitoring retention, and whether zero data retention is
+  available), and make sure the input note and Settings › Privacy describe it
+  truthfully. Decide in unit 9.
+
+## Architecture Decisions
+
+- **Lamp is a platform plus an app, built on Holy Algorithm's open data.** The
+  backend (pipeline, API, CDN, MCP, eval, observability) and the Expo app.
+- **Backend first.** Phase A comes before the app, because the app depends on
+  the packs.
+- **Our own versioned data API.** One validated text store, OSIS IDs,
+  immutable versioned packs on the CDN, ETags, and no runtime third-party
+  fetches. The app, the API and the MCP server all read the same text.
+- **Hono on Vercel Functions, Postgres (Neon) + pgvector.** TypeScript end to
+  end, and Hono is light and portable. NestJS was considered and rejected as
+  too heavy for the surface.
+- **Python pipeline with uv.**
+- **OSIS everywhere.** The source dataset keys verses by display strings, so a
+  single verse never joins to a range that contains it (`Philippians 4:6` and
+  `Philippians 4:6-7` are different keys). OSIS IDs with start/end ranges fix
+  this. All 2,432 references in the source data parse.
+- **pnpm + Turborepo monorepo.** Shared types and zod schemas across the API and
+  the app.
+- **Translations: BSB (default), KJV, WEB.** All are public domain and available
+  from helloao.
+- **AI vendor: OpenAI only, direct SDK, behind a small adapter.** The user has
+  only OpenAI credits. No AI gateway. The adapter keeps a later swap or model
+  comparison to one folder.
+- **Hybrid free-text matching.** The model labels the moment, which gives the
+  curated, reviewed list. Vector search over the whole Bible adds 2–3 extras the
+  model scores for fit, and the curated list is the fallback. People still
+  mostly see reviewed verses.
+- **Crisis detection: keywords first, then Moderation** (decided 2026-12-14).
+  - The shared keyword list runs first, on the device before sending and on
+    the server before any model call. A hit shows the support card at once.
+  - OpenAI Moderation (self-harm) runs on the server as a second check. It adds
+    no new processor, since the text already goes to OpenAI for matching.
+  - The matching model never decides crisis.
+- **Jev (TypeSafe AI) considered and skipped.** A typed decision model that
+  would fit classification and scoring, but it's early access and its claims are
+  self-reported. The adapter would let it be tested later.
+- **Public MCP server.** Read-only and rate-limited, so anyone can connect it
+  to ChatGPT or Claude.
+- **Verse of the day: 365 entries by calendar date.** Shared and cacheable,
+  seeded from Holy Algorithm's devotionals, approved in the admin tool.
+- **Kids art: hand-written SVG scenes.** Drafted in the Kids palette, animated
+  with Reanimated, approved by the user.
+- **No deadline.** Build quality over speed, in the stated order.
+- **Scope kept, 2026-12-14:**
+  - Kids stays in scope;
+  - the MCP tools use Lamp's own names.
+- **The AI returns references only.** Text always comes from validated sources
+  (an invariant). The accuracy eval enforces it in CI.
+- **Content: the pipeline drafts with OpenAI, the user approves in the admin tool.** Approval
+  publishes a new immutable pack version.
+- **Spec gaps resolved, 2026-12-14:**
+  - `prompts/` (the hand-verified BSB file and a design prompt) was lost and
+    is dropped. Fixture verse text comes only from pipeline output.
+  - The `/v1` moments and context read routes ship in unit 7, with the
+    content they serve.
+  - Content drafting is its own CLI step, `lamp draft`, kept out of `lamp all`
+    so `all` stays byte-reproducible and never spends on OpenAI by accident.
+  - Biome is the TypeScript formatter and linter (one tool instead of
+    Prettier + ESLint).
+- **Spec review, 2026-12-14.**
+  - The AI budget gets a hard cutoff with a keyword fallback.
+  - No bot protection. Browser tools like BotID and Turnstile don't fit a native
+    app or MCP callers, and App Attest would store per-install keys.
+  - The crisis recall gate blocks deploys; the matching quality report doesn't.
+  - The admin tool gets bulk approve, a pack diff, rollback and an audit log.
+    All editorial content stays gated.
+- **Metrics: server-side daily aggregate counters only.** No app analytics SDK,
+  no identifiers, no text.
+- **The privacy copy is kept.** "Everything stays on this iPhone. No account, no
+  tracking." Free text is disclosed by a note under the input.
+- **The crisis line is locale-aware.** The `helplines` pack is keyed by region:
+  988 in the US, and findahelpline.com as the fallback.
+- **iPhone only for design and testing.** The code stays cross-platform.
+- **`StyleSheet` + typed theme; `expo-sqlite`.** Three themes as token sets.
+- **Token changes for contrast:**
+  - `text.tertiary` adjusted;
+  - `accent.strong` and `danger.text` added;
+  - `elevation.shadow` and `elevation.stroke` added so Dark swaps the shadow for
+    a hairline.
+- **Action rail at the bottom of the feed.** The verse keeps its full width, and
+  the actions stay in thumb reach.
+
+## Session Notes
+
+- **Source datasets** (CC BY 4.0, credited):
+  - Holy Algorithm Topic Index, Zenodo 25138091 (also on Hugging Face and in
+    GitHub `azyryaev-ux/bible-verse-topics`, `data/`): `verse_meanings` 100
+    rows, `topics` 29, `topic_verses` 510, `devotionals` 30.
+  - Bible Accuracy Set: 522 rows, Zenodo 25155192.
+- **MCP edge cases to test (unit 10):**
+  - verse 0 (`John 3:0`) is rejected, never widened to the whole chapter;
+  - an omitted verse (Acts 8:37 in BSB) is reported as omitted, never as an
+    empty quote;
+  - Psalm superscriptions never appear in verse 1;
+  - a passage over the size limit says it was truncated;
+  - crisis phrasings set `crisis: true`.
+- **No design mockups.** Screens are built directly in the app from
+  `ui-context.md`.
+- Design example verses. Their text in tests and fixtures comes from the
+  pipeline's output (the unit 3 ingest), never from a hand-kept file:
+  - Philippians 4:6–7 and 4:1–9;
+  - 1 Peter 5:7;
+  - Psalm 34:18 and 34:12–22;
+  - Lamentations 3:22–23;
+  - Psalm 56:3 and Psalm 119:105;
+  - Proverbs 3:5–6;
+  - Matthew 11:28 and 6:34;
+  - Isaiah 41:10 and 26:3.

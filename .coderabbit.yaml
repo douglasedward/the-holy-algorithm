@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+reviews:
+  profile: chill
+  path_instructions:
+    - path: apps/api/src/routes/**
+      instructions: "Handlers are thin: zod-validate the input, call one service, set an explicit Cache-Control header and an ETag, honor If-None-Match with 304. Never log request bodies, user text or IPs. No SQL here."
+    - path: apps/api/src/ai/**
+      instructions: Model output never becomes verse text; text comes only from the verses table. Every model-chosen reference must be checked against the candidate set. Every call sets a timeout and logs model, tokens, cost and prompt version. Model names live in config.
+    - path: apps/api/src/services/match.ts
+      instructions: Crisis is always computed, even on no_match, and the keyword check runs before any network call. Failures degrade, they don't throw. Respect the daily AI budget cutoff.
+    - path: apps/api/src/db/migrations/**
+      instructions: Applied migrations are immutable; changes go in a new migration.
+    - path: pipeline/**
+      instructions: "Steps are deterministic and re-runnable: the same input gives byte-identical output. Nothing is dropped silently; failures go to report.json. Pydantic models for every external record. Only pipeline code calls upstream sources."
+    - path: packages/shared/**
+      instructions: "Framework-free: no React, Hono or Node-only APIs. References are parsed and formatted only through the refs module."
+    - path: apps/mobile/**
+      instructions: Theme tokens only, with no raw hex, font size or spacing literals outside src/theme. No secrets; EXPO_PUBLIC_API_URL is the only public env var. The crisis path never uses red or warning styling. No streaks or guilt copy. Accessibility labels, roles and 44pt targets.

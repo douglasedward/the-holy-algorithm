@@ -2,7 +2,7 @@ engine biome(1.0)
 language js(typescript, jsx)
 
 // Invariant 8: raw hex colors live only in apps/mobile/src/theme/tokens.ts.
-// biome.json scopes this plugin to apps/mobile, outside src/theme.
+// biome.json scopes this plugin to apps/mobile, except src/theme/tokens.ts.
 // Matches #rgb, #rgba, #rrggbb and #rrggbbaa in strings, JSX attributes and
 // template literals. The groups are non-capturing because GritQL treats a
 // capture group as a variable.

@@ -64,7 +64,7 @@
   "plugins": [
     {
       "path": "./biome/no-hex-colors.grit",
-      "includes": ["apps/mobile/**", "!apps/mobile/src/theme/**"]
+      "includes": ["apps/mobile/**", "!apps/mobile/src/theme/tokens.ts"]
     }
   ]
 }

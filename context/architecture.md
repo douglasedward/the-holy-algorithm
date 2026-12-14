@@ -53,7 +53,7 @@ never calls those sources (invariant 5).
 | Layer | Technology | Role |
 | ----- | ---------- | ---- |
 | Monorepo | pnpm workspaces + Turborepo, shared versions in the pnpm catalog (`pnpm-workspace.yaml`) | Builds, tests and lints `apps/*` and `packages/*` with caching. Internal packages (`@lamp/shared`) export TypeScript source; there is no build step between packages |
-| Lint and format (TypeScript) | Biome, plus a GritQL plugin (`biome/no-hex-colors.grit`) | Formats and lints TypeScript, JavaScript and JSON only (Markdown is left alone); enforces the `openai` import boundary and the raw-hex ban in `apps/mobile` outside `src/theme/` |
+| Lint and format (TypeScript) | Biome, plus a GritQL plugin (`biome/no-hex-colors.grit`) | Formats and lints TypeScript, JavaScript and JSON only (Markdown is left alone); enforces the `openai` import boundary and the raw-hex ban in `apps/mobile` outside `src/theme/tokens.ts` |
 | Pipeline | Python 3.12+, uv, pydantic, pytest, ruff, mypy (strict) | Ingest, normalize, validate, load Postgres, build `bible.db`, emit packs, compute embeddings |
 | Database | Postgres on Neon (through the Vercel Marketplace), pgvector | Canonical verse index, content, drafts, pack versions, counters |
 | DB access (TypeScript) | Drizzle ORM + drizzle-kit migrations, Neon serverless driver | Typed queries from the API |

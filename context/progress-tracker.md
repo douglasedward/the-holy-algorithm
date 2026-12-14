@@ -8,7 +8,8 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 2: OSIS references (`@lamp/shared/refs` and `pipeline/lamp/refs.py`).
+- Unit 3: Pipeline ingest and normalize Bible text (BSB, KJV, WEB from
+  helloao).
 
 ## Completed
 
@@ -22,10 +23,16 @@ Update this file after every meaningful implementation change.
   GitHub Actions CI; `.env.example` files; Biome with the `openai` import
   boundary and a GritQL raw-hex ban for `apps/mobile`; Biome in the
   PostToolUse hook.
+- Unit 2, OSIS references (2026-12-14): `@lamp/shared/refs` and
+  `pipeline/lamp/refs.py`, which parse and format IDs and display references,
+  and handle ranges and containment, with USFM book codes. Both are tested
+  against one fixture, `fixtures/refs.json`, which holds the 66-book table
+  with aliases and 108 cases. All 610 references in Holy Algorithm's GitHub
+  data parse.
 
 ## In Progress
 
-- None. Unit 2 is next.
+- None. Unit 3 is next.
 
 ## Next Up
 
@@ -35,10 +42,7 @@ first.
 ### Phase A: data platform
 
 1. **Monorepo scaffold.** Done; see Completed.
-2. **OSIS references.**
-   - `@lamp/shared/refs` (TypeScript) and `pipeline/lamp/refs.py`: the book
-     table, aliases (Psalm/Psalms/Ps…), parsing, formatting and ranges.
-   - One shared fixture file tested by both.
+2. **OSIS references.** Done; see Completed.
 3. **Pipeline: ingest and normalize Bible text.**
    - Fetch BSB, KJV and WEB from helloao. Check the translation ids at
      `/api/available_translations.json`.
@@ -164,6 +168,15 @@ first.
 
 ## Open Questions
 
+- **Which helloao editions for KJV and WEB?** helloao lists several of each:
+  - KJV: `eng_kjv` (King James Version) and `eng_cpb` (KJV Cambridge
+    Paragraph);
+  - WEB: `ENGWEBP` (World English Bible), `eng_web` (WEB Classic) and
+    `eng_webu` (WEB Updated).
+  BSB is `BSB`. All agree with the book table, with 66 books and 1,189
+  chapters (`eng_kjv` and `ENGWEBP` checked). Decide in unit 3, and check
+  the LORD/Lord distinction in the chosen KJV.
+
 - **Does `lamp all` run `embed`?** `code-standards.md` lists `embed` among the
   steps `all` runs, but `all` is meant to stay byte-reproducible and never
   spend on OpenAI (the reason `draft` is kept out). The unit 1 CLI stub
@@ -218,6 +231,14 @@ first.
   single verse never joins to a range that contains it (`Philippians 4:6` and
   `Philippians 4:6-7` are different keys). OSIS IDs with start/end ranges fix
   this. All 2,432 references in the source data parse.
+- **Reference IDs, decided 2026-12-14** (see "Reference IDs" in
+  `architecture.md`):
+  - OSIS-style IDs with USFM book codes (`PHP.4.6`, helloao's codes), not
+    OSIS book names;
+  - four forms: verse, same-chapter range, cross-chapter range, and chapter
+    (with chapter ranges);
+  - one-chapter books display as `Jude 1:24`;
+  - the shared fixture is `fixtures/refs.json` at the repo root.
 - **pnpm + Turborepo monorepo.** Shared types and zod schemas across the API and
   the app.
 - **Translations: BSB (default), KJV, WEB.** All are public domain and available

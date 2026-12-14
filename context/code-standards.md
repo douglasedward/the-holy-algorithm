@@ -53,8 +53,11 @@
   - SQLite rows and Postgres rows mapped into domain types.
 - References are parsed and formatted only by `@lamp/shared/refs` (and its
   Python twin `pipeline/lamp/refs.py`). Both are tested against the same
-  fixture file.
-  - Storage and transport format: OSIS.
+  fixture file, `fixtures/refs.json` at the repo root. It also holds the
+  book table (codes, names, chapter counts, aliases), so the two copies
+  can't drift.
+  - Storage and transport format: OSIS-style IDs with USFM book codes (see
+    "Reference IDs" in `architecture.md`).
   - Display format: `Philippians 4:6–7`, with an en dash for ranges.
   - Never build reference strings ad hoc.
 
@@ -238,6 +241,7 @@ apps/
     targets/widget/  SwiftUI WidgetKit extension (@bacons/apple-targets)
 packages/
   shared/            types, refs (OSIS), zod schemas, crisis keyword list
+fixtures/            cross-language fixtures (refs.json), read by Vitest and pytest
 pipeline/
   lamp/              steps, refs.py, models
   tests/

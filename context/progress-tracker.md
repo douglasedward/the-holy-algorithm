@@ -8,8 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 3: Pipeline ingest and normalize Bible text (BSB, KJV, WEB from
-  helloao).
+- Unit 4: Pipeline, Holy Algorithm data.
 
 ## Completed
 
@@ -29,10 +28,20 @@ Update this file after every meaningful implementation change.
   against one fixture, `fixtures/refs.json`, which holds the 66-book table
   with aliases and 108 cases. All 610 references in Holy Algorithm's GitHub
   data parse.
+- Unit 3, ingest and normalize Bible text (2026-12-14):
+  - `lamp ingest` caches BSB, `eng_kjv` and `ENGWEBP` from helloao, each pinned
+    by SHA-256.
+  - `lamp normalize` writes byte-reproducible `pipeline/out/bible/*.json` with
+    31,102 KJV-versification keys per translation.
+  - Superscriptions have their own field.
+  - Omitted verses are explicit, pinned records (BSB 16, WEB 4).
+  - WEB's Romans doxology is moved to 16:25–27.
+  - BSB `[’’]` and KJV `¶` are stripped.
+  - A golden test covers Philippians 4. See "Bible Text" in `architecture.md`.
 
 ## In Progress
 
-- None. Unit 3 is next.
+- None. Unit 4 is next.
 
 ## Next Up
 
@@ -43,17 +52,7 @@ first.
 
 1. **Monorepo scaffold.** Done; see Completed.
 2. **OSIS references.** Done; see Completed.
-3. **Pipeline: ingest and normalize Bible text.**
-   - Fetch BSB, KJV and WEB from helloao. Check the translation ids at
-     `/api/available_translations.json`.
-   - Cache the downloads, normalize to OSIS-keyed verses, and strip artifacts
-     such as the `[’’]` in Matthew 6:34 BSB.
-   - Psalm superscriptions go in their own field, never inside verse 1.
-   - Verses a translation omits (for example Acts 8:37 and John 5:4 in BSB) are
-     marked explicitly, never stored as empty text.
-   - Check that KJV keeps the LORD/Lord distinction.
-   - Golden test on Philippians 4, plus tests for a Psalm superscription and an
-     omitted verse.
+3. **Pipeline: ingest and normalize Bible text.** Done; see Completed.
 4. **Pipeline: Holy Algorithm data.**
    - Ingest the Zenodo CSVs (topics, topic_verses, verse_meanings,
      devotionals). Use only this CC BY 4.0 data (the repo's `data/` folder);
@@ -168,20 +167,15 @@ first.
 
 ## Open Questions
 
-- **Which helloao editions for KJV and WEB?** helloao lists several of each:
-  - KJV: `eng_kjv` (King James Version) and `eng_cpb` (KJV Cambridge
-    Paragraph);
-  - WEB: `ENGWEBP` (World English Bible), `eng_web` (WEB Classic) and
-    `eng_webu` (WEB Updated).
-  BSB is `BSB`. All agree with the book table, with 66 books and 1,189
-  chapters (`eng_kjv` and `ENGWEBP` checked). Decide in unit 3, and check
-  the LORD/Lord distinction in the chosen KJV.
-
 - **Does `lamp all` run `embed`?** `code-standards.md` lists `embed` among the
   steps `all` runs, but `all` is meant to stay byte-reproducible and never
   spend on OpenAI (the reason `draft` is kept out). The unit 1 CLI stub
   follows `code-standards.md` for now. Decide before unit 5, when `all` first
   runs for real.
+- **BSB source spacing typos.** helloao's BSB has about 30 stray spaces inside
+  verse pieces (`Nevertheless ,`, `( which`, `‘ I`, `“No, ” he said`). The
+  pipeline keeps the published text. Report them upstream, or add a pinned
+  per-verse errata list like the WEB remap? Decide before unit 6 serves text.
 - **Unresolved references: fail or report?** `code-standards.md` says
   validation failures fail the run; success criterion 1 says unresolvable
   references are reported, not dropped. KJV/WEB versification differences
@@ -190,6 +184,10 @@ first.
 - **ASV rows in the Accuracy Set.** 100 of its 300 `quote_verse` rows are ASV,
   which Lamp doesn't ingest. Skip and report them, or add ASV to the pipeline?
   Decide before unit 11.
+- **Inferred spacing vs the Accuracy Set gold.** helloao splits text at
+  footnotes and trims each piece, so spacing at those joins is inferred (see
+  "Bible Text" in `architecture.md`). Dashes are the risky case. Check the
+  BSB/KJV/WEB gold rows for whitespace-only mismatches in unit 11.
 - **KJV "LORD" in the Accuracy Set gold.** Its KJV gold prints "Lord" where
   the KJV has "LORD". Once unit 3 keeps the distinction, exact match fails
   unless the comparison ignores case or the errata covers those rows. Decide
@@ -216,6 +214,13 @@ first.
 
 ## Architecture Decisions
 
+- **Bible text, decided 2026-12-14 (unit 3; see "Bible Text" in
+  `architecture.md`):**
+  - editions: `BSB`, `eng_kjv` (keeps LORD/Lord) and `ENGWEBP`;
+  - keys in KJV versification for all three, with WEB's Romans doxology
+    moved to 16:25–27;
+  - KJV pilcrows are stripped;
+  - one line per verse, with poetry lines joined by spaces.
 - **Lamp is a platform plus an app, built on Holy Algorithm's open data.** The
   backend (pipeline, API, CDN, MCP, eval, observability) and the Expo app.
 - **Backend first.** Phase A comes before the app, because the app depends on

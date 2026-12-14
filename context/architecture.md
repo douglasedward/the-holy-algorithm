@@ -191,6 +191,42 @@ Every verse, range and chapter is keyed by one ID format, used across Postgres,
   the other's span lies within its span. A chapter covers all its verses. This
   is how `PRO.3.5` joins to `PRO.3.5-PRO.3.6`.
 
+## Bible Text
+
+How the pipeline turns helloao's text into verses (unit 3, decided 2026-12-14).
+
+- **Sources, pinned:** BSB is `BSB`, KJV is `eng_kjv` (it keeps LORD/Lord;
+  `eng_cpb` lowercases it), and WEB is `ENGWEBP`. Each is one
+  `complete.json`, pinned by its SHA-256 in `pipeline/lamp/sources.py`.
+  helloao's own `sha256` field isn't the hash of that file. An upstream change
+  fails `lamp ingest` until the new file is reviewed and the pin updated.
+- **Versification:** all three translations are keyed in KJV versification,
+  31,102 verse keys each.
+  - A verse a translation lacks is an explicit omitted record (no text), never
+    an empty string. BSB omits 16 verses and WEB 4, and KJV none. The lists are
+    pinned next to the checksums, so a change fails the run.
+  - WEB numbers the Romans doxology 14:24–26; it is moved to `ROM.16.25–27`
+    (WEB's own footnote gives that numbering). The move is recorded in the
+    output's `remaps`.
+- **Psalm superscriptions** go in the chapter's `superscription` field, never
+  in verse 1. The 116 titled Psalms must agree across the three translations.
+  These are not superscriptions and are dropped: BSB's Psalter book headings
+  ("Psalms 1–41") and Psalm 119's acrostic letters.
+- **Verse text is one line.**
+  - Poetry lines join with spaces.
+  - Footnotes, section headings and inline speaker labels are dropped.
+  - Stripped artifacts: BSB's `[’’]` (59 verses) and KJV's pilcrows `¶`.
+  - helloao trims each text piece and splits text at footnotes, so the
+    spacing between pieces is inferred: no space before closing punctuation
+    or a dash, and none after an opening quote or parenthesis.
+  - Spacing inside a source piece is kept as published, including about 30
+    stray spaces in BSB such as `Nevertheless ,`.
+  - Descriptive text outside the Psalms stays verse text (Zechariah 12:1 BSB).
+- **Output:** `pipeline/out/bible/{BSB,KJV,WEB}.json`: books → chapters
+  (`osis`, `superscription`) → verses (`osis`, `text` or `omitted`), plus
+  the source, its checksum and the remaps. The same pinned input always gives
+  the same bytes.
+
 ## Auth and Access Model
 
 - **App users:** no accounts, no auth, no IDs. The device owner is the only

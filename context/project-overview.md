@@ -223,8 +223,7 @@ runtime fetches from GitHub or third-party Bible APIs.
 - App analytics SDKs, and any client-side event tracking.
 - An Android release. The code stays cross-platform; only iPhone is designed and
   tested.
-- Paid features. The backend structure should not block them later, as their
-  post mentions.
+- Paid features. The backend structure should not block them later.
 - Backlog for later:
   - Kids illustrated Bible stories (Noah, David, Jonah);
   - reading plans;

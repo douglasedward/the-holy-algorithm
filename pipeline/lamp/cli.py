@@ -2,7 +2,16 @@
 
 import argparse
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from pathlib import Path
+
+from lamp.bible import write_bible
+from lamp.ingest import SourceError, ingest, load_source
+from lamp.normalize import NormalizeError, align, normalize_translation
+from lamp.sources import SOURCES
+
+# The pipeline/ folder: the cache and the outputs live under it.
+PIPELINE_DIR = Path(__file__).resolve().parents[1]
 
 # The deterministic steps, in run order, as listed in context/code-standards.md.
 STEPS: tuple[str, ...] = (
@@ -20,8 +29,8 @@ STEPS: tuple[str, ...] = (
 COMMANDS: tuple[str, ...] = (*STEPS, "all", "draft")
 
 HELP: dict[str, str] = {
-    "ingest": "Fetch and cache the Bible text and the Holy Algorithm open data.",
-    "normalize": "Normalize verses and references to OSIS IDs.",
+    "ingest": "Fetch the pinned Bible texts from helloao into .cache/, checking checksums.",
+    "normalize": "Normalize the cached texts to OSIS-keyed verses in out/bible/.",
     "validate": "Validate every reference against the text; write out/report.json.",
     "load": "Load books and verses into Postgres.",
     "embed": "Embed every verse into pgvector (calls OpenAI).",
@@ -29,6 +38,28 @@ HELP: dict[str, str] = {
     "pack": "Build the versioned data pack files.",
     "all": "Run the pipeline steps in order.",
     "draft": "Draft curated content with OpenAI as status 'draft' (run on purpose only).",
+}
+
+
+def run_ingest(root: Path) -> None:
+    ingest(SOURCES, root / ".cache")
+    print(f"ingest: {len(SOURCES)} sources cached and verified.")
+
+
+def run_normalize(root: Path) -> None:
+    texts = [normalize_translation(s, load_source(root / ".cache", s)) for s in SOURCES]
+    aligned = align(texts, {s.translation: s.omitted for s in SOURCES})
+    for text in aligned:
+        path = root / "out" / "bible" / f"{text.translation}.json"
+        write_bible(text, path)
+        verses = [v for b in text.books for c in b.chapters for v in c.verses]
+        omitted = sum(v.omitted for v in verses)
+        print(f"normalize: {text.translation}: {len(verses)} verses, {omitted} omitted -> {path}")
+
+
+IMPLEMENTED: dict[str, Callable[[Path], None]] = {
+    "ingest": run_ingest,
+    "normalize": run_normalize,
 }
 
 
@@ -40,10 +71,18 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def main(argv: Sequence[str] | None = None, *, root: Path = PIPELINE_DIR) -> int:
     args = build_parser().parse_args(argv)
-    print(f"lamp {args.command}: not implemented yet.", file=sys.stderr)
-    return 1
+    step = IMPLEMENTED.get(args.command)
+    if step is None:
+        print(f"lamp {args.command}: not implemented yet.", file=sys.stderr)
+        return 1
+    try:
+        step(root)
+    except (SourceError, NormalizeError) as error:
+        print(f"lamp {args.command}: {error}", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from lamp.ingest import ChecksumError, SourceError, cache_path, ingest, load_source
-from lamp.sources import Source
+from lamp.sources import HOLY_ALGORITHM, DataFile, Source
 
 PAYLOAD = b'{"books": []}'
 
@@ -102,3 +102,20 @@ def test_load_source_reports_a_pinned_file_that_fails_the_models(tmp_path: Path)
 
     with pytest.raises(SourceError, match="source models"):
         load_source(tmp_path, source)
+
+
+def test_a_zenodo_file_is_fetched_from_its_record_and_cached_under_it(tmp_path: Path) -> None:
+    file = DataFile("123", "topics.csv", hashlib.sha256(PAYLOAD).hexdigest())
+    fetch = FakeFetch(PAYLOAD)
+
+    ingest([file], tmp_path, fetch)
+
+    assert fetch.urls == ["https://zenodo.org/api/records/123/files/topics.csv/content"]
+    assert cache_path(tmp_path, file) == tmp_path / "zenodo" / "123" / "topics.csv"
+    assert cache_path(tmp_path, file).read_bytes() == PAYLOAD
+
+
+def test_the_holy_algorithm_pins_cover_the_four_tables() -> None:
+    names = [f.name for f in HOLY_ALGORITHM.files]
+    assert names == ["topics.csv", "topic_verses.csv", "verse_meanings.csv", "devotionals.csv"]
+    assert {f.record for f in HOLY_ALGORITHM.files} == {"25138091"}

@@ -1,12 +1,14 @@
 """`lamp ingest`: download each pinned source into the cache, checking its checksum.
 
-The only code that talks to helloao. Everything later reads the cache.
+The only code that talks to the upstream sources (helloao, Zenodo). Everything later reads
+the cache.
 """
 
 import hashlib
 import urllib.request
 from collections.abc import Callable, Iterable
 from pathlib import Path
+from typing import Protocol
 
 from pydantic import ValidationError
 
@@ -14,6 +16,20 @@ from lamp.helloao import Complete, parse_complete
 from lamp.sources import Source
 
 Fetch = Callable[[str], bytes]
+
+
+class Pinned(Protocol):
+    """A file fetched from `url` and cached at `cache_name`, pinned by its SHA-256."""
+
+    @property
+    def url(self) -> str: ...
+
+    @property
+    def sha256(self) -> str: ...
+
+    @property
+    def cache_name(self) -> str: ...
+
 
 TIMEOUT_SECONDS = 60
 
@@ -26,8 +42,8 @@ class ChecksumError(SourceError):
     """A download whose bytes don't match the pinned SHA-256."""
 
 
-def cache_path(cache_dir: Path, source: Source) -> Path:
-    return cache_dir / "helloao" / f"{source.helloao_id}.complete.json"
+def cache_path(cache_dir: Path, source: Pinned) -> Path:
+    return cache_dir / source.cache_name
 
 
 def http_get(url: str) -> bytes:
@@ -41,7 +57,7 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def ingest(sources: Iterable[Source], cache_dir: Path, fetch: Fetch = http_get) -> None:
+def ingest(sources: Iterable[Pinned], cache_dir: Path, fetch: Fetch = http_get) -> None:
     """Make sure every source is cached with its pinned checksum; download what isn't."""
     for source in sources:
         path = cache_path(cache_dir, source)
@@ -69,7 +85,7 @@ def load_source(cache_dir: Path, source: Source) -> Complete:
         raise SourceError(f"{path} doesn't match the source models: {error}") from error
 
 
-def read_pinned(cache_dir: Path, source: Source) -> bytes:
+def read_pinned(cache_dir: Path, source: Pinned) -> bytes:
     """A cached source's bytes, read once, so the checksum covers exactly what is parsed."""
     path = cache_path(cache_dir, source)
     if not path.exists():

@@ -5,10 +5,13 @@ import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from lamp.bible import write_bible
-from lamp.ingest import SourceError, ingest, load_source
+from lamp.bible import read_bible, write_bible
+from lamp.holy_algorithm import DatasetError, read_tables
+from lamp.ingest import SourceError, ingest, load_source, read_pinned
 from lamp.normalize import NormalizeError, align, normalize_translation
-from lamp.sources import SOURCES
+from lamp.sources import HOLY_ALGORITHM, SOURCES
+from lamp.validate import ValidateError, validate, write_outputs
+from lamp.verse_index import VerseIndex
 
 # The pipeline/ folder: the cache and the outputs live under it.
 PIPELINE_DIR = Path(__file__).resolve().parents[1]
@@ -29,9 +32,9 @@ STEPS: tuple[str, ...] = (
 COMMANDS: tuple[str, ...] = (*STEPS, "all", "draft")
 
 HELP: dict[str, str] = {
-    "ingest": "Fetch the pinned Bible texts from helloao into .cache/, checking checksums.",
+    "ingest": "Fetch the pinned Bible texts and Holy Algorithm tables into .cache/, checked.",
     "normalize": "Normalize the cached texts to OSIS-keyed verses in out/bible/.",
-    "validate": "Validate every reference against the text; write out/report.json.",
+    "validate": "Resolve every Holy Algorithm reference against the text; write out/report.json.",
     "load": "Load books and verses into Postgres.",
     "embed": "Embed every verse into pgvector (calls OpenAI).",
     "build-bible-db": "Build apps/mobile/assets/bible.db.",
@@ -43,7 +46,9 @@ HELP: dict[str, str] = {
 
 def run_ingest(root: Path) -> None:
     ingest(SOURCES, root / ".cache")
-    print(f"ingest: {len(SOURCES)} sources cached and verified.")
+    print(f"ingest: {len(SOURCES)} Bible texts cached and verified.")
+    ingest(HOLY_ALGORITHM.files, root / ".cache")
+    print(f"ingest: {len(HOLY_ALGORITHM.files)} Holy Algorithm tables cached and verified.")
 
 
 def run_normalize(root: Path) -> None:
@@ -57,9 +62,31 @@ def run_normalize(root: Path) -> None:
         print(f"normalize: {text.translation}: {len(verses)} verses, {omitted} omitted -> {path}")
 
 
+def run_validate(root: Path) -> None:
+    cache, out = root / ".cache", root / "out"
+    files = {f.name: read_pinned(cache, f) for f in HOLY_ALGORITHM.files}
+    tables = read_tables(HOLY_ALGORITHM, files)
+    indexes = {}
+    for source in SOURCES:
+        path = out / "bible" / f"{source.translation}.json"
+        if not path.exists():
+            raise ValidateError(f"{path} is missing: run `uv run lamp normalize` first.")
+        indexes[source.translation] = VerseIndex.from_text(read_bible(path))
+    report, data = validate(HOLY_ALGORITHM, tables, indexes)
+    write_outputs(report, data, out)
+    checked = sum(report.checked.values())
+    if not report.ok:
+        raise ValidateError(
+            f"{len(report.unresolved)} of {checked} references don't resolve; "
+            f"see {out / 'report.json'}"
+        )
+    print(f"validate: {checked} references resolve in {len(indexes)} translations -> {out}")
+
+
 IMPLEMENTED: dict[str, Callable[[Path], None]] = {
     "ingest": run_ingest,
     "normalize": run_normalize,
+    "validate": run_validate,
 }
 
 
@@ -79,7 +106,7 @@ def main(argv: Sequence[str] | None = None, *, root: Path = PIPELINE_DIR) -> int
         return 1
     try:
         step(root)
-    except (SourceError, NormalizeError) as error:
+    except (SourceError, NormalizeError, DatasetError, ValidateError) as error:
         print(f"lamp {args.command}: {error}", file=sys.stderr)
         return 1
     return 0

@@ -106,11 +106,11 @@ describe.skipIf(!hasTestDatabase)('publishPacks', () => {
 
   it('does not let an older publication replace a newer one', async () => {
     await rolledBack(async (tx) => {
+      await tx.execute(sql`UPDATE pack_versions SET current = false WHERE version = 1`);
       await tx.execute(
         sql`INSERT INTO pack_versions (version, published_at, current) VALUES (2, now(), true)
             ON CONFLICT (version) DO UPDATE SET current = true`,
       );
-      await tx.execute(sql`UPDATE pack_versions SET current = false WHERE version = 1`);
       await expect(insertCurrentPackVersion(tx, 1, [])).rejects.toThrow('already current');
     });
   });

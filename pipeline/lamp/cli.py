@@ -166,8 +166,9 @@ def run_draft(root: Path, args: argparse.Namespace) -> None:
     # Imported here so the other steps never load the OpenAI SDK.
     from openai import OpenAI
 
+    from lamp.draft import config
     from lamp.draft.model import OpenAIDraftModel
-    from lamp.draft.run import draft_moments, draft_votd, write_report
+    from lamp.draft.run import DraftReport, draft_moments, draft_votd, write_report
 
     url = database_url()
     if not os.environ.get("OPENAI_API_KEY"):
@@ -176,13 +177,24 @@ def run_draft(root: Path, args: argparse.Namespace) -> None:
     model = OpenAIDraftModel(OpenAI())
     now = datetime.now(UTC)
     run_id = now.strftime("%Y%m%dT%H%M%SZ")
-    with psycopg.connect(url, autocommit=True, connect_timeout=15) as conn:
-        if args.kind == "moments":
-            moments = [m for m in MOMENTS if args.moment in (None, m.id)]
-            report = draft_moments(conn, model, data, moments, run_id=run_id, now=now)
-        else:
-            months = [args.month] if args.month else list(range(1, 13))
-            report = draft_votd(conn, model, data, months, run_id=run_id, now=now)
+    try:
+        with psycopg.connect(url, autocommit=True, connect_timeout=15) as conn:
+            if args.kind == "moments":
+                moments = [m for m in MOMENTS if args.moment in (None, m.id)]
+                report = draft_moments(conn, model, data, moments, run_id=run_id, now=now)
+            else:
+                months = [args.month] if args.month else list(range(1, 13))
+                report = draft_votd(conn, model, data, months, run_id=run_id, now=now)
+    except DraftError as error:
+        report = DraftReport(
+            run_id=run_id,
+            kind=args.kind,
+            model=model.name,
+            reasoning_effort=config.REASONING_EFFORT,
+            failed={"__run__": [str(error)]},
+        )
+        path = write_report(report, root / "out")
+        raise StepError(f"draft: {error}; see {path}") from error
     path = write_report(report, root / "out")
     for group, count in report.written.items():
         print(f"draft: {args.kind}: {group}: {count} drafted")
@@ -203,7 +215,7 @@ def run_pack(root: Path) -> None:
     try:
         with connect(database_url()) as conn:
             pack = current_version(conn)
-    except (PackError, OSError) as error:
+    except (PackError, LoadError, OSError) as error:
         path = root / "out" / "pack-report.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(

@@ -236,7 +236,11 @@ def draft_moments(
             )
             for pick, position in zip(picks.verses, free, strict=True)
         ]
-        replace_drafts(conn, MOMENT_VERSE, moment.id, new_rows, now)
+        try:
+            replace_drafts(conn, MOMENT_VERSE, moment.id, new_rows, now)
+        except psycopg.Error as error:
+            report.failed[moment.id] = [f"database write failed: {error}"]
+            continue
         report.written[moment.id] = len(new_rows)
     return report
 
@@ -322,7 +326,11 @@ def draft_votd(
             )
             for day in sorted(picks.days, key=lambda d: d.date)
         ]
-        replace_drafts(conn, VOTD, group, new_rows, now)
+        try:
+            replace_drafts(conn, VOTD, group, new_rows, now)
+        except psycopg.Error as error:
+            report.failed[group] = [f"database write failed: {error}"]
+            continue
         used -= replaceable
         used |= {r.osis for r in new_rows}
         report.written[group] = len(new_rows)

@@ -1,9 +1,9 @@
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { getDb } from '../db/client';
-import { drafts } from '../db/schema';
 import { hasTestDatabase } from '../test/sample';
-import { listDrafts, reviewBulk, reviewDraft, rollbackPack } from './db';
+import { listDrafts, reviewBulk, reviewDraft, rollbackPack } from './admin';
+import { getDb } from './client';
+import { drafts } from './schema';
 
 class Rollback extends Error {}
 

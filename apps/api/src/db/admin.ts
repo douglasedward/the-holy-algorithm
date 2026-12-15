@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray } from 'drizzle-orm';
-import type { Queryable } from '../db/client';
-import { adminAuditLog, drafts, packVersions } from '../db/schema';
+import type { Queryable } from './client';
+import { adminAuditLog, drafts, packVersions } from './schema';
 
 export type DraftStatus = 'draft' | 'approved' | 'rejected';
 export type DraftAction = 'approve' | 'reject';

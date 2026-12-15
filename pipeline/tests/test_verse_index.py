@@ -16,6 +16,7 @@ def text_with(*chapters: Chapter) -> BibleText:
         name="Test",
         source=SourceInfo(provider="helloao", id="TEST", url="u", sha256="s"),
         remaps=[],
+        errata=[],
         books=[Book(id="ACT", name="Acts", chapters=list(chapters))],
     )
 

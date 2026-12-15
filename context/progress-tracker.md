@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 6: Data API v1.
+- Unit 6: Data API v1, next 6b (dataset credits in Postgres).
 
 ## Completed
 
@@ -64,9 +64,19 @@ Update this file after every meaningful implementation change.
     omitted.
   See "Bible Tables" in `architecture.md`.
 
+- Unit 6a, BSB whitespace errata (2026-12-14):
+  - 56 stray spaces in 51 BSB verses, pinned on the BSB source in
+    `sources.py`. Each fix may only delete whitespace and must match its verse
+    exactly once, and each was checked against the publisher's own text;
+  - `out/bible/*.json` records the applied `errata`;
+  - `lamp all` is clean and byte-reproducible. The load updated exactly the 51
+    verses, locally and on Neon, and `bible.db` was rebuilt.
+  Still to do: report the typos upstream to helloao (the user).
+  See "Bible Text" in `architecture.md`.
+
 ## In Progress
 
-- None. Unit 6 is next.
+- None. Unit 6b is next.
 
 ## Next Up
 
@@ -80,11 +90,20 @@ first.
 3. **Pipeline: ingest and normalize Bible text.** Done; see Completed.
 4. **Pipeline: Holy Algorithm data.** Done; see Completed.
 5. **Pipeline: load and build.** Done; see Completed.
-6. **Data API v1.**
-   - `GET /v1/passages/:osis`, `/v1/verses/:osis`, `/v1/sources`.
-   - Translation query param, `ETag`, `Cache-Control`, `304`.
-   - Structured logging, the error handler, Sentry.
-   - Deploy to Vercel.
+6. **Data API v1.** Three units, in order (split 2026-12-14, per the split
+   rules):
+   - **6a. Pipeline: BSB whitespace errata.** Done; see Completed.
+   - **6b. Pipeline: dataset credits in Postgres.** A migration for
+     `datasets` and `dataset_files`, and `lamp load` writes the Holy Algorithm
+     credit (see "Dataset Credits").
+   - **6c. Data API v1.** See "Data API v1" in `architecture.md`:
+     - `GET /v1/verses/:osis`, `/v1/passages/:osis`, `/v1/sources`;
+     - the `translation` query param, the strong `ETag`, `Cache-Control` and
+       `304`;
+     - structured logging, the error handler and Sentry;
+     - the `lamp_api_test` database and the `fixtures/api/bible-sample.json`
+       fixture;
+     - a Vercel deploy, with the function region next to Neon.
 7. **Moments content and packs.**
    - The pipeline drafts, with OpenAI, the moment lists (12 per moment, seeded
      from Holy Algorithm topic_verses), new-reader notes, helplines, the
@@ -178,10 +197,6 @@ first.
 
 ## Open Questions
 
-- **BSB source spacing typos.** helloao's BSB has about 30 stray spaces inside
-  verse pieces (`Nevertheless ,`, `( which`, `‘ I`, `“No, ” he said`). The
-  pipeline keeps the published text. Report them upstream, or add a pinned
-  per-verse errata list like the WEB remap? Decide before unit 6 serves text.
 - **ASV rows in the Accuracy Set.** 100 of its 300 `quote_verse` rows are ASV,
   which Lamp doesn't ingest. Skip and report them, or add ASV to the pipeline?
   Decide before unit 11.
@@ -189,6 +204,20 @@ first.
   footnotes and trims each piece, so spacing at those joins is inferred (see
   "Bible Text" in `architecture.md`). Dashes are the risky case. Check the
   BSB/KJV/WEB gold rows for whitespace-only mismatches in unit 11.
+- **helloao's BSB vs the publisher's BSB.** Compared on 2026-12-14 with
+  bereanbible.com/bsb.txt, after the 6a errata. 29,707 verses match exactly;
+  116 more differ only because their Psalm title moved out of verse 1, and the
+  16 omitted verses agree. The rest differ:
+  - 1,248 verses space their em dashes (`day — yes`) where the publisher
+    doesn't (`day—yes`), in helloao's own text pieces;
+  - 15 verses differ in more than whitespace: `vvv` in GEN.35.18, brackets in
+    EXO.38.28 and JDG.16.14 (`[of silver]`), `. . .` in NUM.26 (10 verses) and
+    JHN.21.7, and HAB.3.19 lacks its closing "For the choirmaster. With
+    stringed instruments."
+  Options: switch BSB to the publisher's file (pinned, with titles split from
+  verse 1 and checked against helloao's), or patch helloao further. KJV and
+  WEB haven't been compared with their publishers. Decide in unit 11, with the
+  Accuracy Set's gold rows in hand.
 - **KJV "LORD" in the Accuracy Set gold.** Its KJV gold prints "Lord" where
   the KJV has "LORD". Once unit 3 keeps the distinction, exact match fails
   unless the comparison ignores case or the errata covers those rows. Decide
@@ -222,6 +251,26 @@ first.
   truthfully. Decide in unit 9.
 
 ## Architecture Decisions
+
+- **Data API v1, decided 2026-12-14 (unit 6; see "Data API v1", "Dataset
+  Credits" and "Bible Text" in `architecture.md`):**
+  - `/v1/verses/:osis` takes one verse only; `/v1/passages/:osis` takes any
+    range or chapter and groups the verses by chapter;
+  - an omitted verse stays in place as `{ osis, omitted: true }`, never empty
+    and never skipped;
+  - a chapter's superscription comes with a passage only when it includes
+    verse 1;
+  - no size cap on `/v1/passages`: the worst case is all of Psalms, about
+    300 KB. Truncation belongs to the MCP tools;
+  - caching: a strong body-hash `ETag`, then `public, max-age=86400,
+    s-maxage=604800, stale-while-revalidate=86400`. A re-pin ends with a CDN
+    purge;
+  - the Holy Algorithm credit moves to Postgres (`datasets`,
+    `dataset_files`), written by `lamp load`, so `/v1/sources` reads only the
+    database;
+  - BSB's stray spaces are fixed by a pinned whitespace-only errata list
+    (replacing "keep as published") and reported upstream;
+  - unit 6 is split into 6a (errata), 6b (credits) and 6c (the API).
 
 - **Load and build, decided 2026-12-14 (unit 5; see "Bible Tables" in
   `architecture.md`):**

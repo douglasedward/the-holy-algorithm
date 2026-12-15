@@ -148,6 +148,7 @@ def test_validate_fails_and_writes_the_report_when_references_do_not_resolve(
             name="Test",
             source=SourceInfo(provider="helloao", id="TEST", url="u", sha256="s"),
             remaps=[],
+            errata=[],
             books=[
                 Book(
                     id="GEN",

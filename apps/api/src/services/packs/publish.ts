@@ -20,29 +20,28 @@ import type { PackStore } from './store';
  * See "Moments Content and Packs" in context/architecture.md.
  */
 export async function publishPacks(db: Queryable, store: PackStore): Promise<PackManifest> {
-  const version = await db.transaction(async (tx) => {
-    await lockPublishing(tx);
-    return reservePackVersion(tx);
-  });
-
-  const files = await db.transaction(
+  const reserved = await db.transaction(
     async (tx) => {
-      // Build only after the version is reserved, before any Blob upload starts.
-      // One repeatable-read snapshot keeps every pack file at the same approval state.
+      await lockPublishing(tx);
+      const version = await reservePackVersion(tx);
       const momentVerses = await findApproved(tx, 'moment_verse');
       const votd = await findApproved(tx, 'votd');
       const translations = await findTranslations(tx);
       const datasets = await findDatasets(tx);
-      return buildPacks({
-        momentVerses,
-        votd,
-        translations,
-        datasets,
-        helplines: HELPLINES,
-      });
+      return {
+        version,
+        files: buildPacks({
+          momentVerses,
+          votd,
+          translations,
+          datasets,
+          helplines: HELPLINES,
+        }),
+      };
     },
     { isolationLevel: 'repeatable read', accessMode: 'read only' },
   );
+  const { version, files } = reserved;
 
   const uploaded: Array<{
     name: PackName;

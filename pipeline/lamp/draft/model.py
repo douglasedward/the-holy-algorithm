@@ -39,15 +39,18 @@ class MonthPicks(_Output):
 
 
 class InputUsageDetails(_Output):
+    model_config = ConfigDict(extra="ignore")
     cached_tokens: int = 0
     cache_write_tokens: int = 0
 
 
 class OutputUsageDetails(_Output):
+    model_config = ConfigDict(extra="ignore")
     reasoning_tokens: int = 0
 
 
 class ResponseUsage(_Output):
+    model_config = ConfigDict(extra="ignore")
     input_tokens: int
     input_tokens_details: InputUsageDetails = InputUsageDetails()
     output_tokens: int

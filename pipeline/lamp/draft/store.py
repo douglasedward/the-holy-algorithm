@@ -145,6 +145,10 @@ def replace_drafts(
     """In one transaction: delete the group's rows still in `draft`, then insert `rows`.
     Approved and rejected rows are never touched. Returns the rows deleted."""
     with conn.transaction():
+        conn.execute(
+            "SELECT osis FROM drafts WHERE kind = %s AND group_key = %s FOR UPDATE",
+            (kind, group_key),
+        ).fetchall()
         new_ids = {row.osis for row in rows}
         rejected = {
             osis

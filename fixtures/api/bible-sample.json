@@ -1,0 +1,3682 @@
+{
+  "translations": [
+    {
+      "id": "BSB",
+      "name": "Berean Standard Bible",
+      "source_provider": "helloao",
+      "source_id": "BSB",
+      "source_url": "https://bible.helloao.org/api/BSB/complete.json",
+      "source_sha256": "77d03d7113a0cc0e2cf328a7d9fb95631cd42cb18decd867c3822badee15d1a6"
+    },
+    {
+      "id": "KJV",
+      "name": "King James Version",
+      "source_provider": "helloao",
+      "source_id": "eng_kjv",
+      "source_url": "https://bible.helloao.org/api/eng_kjv/complete.json",
+      "source_sha256": "7dc43da7a0e93c66889ae78d3c5771d7e5731534c2bfe37c74c2c485136af262"
+    },
+    {
+      "id": "WEB",
+      "name": "World English Bible",
+      "source_provider": "helloao",
+      "source_id": "ENGWEBP",
+      "source_url": "https://bible.helloao.org/api/ENGWEBP/complete.json",
+      "source_sha256": "43577d2d64ad722c04c0b5591e12cf5193c64a5b6dc13a28089ff797a16140d6"
+    }
+  ],
+  "books": [
+    {
+      "id": "GEN",
+      "position": 1,
+      "name": "Genesis",
+      "testament": "OT",
+      "chapters": 50
+    },
+    {
+      "id": "EXO",
+      "position": 2,
+      "name": "Exodus",
+      "testament": "OT",
+      "chapters": 40
+    },
+    {
+      "id": "LEV",
+      "position": 3,
+      "name": "Leviticus",
+      "testament": "OT",
+      "chapters": 27
+    },
+    {
+      "id": "NUM",
+      "position": 4,
+      "name": "Numbers",
+      "testament": "OT",
+      "chapters": 36
+    },
+    {
+      "id": "DEU",
+      "position": 5,
+      "name": "Deuteronomy",
+      "testament": "OT",
+      "chapters": 34
+    },
+    {
+      "id": "JOS",
+      "position": 6,
+      "name": "Joshua",
+      "testament": "OT",
+      "chapters": 24
+    },
+    {
+      "id": "JDG",
+      "position": 7,
+      "name": "Judges",
+      "testament": "OT",
+      "chapters": 21
+    },
+    {
+      "id": "RUT",
+      "position": 8,
+      "name": "Ruth",
+      "testament": "OT",
+      "chapters": 4
+    },
+    {
+      "id": "1SA",
+      "position": 9,
+      "name": "1 Samuel",
+      "testament": "OT",
+      "chapters": 31
+    },
+    {
+      "id": "2SA",
+      "position": 10,
+      "name": "2 Samuel",
+      "testament": "OT",
+      "chapters": 24
+    },
+    {
+      "id": "1KI",
+      "position": 11,
+      "name": "1 Kings",
+      "testament": "OT",
+      "chapters": 22
+    },
+    {
+      "id": "2KI",
+      "position": 12,
+      "name": "2 Kings",
+      "testament": "OT",
+      "chapters": 25
+    },
+    {
+      "id": "1CH",
+      "position": 13,
+      "name": "1 Chronicles",
+      "testament": "OT",
+      "chapters": 29
+    },
+    {
+      "id": "2CH",
+      "position": 14,
+      "name": "2 Chronicles",
+      "testament": "OT",
+      "chapters": 36
+    },
+    {
+      "id": "EZR",
+      "position": 15,
+      "name": "Ezra",
+      "testament": "OT",
+      "chapters": 10
+    },
+    {
+      "id": "NEH",
+      "position": 16,
+      "name": "Nehemiah",
+      "testament": "OT",
+      "chapters": 13
+    },
+    {
+      "id": "EST",
+      "position": 17,
+      "name": "Esther",
+      "testament": "OT",
+      "chapters": 10
+    },
+    {
+      "id": "JOB",
+      "position": 18,
+      "name": "Job",
+      "testament": "OT",
+      "chapters": 42
+    },
+    {
+      "id": "PSA",
+      "position": 19,
+      "name": "Psalm",
+      "testament": "OT",
+      "chapters": 150
+    },
+    {
+      "id": "PRO",
+      "position": 20,
+      "name": "Proverbs",
+      "testament": "OT",
+      "chapters": 31
+    },
+    {
+      "id": "ECC",
+      "position": 21,
+      "name": "Ecclesiastes",
+      "testament": "OT",
+      "chapters": 12
+    },
+    {
+      "id": "SNG",
+      "position": 22,
+      "name": "Song of Solomon",
+      "testament": "OT",
+      "chapters": 8
+    },
+    {
+      "id": "ISA",
+      "position": 23,
+      "name": "Isaiah",
+      "testament": "OT",
+      "chapters": 66
+    },
+    {
+      "id": "JER",
+      "position": 24,
+      "name": "Jeremiah",
+      "testament": "OT",
+      "chapters": 52
+    },
+    {
+      "id": "LAM",
+      "position": 25,
+      "name": "Lamentations",
+      "testament": "OT",
+      "chapters": 5
+    },
+    {
+      "id": "EZK",
+      "position": 26,
+      "name": "Ezekiel",
+      "testament": "OT",
+      "chapters": 48
+    },
+    {
+      "id": "DAN",
+      "position": 27,
+      "name": "Daniel",
+      "testament": "OT",
+      "chapters": 12
+    },
+    {
+      "id": "HOS",
+      "position": 28,
+      "name": "Hosea",
+      "testament": "OT",
+      "chapters": 14
+    },
+    {
+      "id": "JOL",
+      "position": 29,
+      "name": "Joel",
+      "testament": "OT",
+      "chapters": 3
+    },
+    {
+      "id": "AMO",
+      "position": 30,
+      "name": "Amos",
+      "testament": "OT",
+      "chapters": 9
+    },
+    {
+      "id": "OBA",
+      "position": 31,
+      "name": "Obadiah",
+      "testament": "OT",
+      "chapters": 1
+    },
+    {
+      "id": "JON",
+      "position": 32,
+      "name": "Jonah",
+      "testament": "OT",
+      "chapters": 4
+    },
+    {
+      "id": "MIC",
+      "position": 33,
+      "name": "Micah",
+      "testament": "OT",
+      "chapters": 7
+    },
+    {
+      "id": "NAM",
+      "position": 34,
+      "name": "Nahum",
+      "testament": "OT",
+      "chapters": 3
+    },
+    {
+      "id": "HAB",
+      "position": 35,
+      "name": "Habakkuk",
+      "testament": "OT",
+      "chapters": 3
+    },
+    {
+      "id": "ZEP",
+      "position": 36,
+      "name": "Zephaniah",
+      "testament": "OT",
+      "chapters": 3
+    },
+    {
+      "id": "HAG",
+      "position": 37,
+      "name": "Haggai",
+      "testament": "OT",
+      "chapters": 2
+    },
+    {
+      "id": "ZEC",
+      "position": 38,
+      "name": "Zechariah",
+      "testament": "OT",
+      "chapters": 14
+    },
+    {
+      "id": "MAL",
+      "position": 39,
+      "name": "Malachi",
+      "testament": "OT",
+      "chapters": 4
+    },
+    {
+      "id": "MAT",
+      "position": 40,
+      "name": "Matthew",
+      "testament": "NT",
+      "chapters": 28
+    },
+    {
+      "id": "MRK",
+      "position": 41,
+      "name": "Mark",
+      "testament": "NT",
+      "chapters": 16
+    },
+    {
+      "id": "LUK",
+      "position": 42,
+      "name": "Luke",
+      "testament": "NT",
+      "chapters": 24
+    },
+    {
+      "id": "JHN",
+      "position": 43,
+      "name": "John",
+      "testament": "NT",
+      "chapters": 21
+    },
+    {
+      "id": "ACT",
+      "position": 44,
+      "name": "Acts",
+      "testament": "NT",
+      "chapters": 28
+    },
+    {
+      "id": "ROM",
+      "position": 45,
+      "name": "Romans",
+      "testament": "NT",
+      "chapters": 16
+    },
+    {
+      "id": "1CO",
+      "position": 46,
+      "name": "1 Corinthians",
+      "testament": "NT",
+      "chapters": 16
+    },
+    {
+      "id": "2CO",
+      "position": 47,
+      "name": "2 Corinthians",
+      "testament": "NT",
+      "chapters": 13
+    },
+    {
+      "id": "GAL",
+      "position": 48,
+      "name": "Galatians",
+      "testament": "NT",
+      "chapters": 6
+    },
+    {
+      "id": "EPH",
+      "position": 49,
+      "name": "Ephesians",
+      "testament": "NT",
+      "chapters": 6
+    },
+    {
+      "id": "PHP",
+      "position": 50,
+      "name": "Philippians",
+      "testament": "NT",
+      "chapters": 4
+    },
+    {
+      "id": "COL",
+      "position": 51,
+      "name": "Colossians",
+      "testament": "NT",
+      "chapters": 4
+    },
+    {
+      "id": "1TH",
+      "position": 52,
+      "name": "1 Thessalonians",
+      "testament": "NT",
+      "chapters": 5
+    },
+    {
+      "id": "2TH",
+      "position": 53,
+      "name": "2 Thessalonians",
+      "testament": "NT",
+      "chapters": 3
+    },
+    {
+      "id": "1TI",
+      "position": 54,
+      "name": "1 Timothy",
+      "testament": "NT",
+      "chapters": 6
+    },
+    {
+      "id": "2TI",
+      "position": 55,
+      "name": "2 Timothy",
+      "testament": "NT",
+      "chapters": 4
+    },
+    {
+      "id": "TIT",
+      "position": 56,
+      "name": "Titus",
+      "testament": "NT",
+      "chapters": 3
+    },
+    {
+      "id": "PHM",
+      "position": 57,
+      "name": "Philemon",
+      "testament": "NT",
+      "chapters": 1
+    },
+    {
+      "id": "HEB",
+      "position": 58,
+      "name": "Hebrews",
+      "testament": "NT",
+      "chapters": 13
+    },
+    {
+      "id": "JAS",
+      "position": 59,
+      "name": "James",
+      "testament": "NT",
+      "chapters": 5
+    },
+    {
+      "id": "1PE",
+      "position": 60,
+      "name": "1 Peter",
+      "testament": "NT",
+      "chapters": 5
+    },
+    {
+      "id": "2PE",
+      "position": 61,
+      "name": "2 Peter",
+      "testament": "NT",
+      "chapters": 3
+    },
+    {
+      "id": "1JN",
+      "position": 62,
+      "name": "1 John",
+      "testament": "NT",
+      "chapters": 5
+    },
+    {
+      "id": "2JN",
+      "position": 63,
+      "name": "2 John",
+      "testament": "NT",
+      "chapters": 1
+    },
+    {
+      "id": "3JN",
+      "position": 64,
+      "name": "3 John",
+      "testament": "NT",
+      "chapters": 1
+    },
+    {
+      "id": "JUD",
+      "position": 65,
+      "name": "Jude",
+      "testament": "NT",
+      "chapters": 1
+    },
+    {
+      "id": "REV",
+      "position": 66,
+      "name": "Revelation",
+      "testament": "NT",
+      "chapters": 22
+    }
+  ],
+  "chapters": [
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "osis": "PSA.34",
+      "verse_count": 22,
+      "superscription": "Of David, when he pretended to be insane before Abimelech, so that the king drove him away."
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "osis": "PSA.35",
+      "verse_count": 28,
+      "superscription": "Of David."
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "osis": "ACT.8",
+      "verse_count": 40,
+      "superscription": null
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "osis": "PHP.4",
+      "verse_count": 23,
+      "superscription": null
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "osis": "PSA.34",
+      "verse_count": 22,
+      "superscription": "A Psalm of David, when he changed his behaviour before Abimelech; who drove him away, and he departed."
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "osis": "PSA.35",
+      "verse_count": 28,
+      "superscription": "A Psalm of David."
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "osis": "ACT.8",
+      "verse_count": 40,
+      "superscription": null
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "osis": "PHP.4",
+      "verse_count": 23,
+      "superscription": null
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "osis": "PSA.34",
+      "verse_count": 22,
+      "superscription": "By David; when he pretended to be insane before Abimelech, who drove him away, and he departed."
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "osis": "PSA.35",
+      "verse_count": 28,
+      "superscription": "By David."
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "osis": "ACT.8",
+      "verse_count": 40,
+      "superscription": null
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "osis": "PHP.4",
+      "verse_count": 23,
+      "superscription": null
+    }
+  ],
+  "verses": [
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 1,
+      "osis": "PSA.34.1",
+      "text": "I will bless the LORD at all times; His praise will always be on my lips.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 2,
+      "osis": "PSA.34.2",
+      "text": "My soul boasts in the LORD; let the oppressed hear and rejoice.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 3,
+      "osis": "PSA.34.3",
+      "text": "Magnify the LORD with me; let us exalt His name together.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 4,
+      "osis": "PSA.34.4",
+      "text": "I sought the LORD, and He answered me; He delivered me from all my fears.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 5,
+      "osis": "PSA.34.5",
+      "text": "Those who look to Him are radiant with joy; their faces shall never be ashamed.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 6,
+      "osis": "PSA.34.6",
+      "text": "This poor man called out, and the LORD heard him; He saved him from all his troubles.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 7,
+      "osis": "PSA.34.7",
+      "text": "The angel of the LORD encamps around those who fear Him, and he delivers them.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 8,
+      "osis": "PSA.34.8",
+      "text": "Taste and see that the LORD is good; blessed is the man who takes refuge in Him!",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 9,
+      "osis": "PSA.34.9",
+      "text": "Fear the LORD, you His saints, for those who fear Him lack nothing.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 10,
+      "osis": "PSA.34.10",
+      "text": "Young lions go lacking and hungry, but those who seek the LORD lack no good thing.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 11,
+      "osis": "PSA.34.11",
+      "text": "Come, children, listen to me; I will teach you the fear of the LORD.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 12,
+      "osis": "PSA.34.12",
+      "text": "Who is the man who delights in life, who desires to see good days?",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 13,
+      "osis": "PSA.34.13",
+      "text": "Keep your tongue from evil and your lips from deceitful speech.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 14,
+      "osis": "PSA.34.14",
+      "text": "Turn away from evil and do good; seek peace and pursue it.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 15,
+      "osis": "PSA.34.15",
+      "text": "The eyes of the LORD are on the righteous, and His ears are inclined to their cry.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 16,
+      "osis": "PSA.34.16",
+      "text": "But the face of the LORD is against those who do evil, to wipe out all memory of them from the earth.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 17,
+      "osis": "PSA.34.17",
+      "text": "The righteous cry out, and the LORD hears; He delivers them from all their troubles.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 18,
+      "osis": "PSA.34.18",
+      "text": "The LORD is near to the brokenhearted; He saves the contrite in spirit.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 19,
+      "osis": "PSA.34.19",
+      "text": "Many are the afflictions of the righteous, but the LORD delivers him from them all.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 20,
+      "osis": "PSA.34.20",
+      "text": "He protects all his bones; not one of them will be broken.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 21,
+      "osis": "PSA.34.21",
+      "text": "Evil will slay the wicked, and the haters of the righteous will be condemned.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 22,
+      "osis": "PSA.34.22",
+      "text": "The LORD redeems His servants, and none who take refuge in Him will be condemned.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 1,
+      "osis": "PSA.35.1",
+      "text": "Contend with my opponents, O LORD; fight against those who fight against me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 2,
+      "osis": "PSA.35.2",
+      "text": "Take up Your shield and buckler; arise and come to my aid.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 3,
+      "osis": "PSA.35.3",
+      "text": "Draw the spear and javelin against my pursuers; say to my soul: “I am your salvation.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 4,
+      "osis": "PSA.35.4",
+      "text": "May those who seek my life be disgraced and put to shame; may those who plan to harm me be driven back and confounded.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 5,
+      "osis": "PSA.35.5",
+      "text": "May they be like chaff in the wind, as the angel of the LORD drives them away.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 6,
+      "osis": "PSA.35.6",
+      "text": "May their path be dark and slick, as the angel of the LORD pursues.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 7,
+      "osis": "PSA.35.7",
+      "text": "For without cause they laid their net for me; without reason they dug a pit for my soul.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 8,
+      "osis": "PSA.35.8",
+      "text": "May ruin befall them by surprise; may the net they hid ensnare them; may they fall into the hazard they created.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 9,
+      "osis": "PSA.35.9",
+      "text": "Then my soul will rejoice in the LORD and exult in His salvation.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 10,
+      "osis": "PSA.35.10",
+      "text": "All my bones will exclaim, “Who is like You, O LORD, who delivers the afflicted from the aggressor, the poor and needy from the robber?”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 11,
+      "osis": "PSA.35.11",
+      "text": "Hostile witnesses come forward; they make charges I know nothing about.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 12,
+      "osis": "PSA.35.12",
+      "text": "They repay me evil for good, to the bereavement of my soul.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 13,
+      "osis": "PSA.35.13",
+      "text": "Yet when they were ill, I put on sackcloth; I humbled myself with fasting, but my prayers returned unanswered.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 14,
+      "osis": "PSA.35.14",
+      "text": "I paced about as for my friend or brother; I was bowed down with grief, like one mourning for his mother.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 15,
+      "osis": "PSA.35.15",
+      "text": "But when I stumbled, they assembled in glee; they gathered together against me. Assailants I did not know slandered me without ceasing.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 16,
+      "osis": "PSA.35.16",
+      "text": "Like godless jesters at a feast, they gnashed their teeth at me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 17,
+      "osis": "PSA.35.17",
+      "text": "How long, O Lord, will You look on? Rescue my soul from their ravages, my precious life from these lions.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 18,
+      "osis": "PSA.35.18",
+      "text": "Then I will give You thanks in the great assembly; I will praise You among many people.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 19,
+      "osis": "PSA.35.19",
+      "text": "Let not my enemies gloat over me without cause, nor those who hate me without reason wink in malice.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 20,
+      "osis": "PSA.35.20",
+      "text": "For they do not speak peace, but they devise deceitful schemes against those who live quietly in the land.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 21,
+      "osis": "PSA.35.21",
+      "text": "They gape at me and say, “Aha, aha! Our eyes have seen!”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 22,
+      "osis": "PSA.35.22",
+      "text": "O LORD, You have seen it; be not silent. O Lord, be not far from me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 23,
+      "osis": "PSA.35.23",
+      "text": "Awake and rise to my defense, to my cause, my God and my Lord!",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 24,
+      "osis": "PSA.35.24",
+      "text": "Vindicate me by Your righteousness, O LORD my God, and do not let them gloat over me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 25,
+      "osis": "PSA.35.25",
+      "text": "Let them not say in their hearts, “Aha, just what we wanted!” Let them not say, “We have swallowed him up!”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 26,
+      "osis": "PSA.35.26",
+      "text": "May those who gloat in my distress be ashamed and confounded; may those who exalt themselves over me be clothed in shame and reproach.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 27,
+      "osis": "PSA.35.27",
+      "text": "May those who favor my vindication shout for joy and gladness; may they always say, “Exalted be the LORD who delights in His servant’s well-being.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 28,
+      "osis": "PSA.35.28",
+      "text": "Then my tongue will proclaim Your righteousness and Your praises all day long.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 1,
+      "osis": "ACT.8.1",
+      "text": "And Saul was there, giving approval to Stephen’s death. On that day a great persecution broke out against the church in Jerusalem, and all except the apostles were scattered throughout Judea and Samaria.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 2,
+      "osis": "ACT.8.2",
+      "text": "God-fearing men buried Stephen and mourned deeply over him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 3,
+      "osis": "ACT.8.3",
+      "text": "But Saul began to destroy the church. Going from house to house, he dragged off men and women and put them in prison.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 4,
+      "osis": "ACT.8.4",
+      "text": "Those who had been scattered preached the word wherever they went.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 5,
+      "osis": "ACT.8.5",
+      "text": "Philip went down to a city in Samaria and proclaimed the Christ to them.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 6,
+      "osis": "ACT.8.6",
+      "text": "The crowds all paid close attention to Philip’s message and to the signs they saw him perform.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 7,
+      "osis": "ACT.8.7",
+      "text": "With loud shrieks, unclean spirits came out of many who were possessed, and many of the paralyzed and lame were healed.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 8,
+      "osis": "ACT.8.8",
+      "text": "So there was great joy in that city.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 9,
+      "osis": "ACT.8.9",
+      "text": "Prior to that time, a man named Simon had practiced sorcery in the city and astounded the people of Samaria. He claimed to be someone great,",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 10,
+      "osis": "ACT.8.10",
+      "text": "and all the people, from the least to the greatest, heeded his words and said, “This man is the divine power called the Great Power.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 11,
+      "osis": "ACT.8.11",
+      "text": "They paid close attention to him because he had astounded them for a long time with his sorcery.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 12,
+      "osis": "ACT.8.12",
+      "text": "But when they believed Philip as he preached the gospel of the kingdom of God and the name of Jesus Christ, they were baptized, both men and women.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 13,
+      "osis": "ACT.8.13",
+      "text": "Even Simon himself believed and was baptized. He followed Philip closely and was astounded by the great signs and miracles he observed.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 14,
+      "osis": "ACT.8.14",
+      "text": "When the apostles in Jerusalem heard that Samaria had received the word of God, they sent Peter and John to them.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 15,
+      "osis": "ACT.8.15",
+      "text": "On their arrival, they prayed for them to receive the Holy Spirit.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 16,
+      "osis": "ACT.8.16",
+      "text": "For the Holy Spirit had not yet fallen upon any of them; they had simply been baptized into the name of the Lord Jesus.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 17,
+      "osis": "ACT.8.17",
+      "text": "Then Peter and John laid their hands on them, and they received the Holy Spirit.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 18,
+      "osis": "ACT.8.18",
+      "text": "When Simon saw that the Spirit was given through the laying on of the apostles’ hands, he offered them money.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 19,
+      "osis": "ACT.8.19",
+      "text": "“Give me this power as well,” he said, “so that everyone on whom I lay my hands may receive the Holy Spirit.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 20,
+      "osis": "ACT.8.20",
+      "text": "But Peter replied, “May your silver perish with you, because you thought you could buy the gift of God with money!",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 21,
+      "osis": "ACT.8.21",
+      "text": "You have no part or share in our ministry, because your heart is not right before God.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 22,
+      "osis": "ACT.8.22",
+      "text": "Repent, therefore, of your wickedness, and pray to the Lord. Perhaps He will forgive you for the intent of your heart.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 23,
+      "osis": "ACT.8.23",
+      "text": "For I see that you are poisoned by bitterness and captive to iniquity.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 24,
+      "osis": "ACT.8.24",
+      "text": "Then Simon answered, “Pray to the Lord for me, so that nothing you have said may happen to me.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 25,
+      "osis": "ACT.8.25",
+      "text": "And after Peter and John had testified and spoken the word of the Lord, they returned to Jerusalem, preaching the gospel in many of the Samaritan villages.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 26,
+      "osis": "ACT.8.26",
+      "text": "Now an angel of the Lord said to Philip, “Get up and go south to the desert road that goes down from Jerusalem to Gaza.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 27,
+      "osis": "ACT.8.27",
+      "text": "So he started out, and on his way he met an Ethiopian eunuch, a court official in charge of the entire treasury of Candace, queen of the Ethiopians. He had gone to Jerusalem to worship,",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 28,
+      "osis": "ACT.8.28",
+      "text": "and on his return was sitting in his chariot reading Isaiah the prophet.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 29,
+      "osis": "ACT.8.29",
+      "text": "The Spirit said to Philip, “Go over to that chariot and stay by it.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 30,
+      "osis": "ACT.8.30",
+      "text": "So Philip ran up and heard the man reading Isaiah the prophet. “Do you understand what you are reading?” Philip asked.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 31,
+      "osis": "ACT.8.31",
+      "text": "“How can I,” he said, “unless someone guides me?” And he invited Philip to come up and sit with him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 32,
+      "osis": "ACT.8.32",
+      "text": "The eunuch was reading this passage of Scripture: “He was led like a sheep to the slaughter, and as a lamb before the shearer is silent, so He did not open His mouth.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 33,
+      "osis": "ACT.8.33",
+      "text": "In His humiliation He was deprived of justice. Who can recount His descendants? For His life was removed from the earth.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 34,
+      "osis": "ACT.8.34",
+      "text": "“Tell me,” said the eunuch, “who is the prophet talking about, himself or someone else?”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 35,
+      "osis": "ACT.8.35",
+      "text": "Then Philip began with this very Scripture and told him the good news about Jesus.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 36,
+      "osis": "ACT.8.36",
+      "text": "As they traveled along the road and came to some water, the eunuch said, “Look, here is water! What is there to prevent me from being baptized?”",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 37,
+      "osis": "ACT.8.37",
+      "text": null,
+      "omitted": true
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 38,
+      "osis": "ACT.8.38",
+      "text": "And he gave orders to stop the chariot. Then both Philip and the eunuch went down into the water, and Philip baptized him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 39,
+      "osis": "ACT.8.39",
+      "text": "When they came up out of the water, the Spirit of the Lord carried Philip away, and the eunuch saw him no more, but went on his way rejoicing.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 40,
+      "osis": "ACT.8.40",
+      "text": "But Philip appeared at Azotus and traveled through that region, preaching the gospel in all the towns until he came to Caesarea.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 1,
+      "osis": "PHP.4.1",
+      "text": "Therefore, my brothers, whom I love and long for, my joy and crown, that is how you must stand firm in the Lord, my beloved.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 2,
+      "osis": "PHP.4.2",
+      "text": "I urge Euodia and Syntyche to agree with each other in the Lord.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 3,
+      "osis": "PHP.4.3",
+      "text": "Yes, and I ask you, my true yokefellow, to help these women who have contended at my side for the gospel, along with Clement and the rest of my fellow workers, whose names are in the Book of Life.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 4,
+      "osis": "PHP.4.4",
+      "text": "Rejoice in the Lord always. I will say it again: Rejoice!",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 5,
+      "osis": "PHP.4.5",
+      "text": "Let your gentleness be apparent to all. The Lord is near.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 6,
+      "osis": "PHP.4.6",
+      "text": "Be anxious for nothing, but in everything, by prayer and petition, with thanksgiving, present your requests to God.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 7,
+      "osis": "PHP.4.7",
+      "text": "And the peace of God, which surpasses all understanding, will guard your hearts and your minds in Christ Jesus.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 8,
+      "osis": "PHP.4.8",
+      "text": "Finally, brothers, whatever is true, whatever is honorable, whatever is right, whatever is pure, whatever is lovely, whatever is admirable — if anything is excellent or praiseworthy — think on these things.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 9,
+      "osis": "PHP.4.9",
+      "text": "Whatever you have learned or received or heard from me, or seen in me, put it into practice. And the God of peace will be with you.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 10,
+      "osis": "PHP.4.10",
+      "text": "Now I rejoice greatly in the Lord that at last you have revived your concern for me. You were indeed concerned, but you had no opportunity to show it.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 11,
+      "osis": "PHP.4.11",
+      "text": "I am not saying this out of need, for I have learned to be content regardless of my circumstances.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 12,
+      "osis": "PHP.4.12",
+      "text": "I know how to live humbly, and I know how to abound. In any and every situation I have learned the secret of being filled and being hungry, of having plenty and having need.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 13,
+      "osis": "PHP.4.13",
+      "text": "I can do all things through Christ who gives me strength.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 14,
+      "osis": "PHP.4.14",
+      "text": "Nevertheless, you have done well to share in my affliction.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 15,
+      "osis": "PHP.4.15",
+      "text": "And as you Philippians know, in the early days of the gospel, when I left Macedonia, no church but you partnered with me in the matter of giving and receiving.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 16,
+      "osis": "PHP.4.16",
+      "text": "For even while I was in Thessalonica, you provided for my needs again and again.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 17,
+      "osis": "PHP.4.17",
+      "text": "Not that I am seeking a gift, but I am looking for the fruit that may be credited to your account.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 18,
+      "osis": "PHP.4.18",
+      "text": "I have all I need and more, now that I have received your gifts from Epaphroditus. They are a fragrant offering, an acceptable sacrifice, well-pleasing to God.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 19,
+      "osis": "PHP.4.19",
+      "text": "And my God will supply all your needs according to His glorious riches in Christ Jesus.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 20,
+      "osis": "PHP.4.20",
+      "text": "To our God and Father be glory forever and ever. Amen.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 21,
+      "osis": "PHP.4.21",
+      "text": "Greet all the saints in Christ Jesus. The brothers who are with me send you greetings.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 22,
+      "osis": "PHP.4.22",
+      "text": "All the saints send you greetings, especially those from the household of Caesar.",
+      "omitted": false
+    },
+    {
+      "translation_id": "BSB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 23,
+      "osis": "PHP.4.23",
+      "text": "The grace of the Lord Jesus Christ be with your spirit.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 1,
+      "osis": "PSA.34.1",
+      "text": "I will bless the LORD at all times: his praise shall continually be in my mouth.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 2,
+      "osis": "PSA.34.2",
+      "text": "My soul shall make her boast in the LORD: the humble shall hear thereof, and be glad.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 3,
+      "osis": "PSA.34.3",
+      "text": "O magnify the LORD with me, and let us exalt his name together.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 4,
+      "osis": "PSA.34.4",
+      "text": "I sought the LORD, and he heard me, and delivered me from all my fears.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 5,
+      "osis": "PSA.34.5",
+      "text": "They looked unto him, and were lightened: and their faces were not ashamed.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 6,
+      "osis": "PSA.34.6",
+      "text": "This poor man cried, and the LORD heard him, and saved him out of all his troubles.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 7,
+      "osis": "PSA.34.7",
+      "text": "The angel of the LORD encampeth round about them that fear him, and delivereth them.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 8,
+      "osis": "PSA.34.8",
+      "text": "O taste and see that the LORD is good: blessed is the man that trusteth in him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 9,
+      "osis": "PSA.34.9",
+      "text": "O fear the LORD, ye his saints: for there is no want to them that fear him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 10,
+      "osis": "PSA.34.10",
+      "text": "The young lions do lack, and suffer hunger: but they that seek the LORD shall not want any good thing.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 11,
+      "osis": "PSA.34.11",
+      "text": "Come, ye children, hearken unto me: I will teach you the fear of the LORD.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 12,
+      "osis": "PSA.34.12",
+      "text": "What man is he that desireth life, and loveth many days, that he may see good?",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 13,
+      "osis": "PSA.34.13",
+      "text": "Keep thy tongue from evil, and thy lips from speaking guile.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 14,
+      "osis": "PSA.34.14",
+      "text": "Depart from evil, and do good; seek peace, and pursue it.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 15,
+      "osis": "PSA.34.15",
+      "text": "The eyes of the LORD are upon the righteous, and his ears are open unto their cry.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 16,
+      "osis": "PSA.34.16",
+      "text": "The face of the LORD is against them that do evil, to cut off the remembrance of them from the earth.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 17,
+      "osis": "PSA.34.17",
+      "text": "The righteous cry, and the LORD heareth, and delivereth them out of all their troubles.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 18,
+      "osis": "PSA.34.18",
+      "text": "The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 19,
+      "osis": "PSA.34.19",
+      "text": "Many are the afflictions of the righteous: but the LORD delivereth him out of them all.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 20,
+      "osis": "PSA.34.20",
+      "text": "He keepeth all his bones: not one of them is broken.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 21,
+      "osis": "PSA.34.21",
+      "text": "Evil shall slay the wicked: and they that hate the righteous shall be desolate.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 22,
+      "osis": "PSA.34.22",
+      "text": "The LORD redeemeth the soul of his servants: and none of them that trust in him shall be desolate.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 1,
+      "osis": "PSA.35.1",
+      "text": "Plead my cause, O LORD, with them that strive with me: fight against them that fight against me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 2,
+      "osis": "PSA.35.2",
+      "text": "Take hold of shield and buckler, and stand up for mine help.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 3,
+      "osis": "PSA.35.3",
+      "text": "Draw out also the spear, and stop the way against them that persecute me: say unto my soul, I am thy salvation.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 4,
+      "osis": "PSA.35.4",
+      "text": "Let them be confounded and put to shame that seek after my soul: let them be turned back and brought to confusion that devise my hurt.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 5,
+      "osis": "PSA.35.5",
+      "text": "Let them be as chaff before the wind: and let the angel of the LORD chase them.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 6,
+      "osis": "PSA.35.6",
+      "text": "Let their way be dark and slippery: and let the angel of the LORD persecute them.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 7,
+      "osis": "PSA.35.7",
+      "text": "For without cause have they hid for me their net in a pit, which without cause they have digged for my soul.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 8,
+      "osis": "PSA.35.8",
+      "text": "Let destruction come upon him at unawares; and let his net that he hath hid catch himself: into that very destruction let him fall.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 9,
+      "osis": "PSA.35.9",
+      "text": "And my soul shall be joyful in the LORD: it shall rejoice in his salvation.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 10,
+      "osis": "PSA.35.10",
+      "text": "All my bones shall say, LORD, who is like unto thee, which deliverest the poor from him that is too strong for him, yea, the poor and the needy from him that spoileth him?",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 11,
+      "osis": "PSA.35.11",
+      "text": "False witnesses did rise up; they laid to my charge things that I knew not.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 12,
+      "osis": "PSA.35.12",
+      "text": "They rewarded me evil for good to the spoiling of my soul.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 13,
+      "osis": "PSA.35.13",
+      "text": "But as for me, when they were sick, my clothing was sackcloth: I humbled my soul with fasting; and my prayer returned into mine own bosom.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 14,
+      "osis": "PSA.35.14",
+      "text": "I behaved myself as though he had been my friend or brother: I bowed down heavily, as one that mourneth for his mother.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 15,
+      "osis": "PSA.35.15",
+      "text": "But in mine adversity they rejoiced, and gathered themselves together: yea, the abjects gathered themselves together against me, and I knew it not; they did tear me, and ceased not:",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 16,
+      "osis": "PSA.35.16",
+      "text": "With hypocritical mockers in feasts, they gnashed upon me with their teeth.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 17,
+      "osis": "PSA.35.17",
+      "text": "Lord, how long wilt thou look on? rescue my soul from their destructions, my darling from the lions.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 18,
+      "osis": "PSA.35.18",
+      "text": "I will give thee thanks in the great congregation: I will praise thee among much people.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 19,
+      "osis": "PSA.35.19",
+      "text": "Let not them that are mine enemies wrongfully rejoice over me: neither let them wink with the eye that hate me without a cause.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 20,
+      "osis": "PSA.35.20",
+      "text": "For they speak not peace: but they devise deceitful matters against them that are quiet in the land.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 21,
+      "osis": "PSA.35.21",
+      "text": "Yea, they opened their mouth wide against me, and said, Aha, aha, our eye hath seen it.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 22,
+      "osis": "PSA.35.22",
+      "text": "This thou hast seen, O LORD: keep not silence: O Lord, be not far from me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 23,
+      "osis": "PSA.35.23",
+      "text": "Stir up thyself, and awake to my judgment, even unto my cause, my God and my Lord.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 24,
+      "osis": "PSA.35.24",
+      "text": "Judge me, O LORD my God, according to thy righteousness; and let them not rejoice over me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 25,
+      "osis": "PSA.35.25",
+      "text": "Let them not say in their hearts, Ah, so would we have it: let them not say, We have swallowed him up.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 26,
+      "osis": "PSA.35.26",
+      "text": "Let them be ashamed and brought to confusion together that rejoice at mine hurt: let them be clothed with shame and dishonour that magnify themselves against me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 27,
+      "osis": "PSA.35.27",
+      "text": "Let them shout for joy, and be glad, that favour my righteous cause: yea, let them say continually, Let the LORD be magnified, which hath pleasure in the prosperity of his servant.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 28,
+      "osis": "PSA.35.28",
+      "text": "And my tongue shall speak of thy righteousness and of thy praise all the day long.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 1,
+      "osis": "ACT.8.1",
+      "text": "And Saul was consenting unto his death. And at that time there was a great persecution against the church which was at Jerusalem; and they were all scattered abroad throughout the regions of Judæa and Samaria, except the apostles.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 2,
+      "osis": "ACT.8.2",
+      "text": "And devout men carried Stephen to his burial, and made great lamentation over him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 3,
+      "osis": "ACT.8.3",
+      "text": "As for Saul, he made havock of the church, entering into every house, and haling men and women committed them to prison.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 4,
+      "osis": "ACT.8.4",
+      "text": "Therefore they that were scattered abroad went every where preaching the word.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 5,
+      "osis": "ACT.8.5",
+      "text": "Then Philip went down to the city of Samaria, and preached Christ unto them.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 6,
+      "osis": "ACT.8.6",
+      "text": "And the people with one accord gave heed unto those things which Philip spake, hearing and seeing the miracles which he did.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 7,
+      "osis": "ACT.8.7",
+      "text": "For unclean spirits, crying with loud voice, came out of many that were possessed with them: and many taken with palsies, and that were lame, were healed.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 8,
+      "osis": "ACT.8.8",
+      "text": "And there was great joy in that city.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 9,
+      "osis": "ACT.8.9",
+      "text": "But there was a certain man, called Simon, which beforetime in the same city used sorcery, and bewitched the people of Samaria, giving out that himself was some great one:",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 10,
+      "osis": "ACT.8.10",
+      "text": "To whom they all gave heed, from the least to the greatest, saying, This man is the great power of God.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 11,
+      "osis": "ACT.8.11",
+      "text": "And to him they had regard, because that of long time he had bewitched them with sorceries.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 12,
+      "osis": "ACT.8.12",
+      "text": "But when they believed Philip preaching the things concerning the kingdom of God, and the name of Jesus Christ, they were baptized, both men and women.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 13,
+      "osis": "ACT.8.13",
+      "text": "Then Simon himself believed also: and when he was baptized, he continued with Philip, and wondered, beholding the miracles and signs which were done.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 14,
+      "osis": "ACT.8.14",
+      "text": "Now when the apostles which were at Jerusalem heard that Samaria had received the word of God, they sent unto them Peter and John:",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 15,
+      "osis": "ACT.8.15",
+      "text": "Who, when they were come down, prayed for them, that they might receive the Holy Ghost:",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 16,
+      "osis": "ACT.8.16",
+      "text": "(For as yet he was fallen upon none of them: only they were baptized in the name of the Lord Jesus.)",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 17,
+      "osis": "ACT.8.17",
+      "text": "Then laid they their hands on them, and they received the Holy Ghost.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 18,
+      "osis": "ACT.8.18",
+      "text": "And when Simon saw that through laying on of the apostles’ hands the Holy Ghost was given, he offered them money,",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 19,
+      "osis": "ACT.8.19",
+      "text": "Saying, Give me also this power, that on whomsoever I lay hands, he may receive the Holy Ghost.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 20,
+      "osis": "ACT.8.20",
+      "text": "But Peter said unto him, Thy money perish with thee, because thou hast thought that the gift of God may be purchased with money.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 21,
+      "osis": "ACT.8.21",
+      "text": "Thou hast neither part nor lot in this matter: for thy heart is not right in the sight of God.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 22,
+      "osis": "ACT.8.22",
+      "text": "Repent therefore of this thy wickedness, and pray God, if perhaps the thought of thine heart may be forgiven thee.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 23,
+      "osis": "ACT.8.23",
+      "text": "For I perceive that thou art in the gall of bitterness, and in the bond of iniquity.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 24,
+      "osis": "ACT.8.24",
+      "text": "Then answered Simon, and said, Pray ye to the Lord for me, that none of these things which ye have spoken come upon me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 25,
+      "osis": "ACT.8.25",
+      "text": "And they, when they had testified and preached the word of the Lord, returned to Jerusalem, and preached the gospel in many villages of the Samaritans.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 26,
+      "osis": "ACT.8.26",
+      "text": "And the angel of the Lord spake unto Philip, saying, Arise, and go toward the south unto the way that goeth down from Jerusalem unto Gaza, which is desert.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 27,
+      "osis": "ACT.8.27",
+      "text": "And he arose and went: and, behold, a man of Ethiopia, an eunuch of great authority under Candace queen of the Ethiopians, who had the charge of all her treasure, and had come to Jerusalem for to worship,",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 28,
+      "osis": "ACT.8.28",
+      "text": "Was returning, and sitting in his chariot read Esaias the prophet.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 29,
+      "osis": "ACT.8.29",
+      "text": "Then the Spirit said unto Philip, Go near, and join thyself to this chariot.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 30,
+      "osis": "ACT.8.30",
+      "text": "And Philip ran thither to him, and heard him read the prophet Esaias, and said, Understandest thou what thou readest?",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 31,
+      "osis": "ACT.8.31",
+      "text": "And he said, How can I, except some man should guide me? And he desired Philip that he would come up and sit with him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 32,
+      "osis": "ACT.8.32",
+      "text": "The place of the scripture which he read was this, He was led as a sheep to the slaughter; and like a lamb dumb before his shearer, so opened he not his mouth:",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 33,
+      "osis": "ACT.8.33",
+      "text": "In his humiliation his judgment was taken away: and who shall declare his generation? for his life is taken from the earth.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 34,
+      "osis": "ACT.8.34",
+      "text": "And the eunuch answered Philip, and said, I pray thee, of whom speaketh the prophet this? of himself, or of some other man?",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 35,
+      "osis": "ACT.8.35",
+      "text": "Then Philip opened his mouth, and began at the same scripture, and preached unto him Jesus.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 36,
+      "osis": "ACT.8.36",
+      "text": "And as they went on their way, they came unto a certain water: and the eunuch said, See, here is water; what doth hinder me to be baptized?",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 37,
+      "osis": "ACT.8.37",
+      "text": "And Philip said, If thou believest with all thine heart, thou mayest. And he answered and said, I believe that Jesus Christ is the Son of God.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 38,
+      "osis": "ACT.8.38",
+      "text": "And he commanded the chariot to stand still: and they went down both into the water, both Philip and the eunuch; and he baptized him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 39,
+      "osis": "ACT.8.39",
+      "text": "And when they were come up out of the water, the Spirit of the Lord caught away Philip, that the eunuch saw him no more: and he went on his way rejoicing.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 40,
+      "osis": "ACT.8.40",
+      "text": "But Philip was found at Azotus: and passing through he preached in all the cities, till he came to Cæsarea.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 1,
+      "osis": "PHP.4.1",
+      "text": "Therefore, my brethren dearly beloved and longed for, my joy and crown, so stand fast in the Lord, my dearly beloved.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 2,
+      "osis": "PHP.4.2",
+      "text": "I beseech Euodias, and beseech Syntyche, that they be of the same mind in the Lord.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 3,
+      "osis": "PHP.4.3",
+      "text": "And I intreat thee also, true yokefellow, help those women which laboured with me in the gospel, with Clement also, and with other my fellowlabourers, whose names are in the book of life.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 4,
+      "osis": "PHP.4.4",
+      "text": "Rejoice in the Lord alway: and again I say, Rejoice.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 5,
+      "osis": "PHP.4.5",
+      "text": "Let your moderation be known unto all men. The Lord is at hand.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 6,
+      "osis": "PHP.4.6",
+      "text": "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 7,
+      "osis": "PHP.4.7",
+      "text": "And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 8,
+      "osis": "PHP.4.8",
+      "text": "Finally, brethren, whatsoever things are true, whatsoever things are honest, whatsoever things are just, whatsoever things are pure, whatsoever things are lovely, whatsoever things are of good report; if there be any virtue, and if there be any praise, think on these things.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 9,
+      "osis": "PHP.4.9",
+      "text": "Those things, which ye have both learned, and received, and heard, and seen in me, do: and the God of peace shall be with you.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 10,
+      "osis": "PHP.4.10",
+      "text": "But I rejoiced in the Lord greatly, that now at the last your care of me hath flourished again; wherein ye were also careful, but ye lacked opportunity.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 11,
+      "osis": "PHP.4.11",
+      "text": "Not that I speak in respect of want: for I have learned, in whatsoever state I am, therewith to be content.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 12,
+      "osis": "PHP.4.12",
+      "text": "I know both how to be abased, and I know how to abound: every where and in all things I am instructed both to be full and to be hungry, both to abound and to suffer need.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 13,
+      "osis": "PHP.4.13",
+      "text": "I can do all things through Christ which strengtheneth me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 14,
+      "osis": "PHP.4.14",
+      "text": "Notwithstanding ye have well done, that ye did communicate with my affliction.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 15,
+      "osis": "PHP.4.15",
+      "text": "Now ye Philippians know also, that in the beginning of the gospel, when I departed from Macedonia, no church communicated with me as concerning giving and receiving, but ye only.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 16,
+      "osis": "PHP.4.16",
+      "text": "For even in Thessalonica ye sent once and again unto my necessity.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 17,
+      "osis": "PHP.4.17",
+      "text": "Not because I desire a gift: but I desire fruit that may abound to your account.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 18,
+      "osis": "PHP.4.18",
+      "text": "But I have all, and abound: I am full, having received of Epaphroditus the things which were sent from you, an odour of a sweet smell, a sacrifice acceptable, wellpleasing to God.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 19,
+      "osis": "PHP.4.19",
+      "text": "But my God shall supply all your need according to his riches in glory by Christ Jesus.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 20,
+      "osis": "PHP.4.20",
+      "text": "Now unto God and our Father be glory for ever and ever. Amen.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 21,
+      "osis": "PHP.4.21",
+      "text": "Salute every saint in Christ Jesus. The brethren which are with me greet you.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 22,
+      "osis": "PHP.4.22",
+      "text": "All the saints salute you, chiefly they that are of Caesar’s household.",
+      "omitted": false
+    },
+    {
+      "translation_id": "KJV",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 23,
+      "osis": "PHP.4.23",
+      "text": "The grace of our Lord Jesus Christ be with you all. Amen.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 1,
+      "osis": "PSA.34.1",
+      "text": "I will bless the LORD at all times. His praise will always be in my mouth.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 2,
+      "osis": "PSA.34.2",
+      "text": "My soul shall boast in the LORD. The humble shall hear of it and be glad.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 3,
+      "osis": "PSA.34.3",
+      "text": "Oh magnify the LORD with me. Let’s exalt his name together.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 4,
+      "osis": "PSA.34.4",
+      "text": "I sought the LORD, and he answered me, and delivered me from all my fears.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 5,
+      "osis": "PSA.34.5",
+      "text": "They looked to him, and were radiant. Their faces shall never be covered with shame.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 6,
+      "osis": "PSA.34.6",
+      "text": "This poor man cried, and the LORD heard him, and saved him out of all his troubles.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 7,
+      "osis": "PSA.34.7",
+      "text": "The LORD’s angel encamps around those who fear him, and delivers them.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 8,
+      "osis": "PSA.34.8",
+      "text": "Oh taste and see that the LORD is good. Blessed is the man who takes refuge in him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 9,
+      "osis": "PSA.34.9",
+      "text": "Oh fear the LORD, you his saints, for there is no lack with those who fear him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 10,
+      "osis": "PSA.34.10",
+      "text": "The young lions do lack, and suffer hunger, but those who seek the LORD shall not lack any good thing.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 11,
+      "osis": "PSA.34.11",
+      "text": "Come, you children, listen to me. I will teach you the fear of the LORD.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 12,
+      "osis": "PSA.34.12",
+      "text": "Who is someone who desires life, and loves many days, that he may see good?",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 13,
+      "osis": "PSA.34.13",
+      "text": "Keep your tongue from evil, and your lips from speaking lies.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 14,
+      "osis": "PSA.34.14",
+      "text": "Depart from evil, and do good. Seek peace, and pursue it.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 15,
+      "osis": "PSA.34.15",
+      "text": "The LORD’s eyes are toward the righteous. His ears listen to their cry.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 16,
+      "osis": "PSA.34.16",
+      "text": "The LORD’s face is against those who do evil, to cut off their memory from the earth.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 17,
+      "osis": "PSA.34.17",
+      "text": "The righteous cry, and the LORD hears, and delivers them out of all their troubles.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 18,
+      "osis": "PSA.34.18",
+      "text": "The LORD is near to those who have a broken heart, and saves those who have a crushed spirit.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 19,
+      "osis": "PSA.34.19",
+      "text": "Many are the afflictions of the righteous, but the LORD delivers him out of them all.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 20,
+      "osis": "PSA.34.20",
+      "text": "He protects all of his bones. Not one of them is broken.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 21,
+      "osis": "PSA.34.21",
+      "text": "Evil shall kill the wicked. Those who hate the righteous shall be condemned.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 34,
+      "verse": 22,
+      "osis": "PSA.34.22",
+      "text": "The LORD redeems the soul of his servants. None of those who take refuge in him shall be condemned.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 1,
+      "osis": "PSA.35.1",
+      "text": "Contend, LORD, with those who contend with me. Fight against those who fight against me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 2,
+      "osis": "PSA.35.2",
+      "text": "Take hold of shield and buckler, and stand up for my help.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 3,
+      "osis": "PSA.35.3",
+      "text": "Brandish the spear and block those who pursue me. Tell my soul, “I am your salvation.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 4,
+      "osis": "PSA.35.4",
+      "text": "Let those who seek after my soul be disappointed and brought to dishonor. Let those who plot my ruin be turned back and confounded.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 5,
+      "osis": "PSA.35.5",
+      "text": "Let them be as chaff before the wind, the LORD’s angel driving them on.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 6,
+      "osis": "PSA.35.6",
+      "text": "Let their way be dark and slippery, the LORD’s angel pursuing them.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 7,
+      "osis": "PSA.35.7",
+      "text": "For without cause they have hidden their net in a pit for me. Without cause they have dug a pit for my soul.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 8,
+      "osis": "PSA.35.8",
+      "text": "Let destruction come on him unawares. Let his net that he has hidden catch himself. Let him fall into that destruction.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 9,
+      "osis": "PSA.35.9",
+      "text": "My soul shall be joyful in the LORD. It shall rejoice in his salvation.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 10,
+      "osis": "PSA.35.10",
+      "text": "All my bones shall say, “LORD, who is like you, who delivers the poor from him who is too strong for him; yes, the poor and the needy from him who robs him?”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 11,
+      "osis": "PSA.35.11",
+      "text": "Unrighteous witnesses rise up. They ask me about things that I don’t know about.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 12,
+      "osis": "PSA.35.12",
+      "text": "They reward me evil for good, to the bereaving of my soul.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 13,
+      "osis": "PSA.35.13",
+      "text": "But as for me, when they were sick, my clothing was sackcloth. I afflicted my soul with fasting. My prayer returned into my own bosom.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 14,
+      "osis": "PSA.35.14",
+      "text": "I behaved myself as though it had been my friend or my brother. I bowed down mourning, as one who mourns his mother.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 15,
+      "osis": "PSA.35.15",
+      "text": "But in my adversity, they rejoiced, and gathered themselves together. The attackers gathered themselves together against me, and I didn’t know it. They tore at me, and didn’t cease.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 16,
+      "osis": "PSA.35.16",
+      "text": "Like the profane mockers in feasts, they gnashed their teeth at me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 17,
+      "osis": "PSA.35.17",
+      "text": "Lord, how long will you look on? Rescue my soul from their destruction, my precious life from the lions.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 18,
+      "osis": "PSA.35.18",
+      "text": "I will give you thanks in the great assembly. I will praise you among many people.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 19,
+      "osis": "PSA.35.19",
+      "text": "Don’t let those who are my enemies wrongfully rejoice over me; neither let those who hate me without a cause wink their eyes.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 20,
+      "osis": "PSA.35.20",
+      "text": "For they don’t speak peace, but they devise deceitful words against those who are quiet in the land.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 21,
+      "osis": "PSA.35.21",
+      "text": "Yes, they opened their mouth wide against me. They said, “Aha! Aha! Our eye has seen it!”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 22,
+      "osis": "PSA.35.22",
+      "text": "You have seen it, LORD. Don’t keep silent. Lord, don’t be far from me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 23,
+      "osis": "PSA.35.23",
+      "text": "Wake up! Rise up to defend me, my God! My Lord, contend for me!",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 24,
+      "osis": "PSA.35.24",
+      "text": "Vindicate me, LORD my God, according to your righteousness. Don’t let them gloat over me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 25,
+      "osis": "PSA.35.25",
+      "text": "Don’t let them say in their heart, “Aha! That’s the way we want it!” Don’t let them say, “We have swallowed him up!”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 26,
+      "osis": "PSA.35.26",
+      "text": "Let them be disappointed and confounded together who rejoice at my calamity. Let them be clothed with shame and dishonor who magnify themselves against me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 27,
+      "osis": "PSA.35.27",
+      "text": "Let those who favor my righteous cause shout for joy and be glad. Yes, let them say continually, “May the LORD be magnified, who has pleasure in the prosperity of his servant!”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PSA",
+      "chapter": 35,
+      "verse": 28,
+      "osis": "PSA.35.28",
+      "text": "My tongue shall talk about your righteousness and about your praise all day long.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 1,
+      "osis": "ACT.8.1",
+      "text": "Saul was consenting to his death. A great persecution arose against the assembly which was in Jerusalem in that day. They were all scattered abroad throughout the regions of Judea and Samaria, except for the apostles.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 2,
+      "osis": "ACT.8.2",
+      "text": "Devout men buried Stephen and lamented greatly over him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 3,
+      "osis": "ACT.8.3",
+      "text": "But Saul ravaged the assembly, entering into every house and dragged both men and women off to prison.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 4,
+      "osis": "ACT.8.4",
+      "text": "Therefore those who were scattered abroad went around preaching the word.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 5,
+      "osis": "ACT.8.5",
+      "text": "Philip went down to the city of Samaria and proclaimed to them the Christ.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 6,
+      "osis": "ACT.8.6",
+      "text": "The multitudes listened with one accord to the things that were spoken by Philip when they heard and saw the signs which he did.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 7,
+      "osis": "ACT.8.7",
+      "text": "For unclean spirits came out of many of those who had them. They came out, crying with a loud voice. Many who had been paralyzed and lame were healed.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 8,
+      "osis": "ACT.8.8",
+      "text": "There was great joy in that city.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 9,
+      "osis": "ACT.8.9",
+      "text": "But there was a certain man, Simon by name, who used to practice sorcery in the city and amazed the people of Samaria, making himself out to be some great one,",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 10,
+      "osis": "ACT.8.10",
+      "text": "to whom they all listened, from the least to the greatest, saying, “This man is that great power of God.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 11,
+      "osis": "ACT.8.11",
+      "text": "They listened to him because for a long time he had amazed them with his sorceries.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 12,
+      "osis": "ACT.8.12",
+      "text": "But when they believed Philip preaching good news concerning God’s Kingdom and the name of Jesus Christ, they were baptized, both men and women.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 13,
+      "osis": "ACT.8.13",
+      "text": "Simon himself also believed. Being baptized, he continued with Philip. Seeing signs and great miracles occurring, he was amazed.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 14,
+      "osis": "ACT.8.14",
+      "text": "Now when the apostles who were at Jerusalem heard that Samaria had received the word of God, they sent Peter and John to them,",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 15,
+      "osis": "ACT.8.15",
+      "text": "who, when they had come down, prayed for them, that they might receive the Holy Spirit;",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 16,
+      "osis": "ACT.8.16",
+      "text": "for as yet he had fallen on none of them. They had only been baptized in the name of Christ Jesus.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 17,
+      "osis": "ACT.8.17",
+      "text": "Then they laid their hands on them, and they received the Holy Spirit.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 18,
+      "osis": "ACT.8.18",
+      "text": "Now when Simon saw that the Holy Spirit was given through the laying on of the apostles’ hands, he offered them money,",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 19,
+      "osis": "ACT.8.19",
+      "text": "saying, “Give me also this power, that whomever I lay my hands on may receive the Holy Spirit.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 20,
+      "osis": "ACT.8.20",
+      "text": "But Peter said to him, “May your silver perish with you, because you thought you could obtain the gift of God with money!",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 21,
+      "osis": "ACT.8.21",
+      "text": "You have neither part nor lot in this matter, for your heart isn’t right before God.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 22,
+      "osis": "ACT.8.22",
+      "text": "Repent therefore of this, your wickedness, and ask God if perhaps the thought of your heart may be forgiven you.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 23,
+      "osis": "ACT.8.23",
+      "text": "For I see that you are in the poison of bitterness and in the bondage of iniquity.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 24,
+      "osis": "ACT.8.24",
+      "text": "Simon answered, “Pray for me to the Lord, that none of the things which you have spoken happen to me.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 25,
+      "osis": "ACT.8.25",
+      "text": "They therefore, when they had testified and spoken the word of the Lord, returned to Jerusalem, and preached the Good News to many villages of the Samaritans.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 26,
+      "osis": "ACT.8.26",
+      "text": "Then an angel of the Lord spoke to Philip, saying, “Arise, and go toward the south to the way that goes down from Jerusalem to Gaza. This is a desert.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 27,
+      "osis": "ACT.8.27",
+      "text": "He arose and went; and behold, there was a man of Ethiopia, a eunuch of great authority under Candace, queen of the Ethiopians, who was over all her treasure, who had come to Jerusalem to worship.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 28,
+      "osis": "ACT.8.28",
+      "text": "He was returning and sitting in his chariot, and was reading the prophet Isaiah.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 29,
+      "osis": "ACT.8.29",
+      "text": "The Spirit said to Philip, “Go near, and join yourself to this chariot.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 30,
+      "osis": "ACT.8.30",
+      "text": "Philip ran to him, and heard him reading Isaiah the prophet, and said, “Do you understand what you are reading?”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 31,
+      "osis": "ACT.8.31",
+      "text": "He said, “How can I, unless someone explains it to me?” He begged Philip to come up and sit with him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 32,
+      "osis": "ACT.8.32",
+      "text": "Now the passage of the Scripture which he was reading was this, “He was led as a sheep to the slaughter. As a lamb before his shearer is silent, so he doesn’t open his mouth.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 33,
+      "osis": "ACT.8.33",
+      "text": "In his humiliation, his judgment was taken away. Who will declare His generation? For his life is taken from the earth.”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 34,
+      "osis": "ACT.8.34",
+      "text": "The eunuch answered Philip, “Who is the prophet talking about? About himself, or about someone else?”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 35,
+      "osis": "ACT.8.35",
+      "text": "Philip opened his mouth, and beginning from this Scripture, preached to him about Jesus.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 36,
+      "osis": "ACT.8.36",
+      "text": "As they went on the way, they came to some water; and the eunuch said, “Behold, here is water. What is keeping me from being baptized?”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 37,
+      "osis": "ACT.8.37",
+      "text": null,
+      "omitted": true
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 38,
+      "osis": "ACT.8.38",
+      "text": "He commanded the chariot to stand still, and they both went down into the water, both Philip and the eunuch, and he baptized him.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 39,
+      "osis": "ACT.8.39",
+      "text": "When they came up out of the water, the Spirit of the Lord caught Philip away, and the eunuch didn’t see him any more, for he went on his way rejoicing.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "ACT",
+      "chapter": 8,
+      "verse": 40,
+      "osis": "ACT.8.40",
+      "text": "But Philip was found at Azotus. Passing through, he preached the Good News to all the cities until he came to Caesarea.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 1,
+      "osis": "PHP.4.1",
+      "text": "Therefore, my brothers, beloved and longed for, my joy and crown, stand firm in the Lord in this way, my beloved.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 2,
+      "osis": "PHP.4.2",
+      "text": "I exhort Euodia, and I exhort Syntyche, to think the same way in the Lord.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 3,
+      "osis": "PHP.4.3",
+      "text": "Yes, I beg you also, true partner, help these women, for they labored with me in the Good News with Clement also, and the rest of my fellow workers, whose names are in the book of life.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 4,
+      "osis": "PHP.4.4",
+      "text": "Rejoice in the Lord always! Again I will say, “Rejoice!”",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 5,
+      "osis": "PHP.4.5",
+      "text": "Let your gentleness be known to all men. The Lord is at hand.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 6,
+      "osis": "PHP.4.6",
+      "text": "In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 7,
+      "osis": "PHP.4.7",
+      "text": "And the peace of God, which surpasses all understanding, will guard your hearts and your thoughts in Christ Jesus.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 8,
+      "osis": "PHP.4.8",
+      "text": "Finally, brothers, whatever things are true, whatever things are honorable, whatever things are just, whatever things are pure, whatever things are lovely, whatever things are of good report: if there is any virtue and if there is anything worthy of praise, think about these things.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 9,
+      "osis": "PHP.4.9",
+      "text": "Do the things which you learned, received, heard, and saw in me, and the God of peace will be with you.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 10,
+      "osis": "PHP.4.10",
+      "text": "But I rejoice in the Lord greatly that now at length you have revived your thought for me; in which you did indeed take thought, but you lacked opportunity.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 11,
+      "osis": "PHP.4.11",
+      "text": "Not that I speak because of lack, for I have learned in whatever state I am, to be content in it.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 12,
+      "osis": "PHP.4.12",
+      "text": "I know how to be humbled, and I also know how to abound. In any and all circumstances I have learned the secret both to be filled and to be hungry, both to abound and to be in need.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 13,
+      "osis": "PHP.4.13",
+      "text": "I can do all things through Christ who strengthens me.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 14,
+      "osis": "PHP.4.14",
+      "text": "However you did well that you shared in my affliction.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 15,
+      "osis": "PHP.4.15",
+      "text": "You yourselves also know, you Philippians, that in the beginning of the Good News, when I departed from Macedonia, no assembly shared with me in the matter of giving and receiving but you only.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 16,
+      "osis": "PHP.4.16",
+      "text": "For even in Thessalonica you sent once and again to my need.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 17,
+      "osis": "PHP.4.17",
+      "text": "Not that I seek for the gift, but I seek for the fruit that increases to your account.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 18,
+      "osis": "PHP.4.18",
+      "text": "But I have all things and abound. I am filled, having received from Epaphroditus the things that came from you, a sweet-smelling fragrance, an acceptable and well-pleasing sacrifice to God.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 19,
+      "osis": "PHP.4.19",
+      "text": "My God will supply every need of yours according to his riches in glory in Christ Jesus.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 20,
+      "osis": "PHP.4.20",
+      "text": "Now to our God and Father be the glory forever and ever! Amen.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 21,
+      "osis": "PHP.4.21",
+      "text": "Greet every saint in Christ Jesus. The brothers who are with me greet you.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 22,
+      "osis": "PHP.4.22",
+      "text": "All the saints greet you, especially those who are of Caesar’s household.",
+      "omitted": false
+    },
+    {
+      "translation_id": "WEB",
+      "book_id": "PHP",
+      "chapter": 4,
+      "verse": 23,
+      "osis": "PHP.4.23",
+      "text": "The grace of the Lord Jesus Christ be with you all. Amen.",
+      "omitted": false
+    }
+  ],
+  "datasets": [
+    {
+      "id": "holy_algorithm",
+      "title": "Holy Algorithm Bible Topic Index and Verse Notes",
+      "creator": "Holy Algorithm",
+      "homepage": "https://holyalgorithm.app",
+      "version": "1.0",
+      "doi": "10.5281/zenodo.25138091",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "Topic data: Holy Algorithm (holyalgorithm.app), CC BY 4.0"
+    }
+  ],
+  "dataset_files": [
+    {
+      "dataset_id": "holy_algorithm",
+      "name": "topics.csv",
+      "url": "https://zenodo.org/api/records/25138091/files/topics.csv/content",
+      "sha256": "bcf33817bcd0566bf1c68e4d8a95992f45de441940e32fe4dca144f30897018a"
+    },
+    {
+      "dataset_id": "holy_algorithm",
+      "name": "topic_verses.csv",
+      "url": "https://zenodo.org/api/records/25138091/files/topic_verses.csv/content",
+      "sha256": "cc720b6982cc0b34932442ad339278542c56d0b195273b49ed08b46c85fb5996"
+    },
+    {
+      "dataset_id": "holy_algorithm",
+      "name": "verse_meanings.csv",
+      "url": "https://zenodo.org/api/records/25138091/files/verse_meanings.csv/content",
+      "sha256": "07e5de114b42cdd5851967710f457935eef8ba11aa3769b87e29bca140ffe333"
+    },
+    {
+      "dataset_id": "holy_algorithm",
+      "name": "devotionals.csv",
+      "url": "https://zenodo.org/api/records/25138091/files/devotionals.csv/content",
+      "sha256": "96d83d1ff939dfb09c0e7d30f40dca350fa1b92a9a2783cbaa7a82b48740b94e"
+    }
+  ]
+}

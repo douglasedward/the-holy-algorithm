@@ -4,7 +4,12 @@
   "tasks": {
     "typecheck": {},
     "lint": {},
-    "test": {},
+    "test": {
+      "env": ["API_TEST_DATABASE_URL"]
+    },
+    "build": {
+      "outputs": ["dist/**"]
+    },
     "dev": {
       "cache": false,
       "persistent": true

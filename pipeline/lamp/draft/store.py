@@ -23,13 +23,13 @@ DRAFT_COLUMNS: tuple[str, ...] = (
     "osis",
     "source",
     "rationale",
-    "payload",
     "status",
     "model",
     "prompt_version",
     "run_id",
     "created_at",
     "reviewed_at",
+    "payload",
 )
 
 MOMENT_VERSE = "moment_verse"

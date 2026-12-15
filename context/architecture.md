@@ -56,7 +56,7 @@ never calls those sources (invariant 5).
 | Monorepo | pnpm workspaces + Turborepo, shared versions in the pnpm catalog (`pnpm-workspace.yaml`) | Builds, tests and lints `apps/*` and `packages/*` with caching. Internal packages (`@lamp/shared`) export TypeScript source; there is no build step between packages |
 | Lint and format (TypeScript) | Biome, plus a GritQL plugin (`biome/no-hex-colors.grit`) | Formats and lints TypeScript, JavaScript and JSON only (Markdown is left alone); enforces the `openai` import boundary and the raw-hex ban in `apps/mobile` outside `src/theme/tokens.ts` |
 | Pipeline | Python 3.12+, uv, pydantic, pytest, ruff, mypy (strict), psycopg 3 (`lamp load`), the standard library's `sqlite3` (`bible.db`) | Ingest, normalize, validate, load Postgres, build `bible.db`, emit packs, compute embeddings |
-| Database | Postgres 17 on Neon (through the Vercel Marketplace), pgvector. Locally and in CI, the `pgvector/pgvector` image (`docker-compose.yml`, the CI service container) | Canonical verse index, content, drafts, pack versions, counters |
+| Database | Postgres 18 on Neon (through the Vercel Marketplace, `aws-us-east-1`), pgvector 0.8.7. Locally and in CI, the matching `pgvector/pgvector:0.8.7-pg18` image (`docker-compose.yml`, the CI service container); change all three together | Canonical verse index, content, drafts, pack versions, counters |
 | DB access (TypeScript) | Drizzle ORM + drizzle-kit migrations (`pg` driver for `db:migrate`), Neon serverless driver | Typed queries from the API |
 | API | Hono (TypeScript) on Vercel Functions; locally `@hono/node-server` run by `tsx` (dev only) | Data API, `/v1/match`, MCP server, admin pages. `src/index.ts` is the Vercel entry, `src/server.ts` the local dev server |
 | CDN and blobs | Vercel CDN; Vercel Blob for pack files | Immutable versioned packs; cache headers on API reads |
@@ -319,6 +319,11 @@ decided 2026-12-14).
   - unchanged rows are never rewritten, so a second run changes nothing. Any
     error rolls the whole load back.
   It reads `DATABASE_URL` (Neon's direct, unpooled URL).
+- **TLS to Neon:** connections verify the server certificate
+  (`sslmode=verify-full`), not just encrypt (`require`). Node's `pg` uses its
+  own CA store. psycopg's bundled libpq can't find the macOS roots with
+  `sslrootcert=system`, so the pipeline's URL names the CA file
+  (`sslrootcert=/etc/ssl/cert.pem` on macOS). See the `.env.example` files.
 - **`bible.db`:** STRICT, `WITHOUT ROWID` tables with the same checks and
   keys. `PRAGMA user_version` is the schema version (1), bumped when the
   tables change. It's built into a temporary file and moved into place, so a

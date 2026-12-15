@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 5: Pipeline, load and build.
+- Unit 6: Data API v1.
 
 ## Completed
 
@@ -49,17 +49,24 @@ Update this file after every meaningful implementation change.
     resolves; otherwise the run fails.
   - See "Holy Algorithm Data" in `architecture.md`.
 
+- Unit 5, load and build (2026-12-14):
+  - a drizzle schema and first migration in `apps/api` for `translations`,
+    `books`, `chapters` and `verses`;
+  - `lamp load` merges the text into Postgres in one transaction, after a
+    column check, and a second run changes nothing;
+  - `lamp build-bible-db` writes the same rows to
+    `apps/mobile/assets/bible.db` (17.6 MB, byte-reproducible, committed);
+  - `lamp all` runs without `embed`;
+  - local Postgres through `docker-compose.yml`, the same image in CI, and a
+    migration drift check;
+  - Neon (Postgres 18.7, `aws-us-east-1`, through the Vercel Marketplace) is
+    migrated and loaded: 31,102 verses per translation, BSB 16 and WEB 4
+    omitted.
+  See "Bible Tables" in `architecture.md`.
+
 ## In Progress
 
-- Unit 5, pipeline load and build (branch `unit-5-load-build`):
-  - done and checked locally: the drizzle schema and first migration
-    (`translations`, `books`, `chapters`, `verses`); `lamp load` (an
-    idempotent merge, with a schema check); `lamp build-bible-db`
-    (deterministic, committed); `lamp all` without `embed`; local Postgres
-    through `docker-compose.yml`; the Postgres service and a migration drift
-    check in CI. See "Bible Tables" in `architecture.md`;
-  - left: provision Neon through the Vercel Marketplace (the user), then run
-    `db:migrate` and `lamp load` against it.
+- None. Unit 6 is next.
 
 ## Next Up
 
@@ -72,11 +79,7 @@ first.
 2. **OSIS references.** Done; see Completed.
 3. **Pipeline: ingest and normalize Bible text.** Done; see Completed.
 4. **Pipeline: Holy Algorithm data.** Done; see Completed.
-5. **Pipeline: load and build.**
-   - Postgres schema through drizzle-kit (owned by `apps/api`).
-   - `lamp load` writes the verses and books.
-   - `lamp build-bible-db` writes `apps/mobile/assets/bible.db`.
-   - Provision a Neon database through the Vercel Marketplace.
+5. **Pipeline: load and build.** Done; see Completed.
 6. **Data API v1.**
    - `GET /v1/passages/:osis`, `/v1/verses/:osis`, `/v1/sources`.
    - Translation query param, `ETag`, `Cache-Control`, `304`.
@@ -206,8 +209,8 @@ first.
   Tune in unit 9 with the labeled set.
 - **Hosting details.** Vercel (Functions + Blob + CDN) with Neon through the
   Marketplace is the plan. Confirm the project domain and the Neon region (near
-  the Vercel function region). Neon runs Postgres 17, to match the local and
-  CI image.
+  the Vercel function region). Neon is in `aws-us-east-1`, next to Vercel's
+  default `iad1`; confirm the function region when unit 6 deploys.
 - **Rate-limit store.** In-memory per instance is weak on serverless. An
   Upstash Redis from the Marketplace is the likely choice; decide in unit 9.
 - **Helpline table.** Which regions to cover in v1 beyond the US, and how each
@@ -231,8 +234,10 @@ first.
     omitted verses are rows with no text;
   - `lamp load` merges in one transaction and never creates tables; drizzle
     owns the schema;
-  - local Postgres is the `pgvector/pgvector` image through Docker Compose
-    (with Colima), and the same image is CI's service container;
+  - local Postgres is the `pgvector/pgvector:0.8.7-pg18` image through Docker
+    Compose (with Colima), and the same image is CI's service container. It
+    matches Neon, which runs Postgres 18 with pgvector 0.8.7;
+  - connections to Neon verify the server certificate (`sslmode=verify-full`);
   - `apps/mobile/assets/bible.db` is committed (binary), because it's
     reproducible and changes only on a deliberate re-pin;
   - the user provisions Neon through the Vercel Marketplace.

@@ -43,7 +43,7 @@ jobs:
     # The same image as docker-compose.yml; the `lamp load` tests run against it.
     services:
       postgres:
-        image: pgvector/pgvector:1.0.0-pg17
+        image: pgvector/pgvector:0.8.7-pg18
         env:
           POSTGRES_USER: lamp
           POSTGRES_PASSWORD: lamp

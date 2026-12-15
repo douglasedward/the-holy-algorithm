@@ -272,6 +272,9 @@ def draft_moments(
         ]
         try:
             replace_drafts(conn, MOMENT_VERSE, moment.id, new_rows, now)
+        except DraftError as error:
+            report.failed[moment.id] = [str(error)]
+            continue
         except psycopg.Error as error:
             report.failed[moment.id] = [f"database write failed: {error}"]
             continue
@@ -373,6 +376,9 @@ def draft_votd(
         ]
         try:
             replace_drafts(conn, VOTD, group, new_rows, now)
+        except DraftError as error:
+            report.failed[group] = [str(error)]
+            continue
         except psycopg.Error as error:
             report.failed[group] = [f"database write failed: {error}"]
             continue

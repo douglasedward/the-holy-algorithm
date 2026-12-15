@@ -372,6 +372,34 @@ def test_replace_drafts_refuses_a_reference_rejected_during_drafting(
 
 
 @needs_postgres
+def test_replace_drafts_allows_a_rejection_in_a_different_group(
+    conn: psycopg.Connection,
+) -> None:
+    conn.execute(
+        "INSERT INTO drafts "
+        "(kind, group_key, item_key, position, osis, source, rationale, status, "
+        "model, prompt_version, run_id, reviewed_at) "
+        "VALUES ('moment_verse', 'anxious', 'PHP.4.6-PHP.4.7', 1, "
+        "'PHP.4.6-PHP.4.7', 'Anxiety', 'no', 'rejected', "
+        "'fixture', 'fixture', 'fixture', now())"
+    )
+    replacement = DraftRow(
+        kind="moment_verse",
+        group_key="lonely",
+        item_key="PHP.4.6-PHP.4.7",
+        position=1,
+        osis="PHP.4.6-PHP.4.7",
+        source="Peace",
+        rationale="replacement",
+        model="fake-model",
+        prompt_version="moment_list.v1",
+        run_id="run-2",
+    )
+    replace_drafts(conn, "moment_verse", "lonely", [replacement], NOW)
+    assert rows(conn, "moment_verse", "lonely")[0][1] == "PHP.4.6-PHP.4.7"
+
+
+@needs_postgres
 def test_a_fully_approved_moment_is_skipped(conn: psycopg.Connection) -> None:
     draft_moments(conn, FakeModel(first_candidates), DATA, [ANXIOUS], run_id="run-1", now=NOW)
     conn.execute("UPDATE drafts SET status = 'approved', reviewed_at = now()")

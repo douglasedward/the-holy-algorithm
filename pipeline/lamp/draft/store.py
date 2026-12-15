@@ -149,8 +149,9 @@ def replace_drafts(
         rejected = {
             osis
             for (osis,) in conn.execute(
-                "SELECT osis FROM drafts WHERE kind = %s AND status = 'rejected'",
-                (kind,),
+                "SELECT osis FROM drafts "
+                "WHERE kind = %s AND group_key = %s AND status = 'rejected'",
+                (kind, group_key),
             )
             if osis in new_ids
         }

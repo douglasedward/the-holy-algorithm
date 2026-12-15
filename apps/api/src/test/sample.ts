@@ -1,6 +1,7 @@
 // The sample rows the database tests run against, read from the committed fixture so
 // expected verse text is pipeline output, never typed by hand.
 import { readFileSync } from 'node:fs';
+import { Client } from 'pg';
 
 interface SampleVerse {
   translation_id: string;
@@ -38,4 +39,18 @@ export function chapter(translation: string, osis: string): SampleChapter {
   const found = sample.chapters.find((c) => c.translation_id === translation && c.osis === osis);
   if (!found) throw new Error(`no ${translation} ${osis} in the sample`);
   return found;
+}
+
+export async function withNoCurrentPack(test: () => Promise<void>): Promise<void> {
+  const url = process.env.API_TEST_DATABASE_URL;
+  if (!url) throw new Error('API_TEST_DATABASE_URL is required');
+  const client = new Client({ connectionString: url });
+  await client.connect();
+  try {
+    await client.query('UPDATE pack_versions SET current = false');
+    await test();
+  } finally {
+    await client.query('UPDATE pack_versions SET current = true WHERE version = 1');
+    await client.end();
+  }
 }

@@ -185,7 +185,7 @@ def run_draft(root: Path, args: argparse.Namespace) -> None:
             else:
                 months = [args.month] if args.month else list(range(1, 13))
                 report = draft_votd(conn, model, data, months, run_id=run_id, now=now)
-    except DraftError as error:
+    except (DraftError, psycopg.Error) as error:
         report = DraftReport(
             run_id=run_id,
             kind=args.kind,
@@ -215,7 +215,7 @@ def run_pack(root: Path) -> None:
     try:
         with connect(database_url()) as conn:
             pack = current_version(conn)
-    except (PackError, LoadError, OSError) as error:
+    except (PackError, LoadError, OSError, psycopg.Error) as error:
         path = root / "out" / "pack-report.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(

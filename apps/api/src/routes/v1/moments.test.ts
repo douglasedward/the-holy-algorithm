@@ -1,11 +1,10 @@
 import { MOMENTS } from '@lamp/shared/moments';
 import { ApiErrorResponse, MomentResponse, MomentsResponse } from '@lamp/shared/schemas';
-import { Client } from 'pg';
 import { describe, expect, it } from 'vitest';
 import { app } from '../../app';
 import { PACK_CACHE_CONTROL } from '../../lib/cache';
 import { sampleMomentVerses } from '../../test/content';
-import { hasTestDatabase } from '../../test/sample';
+import { hasTestDatabase, withNoCurrentPack } from '../../test/sample';
 
 describe('GET /v1/moments/:id with an unknown moment', () => {
   it('is a 400 invalid_moment, checked before the database', async () => {
@@ -20,12 +19,7 @@ describe('GET /v1/moments/:id with an unknown moment', () => {
 
 describe.skipIf(!hasTestDatabase)('GET /v1/moments', () => {
   it('returns typed 404 responses before a pack is published', async () => {
-    const url = process.env.API_TEST_DATABASE_URL;
-    expect(url).toBeTruthy();
-    const client = new Client({ connectionString: url });
-    await client.connect();
-    try {
-      await client.query('UPDATE pack_versions SET current = false');
+    await withNoCurrentPack(async () => {
       for (const route of ['/v1/packs/manifest', '/v1/moments', '/v1/moments/anxious']) {
         const res = await app.request(route);
         const body = ApiErrorResponse.parse(await res.json());
@@ -33,10 +27,7 @@ describe.skipIf(!hasTestDatabase)('GET /v1/moments', () => {
         expect(body.error.code).toBe('not_found');
         expect(res.headers.get('Cache-Control')).toBe('no-store');
       }
-    } finally {
-      await client.query('UPDATE pack_versions SET current = true WHERE version = 1');
-      await client.end();
-    }
+    });
   });
 
   it('lists the moments of the current pack in chip order', async () => {

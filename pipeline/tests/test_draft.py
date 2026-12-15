@@ -369,6 +369,36 @@ def test_a_missing_devotional_fails_the_month(conn: psycopg.Connection) -> None:
 
 
 @needs_postgres
+def test_an_unavailable_assigned_devotional_fails_before_model_calls(
+    conn: psycopg.Connection,
+) -> None:
+    unavailable = DATA.model_copy(
+        update={
+            "devotionals": [
+                Devotional(
+                    day=1,
+                    title="t",
+                    ref=ref("ACT.8.37"),
+                    meaning="m",
+                    question="q",
+                    prayer="p",
+                    url="u",
+                ),
+                *DATA.devotionals[1:],
+            ]
+        }
+    )
+    model = FakeModel(fill_dates)
+    report = draft_votd(conn, model, unavailable, [1], run_id="run-1", now=NOW)
+
+    assert not report.ok
+    assert report.failed["01"] == [
+        "ACT.8.37 (assigned devotional) is unavailable in the BSB passage index"
+    ]
+    assert model.requests == []
+
+
+@needs_postgres
 def test_a_changed_drafts_table_stops_the_run(conn: psycopg.Connection) -> None:
     conn.execute("ALTER TABLE drafts DROP COLUMN rationale")
     with pytest.raises(DraftError, match=r"update lamp/draft/store\.py"):

@@ -297,7 +297,16 @@ def draft_votd(
             and c.osis not in reserved_for_other_months
         ]
         by_osis = {c.osis: c for c in pool}
-        must = [o for o in devotionals_for_month(data, month) if o in by_osis]
+        assigned = devotionals_for_month(data, month)
+        approved_osis = {r.osis for r in rows if r.status == "approved"}
+        unavailable = [o for o in assigned if o not in by_osis and o not in approved_osis]
+        if unavailable:
+            report.failed[group] = [
+                f"{o} (assigned devotional) is unavailable in the BSB passage index"
+                for o in unavailable
+            ]
+            continue
+        must = [o for o in assigned if o in by_osis]
 
         payload = {
             "month": calendar.month_name[month],

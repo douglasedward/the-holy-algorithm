@@ -8,6 +8,11 @@ export type Db = NodePgDatabase<typeof schema>;
 
 let db: Db | undefined;
 
+/** The API is deployed without a setting it needs. */
+export class ConfigError extends Error {
+  override readonly name = 'ConfigError';
+}
+
 /**
  * The API's database: one small `pg` pool per function instance, made on first use.
  * `attachDatabasePool` keeps a Vercel Fluid instance alive just long enough to close idle
@@ -17,7 +22,7 @@ let db: Db | undefined;
 export function getDb(): Db {
   if (!db) {
     const connectionString = process.env.DATABASE_URL;
-    if (!connectionString) throw new Error('DATABASE_URL is not set');
+    if (!connectionString) throw new ConfigError('DATABASE_URL is not set');
     const pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 5_000 });
     // An idle client can lose its connection; without a listener that would crash the
     // process. The next query gets a fresh client.

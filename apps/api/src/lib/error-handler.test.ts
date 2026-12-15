@@ -42,8 +42,20 @@ describe('handleError', () => {
 
     const lines = spy.mock.calls.map(([line]) => JSON.parse(String(line)));
     expect(lines).toEqual([
-      { level: 'error', msg: 'unhandled error', route: '/boom/:id', error: 'Error' },
+      { level: 'error', msg: 'unhandled error', route: '/boom/:id', error: 'Error', code: null },
       expect.objectContaining({ level: 'error', msg: 'request', status: 500 }),
     ]);
+  });
+
+  it('logs a database or system error code, never the message', async () => {
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const error = Object.assign(new Error('password authentication failed for user x'), {
+      code: '28P01',
+    });
+    await appThatThrows(error).request('/boom/1');
+
+    const [line] = spy.mock.calls.map(([l]) => String(l));
+    expect(JSON.parse(line ?? '{}')).toMatchObject({ error: 'Error', code: '28P01' });
+    expect(line).not.toContain('password');
   });
 });

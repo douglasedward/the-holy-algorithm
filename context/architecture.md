@@ -369,10 +369,19 @@ the database like the translations' sources (unit 6b, decided 2026-12-14).
     people: "Topic data: Holy Algorithm (holyalgorithm.app), CC BY 4.0");
   - `dataset_files`: `dataset_id`, `name`, `url`, `sha256`, one row per
     pinned file.
+- **Keys and constraints** (migration `0001_dataset_credits`): every column is
+  `NOT NULL`. The primary key of `dataset_files` is `(dataset_id, name)`, and
+  `dataset_id` references `datasets`. Check constraints hold `datasets.id` to
+  lowercase and underscores, `credit` to non-empty, and `sha256` to 64
+  lowercase hex digits.
 - **Written by `lamp load`**, in the same transaction and with the same merge
-  and column check as the Bible tables. The values come from the pinned record
-  in `pipeline/lamp/sources.py` (the same `attribution` that
-  `holy_algorithm.json` carries), so a re-pin updates them with no API change.
+  and column check as the Bible tables. A failure in either rolls back both.
+  The values come from the pinned record in `pipeline/lamp/sources.py` (the
+  same `attribution` that `holy_algorithm.json` carries, plus the dataset's
+  `id`), so a re-pin updates them with no API change. A file or dataset
+  that's no longer pinned is deleted. The rows are built in
+  `pipeline/lamp/credits.py` (`CREDIT_TABLES`), apart from the Bible rows in
+  `lamp/rows.py`.
 - They don't go into `bible.db`. The app's Sources and credits screen gets the
   credit from pack metadata (unit 7).
 

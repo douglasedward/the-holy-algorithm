@@ -183,6 +183,8 @@ class DataFile:
 class Dataset:
     """A pinned open dataset and the credit its license asks for."""
 
+    id: str
+    """Its key in the `datasets` table (lowercase, underscores)."""
     title: str
     creator: str
     homepage: str
@@ -208,6 +210,7 @@ _RECORD = "25138091"
 # four CSV tables are used. Zenodo records are immutable, so a new upstream version is a
 # new record: review it, then update the record and the pins here.
 HOLY_ALGORITHM = Dataset(
+    id="holy_algorithm",
     title="Holy Algorithm Bible Topic Index and Verse Notes",
     creator="Holy Algorithm",
     homepage="https://holyalgorithm.app",

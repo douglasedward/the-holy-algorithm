@@ -115,7 +115,7 @@ class BibleRows:
         return tables[name]
 
 
-def values(table: Table, row: Row) -> tuple[object, ...]:
+def values(table: Table, row: BaseModel) -> tuple[object, ...]:
     """A row's values in the table's column order."""
     data = row.model_dump()
     return tuple(data[column] for column in table.columns)

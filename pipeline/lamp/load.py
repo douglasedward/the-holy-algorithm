@@ -1,8 +1,10 @@
-"""`lamp load`: write the Bible tables in Postgres to match the normalized text.
+"""`lamp load`: write the Bible and dataset credit tables in Postgres to match the
+normalized text and the pinned datasets.
 
 The schema belongs to apps/api (drizzle migrations); this step only writes rows. It first
-checks that the live tables have exactly the columns in lamp.rows.TABLES, so a schema
-change that the pipeline hasn't caught up with fails loudly instead of loading half a row.
+checks that the live tables have exactly the columns in lamp.rows.TABLES and
+lamp.credits.CREDIT_TABLES, so a schema change that the pipeline hasn't caught up with
+fails loudly instead of loading half a row.
 
 The load is a merge, in one transaction: the rows are copied into temporary tables, then
 stale rows are deleted (children first), new rows inserted and changed rows updated
@@ -10,12 +12,19 @@ stale rows are deleted (children first), new rows inserted and changed rows upda
 change are never rewritten, so later tables can refer to verses safely.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import psycopg
 from psycopg import sql
+from pydantic import BaseModel
 
+from lamp.credits import CREDIT_TABLES, CreditRows
 from lamp.rows import TABLES, BibleRows, Table, values
+
+# Every table `lamp load` writes, parents before children: the order to insert in (and the
+# reverse to delete in).
+LOAD_TABLES: tuple[Table, ...] = (*TABLES, *CREDIT_TABLES)
 
 MIGRATE_HINT = "run `pnpm --filter @lamp/api db:migrate` against this database first"
 
@@ -43,17 +52,18 @@ def check_schema(conn: psycopg.Connection) -> None:
         "SELECT table_name, column_name FROM information_schema.columns "
         "WHERE table_schema = 'public' AND table_name = ANY(%s) "
         "ORDER BY table_name, ordinal_position",
-        ([t.name for t in TABLES],),
+        ([t.name for t in LOAD_TABLES],),
     ):
         found.setdefault(table, []).append(column)
-    for table in TABLES:
+    for table in LOAD_TABLES:
         columns = found.get(table.name)
         if columns is None:
             raise LoadError(f"table {table.name} doesn't exist: {MIGRATE_HINT}")
         if tuple(columns) != table.columns:
             raise LoadError(
                 f"table {table.name} has columns {columns}, the pipeline writes "
-                f"{list(table.columns)}: update lamp/rows.py with the schema, or {MIGRATE_HINT}"
+                f"{list(table.columns)}: update the pipeline's table list with the schema "
+                f"(lamp/rows.py or lamp/credits.py), or {MIGRATE_HINT}"
             )
 
 
@@ -70,7 +80,7 @@ def _key_match(table: Table, left: str, right: str) -> sql.Composable:
     )
 
 
-def _stage(conn: psycopg.Connection, table: Table, rows: BibleRows) -> None:
+def _stage(conn: psycopg.Connection, table: Table, rows: Sequence[BaseModel]) -> None:
     columns = sql.SQL(", ").join(map(sql.Identifier, table.columns))
     conn.execute(
         sql.SQL(
@@ -81,7 +91,7 @@ def _stage(conn: psycopg.Connection, table: Table, rows: BibleRows) -> None:
         conn.cursor() as cur,
         cur.copy(sql.SQL("COPY {} ({}) FROM STDIN").format(_incoming(table), columns)) as copy,
     ):
-        for row in rows.table(table.name):
+        for row in rows:
             copy.write_row(values(table, row))
 
 
@@ -118,19 +128,26 @@ def _upsert(conn: psycopg.Connection, table: Table) -> tuple[int, int]:
     return sum(results), len(results) - sum(results)
 
 
-def load(conn: psycopg.Connection, rows: BibleRows) -> dict[str, TableCounts]:
-    """Make the Bible tables match `rows`, in one transaction. Returns counts per table."""
+def load(conn: psycopg.Connection, rows: BibleRows, credits: CreditRows) -> dict[str, TableCounts]:
+    """Make the Bible and credit tables match the rows, in one transaction.
+
+    Returns counts per table, in LOAD_TABLES order.
+    """
+    incoming: dict[str, Sequence[BaseModel]] = {
+        **{t.name: rows.table(t.name) for t in TABLES},
+        **{t.name: credits.table(t.name) for t in CREDIT_TABLES},
+    }
     try:
         with conn.transaction():
             check_schema(conn)
-            for table in TABLES:
-                _stage(conn, table, rows)
-            deleted = {t.name: _delete_stale(conn, t) for t in reversed(TABLES)}
+            for table in LOAD_TABLES:
+                _stage(conn, table, incoming[table.name])
+            deleted = {t.name: _delete_stale(conn, t) for t in reversed(LOAD_TABLES)}
             counts: dict[str, TableCounts] = {}
-            for table in TABLES:
+            for table in LOAD_TABLES:
                 inserted, updated = _upsert(conn, table)
                 counts[table.name] = TableCounts(
-                    rows=len(rows.table(table.name)),
+                    rows=len(incoming[table.name]),
                     inserted=inserted,
                     updated=updated,
                     deleted=deleted[table.name],

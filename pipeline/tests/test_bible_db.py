@@ -35,6 +35,13 @@ def test_the_columns_match_the_postgres_tables(rows: BibleRows, tmp_path: Path) 
         assert columns == table.columns
 
 
+def test_it_holds_only_the_bible_tables(rows: BibleRows, tmp_path: Path) -> None:
+    # The dataset credits stay in Postgres; the app gets them from pack metadata.
+    con = build(rows, tmp_path / "bible.db")
+    names = {r[0] for r in con.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
+    assert names == {t.name for t in TABLES}
+
+
 def test_it_records_the_schema_version(rows: BibleRows, tmp_path: Path) -> None:
     con = build(rows, tmp_path / "bible.db")
     assert con.execute("PRAGMA user_version").fetchone() == (SCHEMA_VERSION,)

@@ -83,10 +83,15 @@
 - One CLI entry point: `uv run lamp <step>`, with the steps `ingest`,
   `normalize`, `validate`, `load`, `build-bible-db` and `pack`, and `all` to
   run them in order. `all` skips a step that isn't built yet and says so.
+  `pack` copies the current published pack version into the app's bundled
+  set; it never builds or uploads packs (the API's publish service does).
 - Two commands call OpenAI and are never part of `all` (decided 2026-12-14):
   they cost money and aren't deterministic, so they run only on purpose.
   - `uv run lamp embed` embeds every verse into pgvector.
   - `uv run lamp draft` drafts content and writes rows with status `draft`.
+    Only `lamp/draft/` (and later `lamp/embed`) imports the `openai` SDK;
+    the model name and prices live in its config, and prompts are versioned
+    files.
 - Steps that need secrets read them from the environment. Run them with
   `uv run --env-file .env lamp <step>`; `.env` follows `pipeline/.env.example`.
 - The pipeline writes Postgres rows but never creates tables: the schema and
@@ -245,7 +250,9 @@ apps/
       services/      business logic
       ai/            adapter interface, OpenAI implementation, prompts
       db/            Drizzle schema, queries, migrations
+      content/       hand-entered content (helplines), validated at publish
       lib/           logging, errors, cache headers, cost
+    scripts/         CLI entry points (packs:publish)
     eval/            accuracy eval runner + fixtures
   mobile/
     src/

@@ -4,15 +4,21 @@ import argparse
 import os
 import sys
 from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
+
+import psycopg
 
 from lamp.bible import BibleText, read_bible, write_bible
 from lamp.bible_db import BibleDbError, build_bible_db
 from lamp.credits import credit_rows
-from lamp.holy_algorithm import DatasetError, read_tables
+from lamp.draft.errors import DraftError
+from lamp.holy_algorithm import DatasetError, HolyAlgorithmData, read_tables
 from lamp.ingest import SourceError, ingest, load_source, read_pinned
 from lamp.load import LoadError, connect, load
+from lamp.moments import MOMENT_IDS, MOMENTS
 from lamp.normalize import NormalizeError, align, normalize_translation
+from lamp.pack import PackError, current_version, write_bundled_packs
 from lamp.rows import RowsError, bible_rows
 from lamp.sources import HOLY_ALGORITHM, SOURCES
 from lamp.validate import ValidateError, validate, write_outputs
@@ -43,9 +49,10 @@ HELP: dict[str, str] = {
     "load": "Load the Bible text and the dataset credits into Postgres.",
     "embed": "Embed every verse into pgvector (calls OpenAI).",
     "build-bible-db": "Build apps/mobile/assets/bible.db.",
-    "pack": "Build the versioned data pack files.",
+    "pack": "Copy the current published pack version into the app's bundled pack set.",
     "all": "Run the pipeline steps in order (never embed or draft).",
-    "draft": "Draft curated content with OpenAI as status 'draft' (run on purpose only).",
+    "draft": "Draft moment lists or the verse of the day with OpenAI, as status 'draft' "
+    "(run on purpose only; costs money).",
 }
 
 
@@ -92,6 +99,11 @@ class StepError(Exception):
     """A step's input or configuration is missing."""
 
 
+def bundled_packs_dir(root: Path) -> Path:
+    """The app's bundled pack set: apps/mobile/assets/packs/, beside pipeline/."""
+    return root.parent / "apps" / "mobile" / "assets" / "packs"
+
+
 def bible_db_path(root: Path) -> Path:
     """The app's bundled Bible: apps/mobile/assets/bible.db, beside pipeline/."""
     return root.parent / "apps" / "mobile" / "assets" / "bible.db"
@@ -108,12 +120,7 @@ def read_texts(root: Path) -> list[BibleText]:
 
 
 def run_load(root: Path) -> None:
-    url = os.environ.get("DATABASE_URL")
-    if not url:
-        raise StepError(
-            "DATABASE_URL isn't set. Copy .env.example to .env, set it, and run "
-            "`uv run --env-file .env lamp load`."
-        )
+    url = database_url()
     rows = bible_rows(read_texts(root))
     with connect(url) as conn:
         counts = load(conn, rows, credit_rows([HOLY_ALGORITHM]))
@@ -132,6 +139,71 @@ def run_build_bible_db(root: Path) -> None:
     print(f"build-bible-db: {len(rows.verses)} verses, {size:.1f} MB -> {path}")
 
 
+def database_url() -> str:
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        raise StepError(
+            "DATABASE_URL isn't set. Copy .env.example to .env, set it, and run "
+            "`uv run --env-file .env lamp <step>`."
+        )
+    return url
+
+
+def read_holy_algorithm(root: Path) -> HolyAlgorithmData:
+    path = root / "out" / "holy_algorithm.json"
+    if not path.exists():
+        raise StepError(f"{path} is missing: run `uv run lamp validate` first.")
+    return HolyAlgorithmData.model_validate_json(path.read_bytes())
+
+
+def run_draft(root: Path, args: argparse.Namespace) -> None:
+    # Imported here so the other steps never load the OpenAI SDK.
+    from openai import OpenAI
+
+    from lamp.draft.model import OpenAIDraftModel
+    from lamp.draft.run import draft_moments, draft_votd, write_report
+
+    url = database_url()
+    if not os.environ.get("OPENAI_API_KEY"):
+        raise StepError("OPENAI_API_KEY isn't set: add it to .env (see .env.example).")
+    data = read_holy_algorithm(root)
+    model = OpenAIDraftModel(OpenAI())
+    now = datetime.now(UTC)
+    run_id = now.strftime("%Y%m%dT%H%M%SZ")
+    with psycopg.connect(url, autocommit=True, connect_timeout=15) as conn:
+        if args.kind == "moments":
+            moments = [m for m in MOMENTS if args.moment in (None, m.id)]
+            report = draft_moments(conn, model, data, moments, run_id=run_id, now=now)
+        else:
+            months = [args.month] if args.month else list(range(1, 13))
+            report = draft_votd(conn, model, data, months, run_id=run_id, now=now)
+    path = write_report(report, root / "out")
+    for group, count in report.written.items():
+        print(f"draft: {args.kind}: {group}: {count} drafted")
+    for group in report.skipped:
+        print(f"draft: {args.kind}: {group}: already approved, skipped")
+    tokens_in = sum(c.input_tokens for c in report.calls)
+    tokens_out = sum(c.output_tokens for c in report.calls)
+    print(
+        f"draft: {len(report.calls)} calls to {report.model}, {tokens_in:,} tokens in, "
+        f"{tokens_out:,} out, about ${report.cost_usd:.2f} -> {path}"
+    )
+    if not report.ok:
+        failed = ", ".join(f"{g} ({'; '.join(p)})" for g, p in report.failed.items())
+        raise StepError(f"{len(report.failed)} groups failed and wrote nothing: {failed}")
+
+
+def run_pack(root: Path) -> None:
+    with connect(database_url()) as conn:
+        pack = current_version(conn)
+    if pack is None:
+        print("pack: no pack version is published yet; the bundled pack set is unchanged.")
+        return
+    out = bundled_packs_dir(root)
+    write_bundled_packs(pack, out)
+    print(f"pack: version {pack.version}, {len(pack.files)} files -> {out}")
+
+
 def run_all(root: Path) -> None:
     for name in STEPS:
         step = IMPLEMENTED.get(name)
@@ -147,28 +219,42 @@ IMPLEMENTED: dict[str, Callable[[Path], None]] = {
     "validate": run_validate,
     "load": run_load,
     "build-bible-db": run_build_bible_db,
+    "pack": run_pack,
 }
 
 # Commands with their own runner that aren't steps.
 RUNNERS: dict[str, Callable[[Path], None]] = {**IMPLEMENTED, "all": run_all}
+
+# Commands that take arguments of their own.
+ARG_RUNNERS: dict[str, Callable[[Path, argparse.Namespace], None]] = {"draft": run_draft}
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="lamp", description="Lamp data pipeline.")
     commands = parser.add_subparsers(dest="command", metavar="<command>", required=True)
     for name in COMMANDS:
-        commands.add_parser(name, help=HELP[name], description=HELP[name])
+        command = commands.add_parser(name, help=HELP[name], description=HELP[name])
+        if name == "draft":
+            command.add_argument("kind", choices=("moments", "votd"))
+            command.add_argument("--moment", choices=MOMENT_IDS, help="only this moment")
+            command.add_argument(
+                "--month", type=int, choices=range(1, 13), metavar="1-12", help="only this month"
+            )
     return parser
 
 
 def main(argv: Sequence[str] | None = None, *, root: Path = PIPELINE_DIR) -> int:
     args = build_parser().parse_args(argv)
     step = RUNNERS.get(args.command)
-    if step is None:
+    arg_step = ARG_RUNNERS.get(args.command)
+    if step is None and arg_step is None:
         print(f"lamp {args.command}: not implemented yet.", file=sys.stderr)
         return 1
     try:
-        step(root)
+        if step is not None:
+            step(root)
+        elif arg_step is not None:
+            arg_step(root, args)
     except (
         SourceError,
         NormalizeError,
@@ -177,6 +263,8 @@ def main(argv: Sequence[str] | None = None, *, root: Path = PIPELINE_DIR) -> int
         RowsError,
         LoadError,
         BibleDbError,
+        DraftError,
+        PackError,
         StepError,
     ) as error:
         print(f"lamp {args.command}: {error}", file=sys.stderr)

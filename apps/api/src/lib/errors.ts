@@ -30,6 +30,13 @@ export class InvalidTranslationError extends ApiError {
   readonly code = 'invalid_translation';
 }
 
+/** A moment ID that isn't one of the 10 moments. */
+export class InvalidMomentError extends ApiError {
+  override readonly name = 'InvalidMomentError';
+  readonly status = 400;
+  readonly code = 'invalid_moment';
+}
+
 /** A valid ID whose verse or chapter isn't in the text (`PHP.4.24`), or an unknown route. */
 export class NotFoundError extends ApiError {
   override readonly name = 'NotFoundError';

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./moments": "./src/moments.ts",
     "./refs": "./src/refs/index.ts",
     "./schemas": "./src/schemas/index.ts"
   },

@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Lamp data pipeline: Bible text and Holy Algorithm open data to OSIS-keyed verses, Postgres, bible.db and data packs."
 requires-python = ">=3.12"
 dependencies = [
+    "openai>=3.69.1",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
 ]

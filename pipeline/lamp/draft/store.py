@@ -1,0 +1,148 @@
+"""The `drafts` table, and the BSB text the model reads to judge fit.
+
+apps/api owns the schema (`drafts` in src/db/schema.ts); this checks its columns before
+writing, like `lamp load`.
+"""
+
+from dataclasses import dataclass
+from datetime import datetime
+
+import psycopg
+
+from lamp.draft.errors import DraftError
+from lamp.load import MIGRATE_HINT
+from lamp.refs import parse_osis
+
+DRAFT_COLUMNS: tuple[str, ...] = (
+    "id",
+    "kind",
+    "group_key",
+    "item_key",
+    "position",
+    "osis",
+    "source",
+    "rationale",
+    "status",
+    "model",
+    "prompt_version",
+    "run_id",
+    "created_at",
+    "reviewed_at",
+)
+
+MOMENT_VERSE = "moment_verse"
+VOTD = "votd"
+
+
+@dataclass(frozen=True)
+class DraftRow:
+    kind: str
+    group_key: str
+    item_key: str
+    position: int
+    osis: str
+    source: str
+    rationale: str
+    model: str
+    prompt_version: str
+    run_id: str
+
+
+@dataclass(frozen=True)
+class Existing:
+    item_key: str
+    position: int
+    osis: str
+    status: str
+
+
+def check_drafts_schema(conn: psycopg.Connection) -> None:
+    columns = [
+        name
+        for (name,) in conn.execute(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_schema = 'public' AND table_name = 'drafts' "
+            "ORDER BY ordinal_position"
+        )
+    ]
+    if not columns:
+        raise DraftError(f"table drafts doesn't exist: {MIGRATE_HINT}")
+    if tuple(columns) != DRAFT_COLUMNS:
+        raise DraftError(
+            f"table drafts has columns {columns}, lamp draft writes {list(DRAFT_COLUMNS)}: "
+            f"update lamp/draft/store.py with the schema, or {MIGRATE_HINT}"
+        )
+
+
+@dataclass(frozen=True)
+class Passage:
+    text: str
+    """The verses' BSB text, joined with spaces."""
+    verses: int
+
+
+def bsb_passages(conn: psycopg.Connection, osis_ids: list[str]) -> dict[str, Passage]:
+    """The BSB text of each reference. One that has a missing or omitted verse is left out
+    (`lamp validate` already requires text in all three translations)."""
+    found: dict[str, Passage] = {}
+    for osis in osis_ids:
+        ref = parse_osis(osis)
+        if ref.start.verse is None or ref.end.verse is None:
+            continue
+        rows = conn.execute(
+            "SELECT text FROM verses WHERE translation_id = 'BSB' AND book_id = %s "
+            "AND (chapter, verse) >= (%s, %s) AND (chapter, verse) <= (%s, %s) "
+            "ORDER BY chapter, verse",
+            (ref.book, ref.start.chapter, ref.start.verse, ref.end.chapter, ref.end.verse),
+        ).fetchall()
+        texts = [text for (text,) in rows]
+        if texts and all(texts):
+            found[osis] = Passage(" ".join(texts), len(texts))
+    return found
+
+
+def existing_rows(conn: psycopg.Connection, kind: str) -> dict[str, list[Existing]]:
+    """Every row of a kind, by group, rejected ones included."""
+    groups: dict[str, list[Existing]] = {}
+    for group, item, position, osis, status in conn.execute(
+        "SELECT group_key, item_key, position, osis, status FROM drafts WHERE kind = %s "
+        "ORDER BY group_key, position, id",
+        (kind,),
+    ):
+        groups.setdefault(group, []).append(Existing(item, position, osis, status))
+    return groups
+
+
+def replace_drafts(
+    conn: psycopg.Connection, kind: str, group_key: str, rows: list[DraftRow], now: datetime
+) -> int:
+    """In one transaction: delete the group's rows still in `draft`, then insert `rows`.
+    Approved and rejected rows are never touched. Returns the rows deleted."""
+    with conn.transaction():
+        deleted = conn.execute(
+            "DELETE FROM drafts WHERE kind = %s AND group_key = %s AND status = 'draft'",
+            (kind, group_key),
+        ).rowcount
+        with conn.cursor() as cur:
+            cur.executemany(
+                "INSERT INTO drafts (kind, group_key, item_key, position, osis, source, "
+                "rationale, model, prompt_version, run_id, created_at) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                [
+                    (
+                        r.kind,
+                        r.group_key,
+                        r.item_key,
+                        r.position,
+                        r.osis,
+                        r.source,
+                        r.rationale,
+                        r.model,
+                        r.prompt_version,
+                        r.run_id,
+                        now,
+                    )
+                    for r in rows
+                ],
+            )
+    return deleted

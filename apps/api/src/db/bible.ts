@@ -1,7 +1,7 @@
 // Reads of the Bible and credit tables. The only SQL the read routes run.
 import type { Translation } from '@lamp/shared/schemas';
 import { and, asc, eq, sql } from 'drizzle-orm';
-import type { Db } from './client';
+import type { Db, Queryable } from './client';
 import { chapters, datasetFiles, datasets, translations, verses } from './schema';
 
 export interface ChapterRow {
@@ -76,11 +76,11 @@ export function findVerses(
     .orderBy(asc(verses.chapter), asc(verses.verse));
 }
 
-export function findTranslations(db: Db) {
+export function findTranslations(db: Queryable) {
   return db.select().from(translations).orderBy(asc(translations.id));
 }
 
-export function findDatasets(db: Db) {
+export function findDatasets(db: Queryable) {
   return db.select().from(datasets).orderBy(asc(datasets.id));
 }
 

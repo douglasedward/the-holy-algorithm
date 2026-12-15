@@ -1,19 +1,24 @@
 // The Postgres schema. apps/api owns it; drizzle-kit generates the migrations in
 // ./migrations from this file. The pipeline (`lamp load`) writes the Bible and dataset
 // credit tables below and checks their columns before it does, so a column change here
-// needs the same change in pipeline/lamp/rows.py or pipeline/lamp/credits.py. See
-// "Storage Model" in context/architecture.md.
+// needs the same change in pipeline/lamp/rows.py or pipeline/lamp/credits.py; `lamp
+// draft` writes `drafts` (pipeline/lamp/draft/store.py) and `lamp pack` reads the pack
+// tables (pipeline/lamp/pack.py). See "Storage Model" in context/architecture.md.
 
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   foreignKey,
+  integer,
   pgTable,
   primaryKey,
   smallint,
   text,
+  timestamp,
   unique,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 // --- Bible text (written only by the pipeline) -------------------------------------------
@@ -151,5 +156,103 @@ export const datasetFiles = pgTable(
   (t) => [
     primaryKey({ columns: [t.datasetId, t.name] }),
     check('dataset_files_sha256_check', sql`${t.sha256} ~ '^[0-9a-f]{64}$'`),
+  ],
+);
+
+// --- Curated content (drafted by the pipeline, reviewed in the admin tool) ---------------
+
+/**
+ * One drafted content item. The approved rows are the content: there are no separate
+ * moment or verse-of-the-day tables. A moment verse is keyed by its OSIS ID within the
+ * moment; a verse of the day by its `MM-DD` date within the month. Rejected rows stay, so
+ * a redraft never offers them again; the uniqueness rules apply to the rows still live.
+ * See "Moments Content and Packs" in context/architecture.md.
+ */
+export const drafts = pgTable(
+  'drafts',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    kind: text('kind').notNull(),
+    groupKey: text('group_key').notNull(),
+    itemKey: text('item_key').notNull(),
+    position: smallint('position').notNull(),
+    osis: text('osis').notNull(),
+    source: text('source').notNull(),
+    rationale: text('rationale').notNull(),
+    status: text('status').notNull().default('draft'),
+    model: text('model').notNull(),
+    promptVersion: text('prompt_version').notNull(),
+    runId: text('run_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex('drafts_live_item_unique')
+      .on(t.kind, t.groupKey, t.itemKey)
+      .where(sql`${t.status} <> 'rejected'`),
+    uniqueIndex('drafts_live_position_unique')
+      .on(t.kind, t.groupKey, t.position)
+      .where(sql`${t.status} <> 'rejected'`),
+    // A verse of the day is used at most once a year.
+    uniqueIndex('drafts_live_votd_osis_unique')
+      .on(t.osis)
+      .where(sql`${t.kind} = 'votd' AND ${t.status} <> 'rejected'`),
+    check('drafts_kind_check', sql`${t.kind} IN ('moment_verse', 'votd')`),
+    check('drafts_status_check', sql`${t.status} IN ('draft', 'approved', 'rejected')`),
+    check(
+      'drafts_moment_verse_check',
+      sql`${t.kind} <> 'moment_verse' OR (${t.groupKey} ~ '^[a-z]+(-[a-z]+)*$' AND ${t.itemKey} = ${t.osis} AND ${t.position} BETWEEN 1 AND 12)`,
+    ),
+    check(
+      'drafts_votd_check',
+      sql`${t.kind} <> 'votd' OR (${t.itemKey} ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' AND ${t.groupKey} = left(${t.itemKey}, 2) AND ${t.position} = right(${t.itemKey}, 2)::smallint)`,
+    ),
+    // A verse or a range of verses; never a chapter. `\\.` reaches Postgres as `\.`.
+    check(
+      'drafts_osis_check',
+      sql`${t.osis} ~ '^[0-9A-Z]{3}\\.[0-9]+\\.[0-9]+(-[0-9A-Z]{3}\\.[0-9]+\\.[0-9]+)?$'`,
+    ),
+    check('drafts_rationale_check', sql`${t.rationale} <> ''`),
+    check('drafts_reviewed_check', sql`(${t.status} = 'draft') = (${t.reviewedAt} IS NULL)`),
+  ],
+);
+
+// --- Published packs (written only by the publish service) -------------------------------
+
+/**
+ * A published pack version. Versions are never modified (invariant 4); at most one is
+ * current, and rollback (unit 8) moves that pointer.
+ */
+export const packVersions = pgTable(
+  'pack_versions',
+  {
+    version: integer('version').primaryKey(),
+    publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),
+    current: boolean('current').notNull().default(false),
+  },
+  (t) => [
+    uniqueIndex('pack_versions_one_current').on(t.current).where(sql`${t.current}`),
+    check('pack_versions_version_check', sql`${t.version} >= 1`),
+  ],
+);
+
+/** One file of a published version: the exact bytes uploaded to Blob, and their hash. */
+export const packFiles = pgTable(
+  'pack_files',
+  {
+    version: integer('version')
+      .notNull()
+      .references(() => packVersions.version),
+    name: text('name').notNull(),
+    url: text('url').notNull(),
+    sha256: text('sha256').notNull(),
+    bytes: integer('bytes').notNull(),
+    body: text('body').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.version, t.name] }),
+    check('pack_files_name_check', sql`${t.name} ~ '^[a-z]+$'`),
+    check('pack_files_sha256_check', sql`${t.sha256} ~ '^[0-9a-f]{64}$'`),
+    check('pack_files_bytes_check', sql`${t.bytes} = octet_length(${t.body})`),
   ],
 );

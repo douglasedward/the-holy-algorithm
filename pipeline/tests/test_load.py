@@ -1,16 +1,11 @@
 """`lamp load` against a real Postgres, with the schema from the drizzle migrations.
 
-These tests need TEST_DATABASE_URL, a database they may wipe: the `lamp_test` database
-of the repo's docker-compose.yml (`docker compose up -d`), or CI's service container. They
-are skipped without it. Each test drops and recreates the public schema, then applies
-apps/api/src/db/migrations in journal order, so the pipeline is always tested against
-the schema the API ships.
+Each test drops and recreates the public schema, then applies apps/api/src/db/migrations
+in journal order, so the pipeline is always tested against the schema the API ships (see
+tests/postgres_fixtures.py).
 """
 
-import json
-import os
 from collections.abc import Iterator
-from pathlib import Path
 
 import psycopg
 import pytest
@@ -20,32 +15,18 @@ from lamp.load import LoadError, TableCounts, load
 from lamp.rows import BibleRows, VerseRow, bible_rows
 from lamp.sources import HOLY_ALGORITHM
 from tests.bible_fixtures import sample_texts
+from tests.postgres_fixtures import URL, fresh_schema, needs_postgres
 
-MIGRATIONS = Path(__file__).resolve().parents[2] / "apps" / "api" / "src" / "db" / "migrations"
-URL = os.environ.get("TEST_DATABASE_URL")
 CREDITS = credit_rows([HOLY_ALGORITHM])
 
-pytestmark = pytest.mark.skipif(
-    not URL, reason="TEST_DATABASE_URL isn't set (see docker-compose.yml at the repo root)"
-)
-
-
-def apply_migrations(conn: psycopg.Connection) -> None:
-    journal = json.loads((MIGRATIONS / "meta" / "_journal.json").read_text("utf-8"))
-    for entry in sorted(journal["entries"], key=lambda e: e["idx"]):
-        script = (MIGRATIONS / f"{entry['tag']}.sql").read_text("utf-8")
-        for statement in script.split("--> statement-breakpoint"):
-            if statement.strip():
-                conn.execute(statement.encode())
+pytestmark = needs_postgres
 
 
 @pytest.fixture
 def conn() -> Iterator[psycopg.Connection]:
     assert URL
     with psycopg.connect(URL, autocommit=True) as conn:
-        conn.execute("DROP SCHEMA public CASCADE")
-        conn.execute("CREATE SCHEMA public")
-        apply_migrations(conn)
+        fresh_schema(conn)
         yield conn
 
 

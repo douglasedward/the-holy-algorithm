@@ -1,0 +1,107 @@
+"""The drafting model: one small interface, the OpenAI implementation, and its usage."""
+
+from dataclasses import dataclass
+from typing import Protocol, TypeVar
+
+from openai import OpenAI
+from openai.types.shared_params import Reasoning
+from pydantic import BaseModel, ConfigDict
+
+from lamp.draft import config
+from lamp.draft.errors import DraftError
+
+
+class _Output(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Pick(_Output):
+    osis: str
+    rationale: str
+
+
+class MomentPicks(_Output):
+    """A moment's verses, in feed order."""
+
+    verses: list[Pick]
+
+
+class DayPick(_Output):
+    date: str
+    osis: str
+    rationale: str
+
+
+class MonthPicks(_Output):
+    """One verse per date of a month."""
+
+    days: list[DayPick]
+
+
+@dataclass(frozen=True)
+class Usage:
+    input_tokens: int
+    cached_tokens: int
+    cache_write_tokens: int
+    output_tokens: int
+    reasoning_tokens: int
+
+    @property
+    def cost_usd(self) -> float:
+        ordinary = self.input_tokens - self.cached_tokens - self.cache_write_tokens
+        total = (
+            ordinary * config.PRICE_INPUT
+            + self.cached_tokens * config.PRICE_CACHED_INPUT
+            + self.cache_write_tokens * config.PRICE_CACHE_WRITE
+            + self.output_tokens * config.PRICE_OUTPUT  # reasoning is billed as output
+        )
+        return total / 1_000_000
+
+
+Out = TypeVar("Out", bound=BaseModel)
+
+
+class DraftModel(Protocol):
+    @property
+    def name(self) -> str: ...
+
+    def parse(self, instructions: str, input: str, output: type[Out]) -> tuple[Out, Usage]:
+        """Ask once; return the structured output and what it cost."""
+        ...
+
+
+class OpenAIDraftModel:
+    """The Responses API with structured output. Nothing is stored on OpenAI's side."""
+
+    def __init__(self, client: OpenAI, model: str = config.MODEL) -> None:
+        self._client = client
+        self._model = model
+
+    @property
+    def name(self) -> str:
+        return self._model
+
+    def parse(self, instructions: str, input: str, output: type[Out]) -> tuple[Out, Usage]:
+        reasoning: Reasoning = {"effort": config.REASONING_EFFORT}
+        response = self._client.responses.parse(
+            model=self._model,
+            instructions=instructions,
+            input=input,
+            text_format=output,
+            reasoning=reasoning,
+            store=False,
+            timeout=config.TIMEOUT_SECONDS,
+        )
+        parsed = response.output_parsed
+        if parsed is None:
+            raise DraftError("the model returned no structured output (a refusal?)")
+        usage = response.usage
+        if usage is None:
+            raise DraftError("the response has no usage")
+        return parsed, Usage(
+            input_tokens=usage.input_tokens,
+            cached_tokens=usage.input_tokens_details.cached_tokens or 0,
+            cache_write_tokens=usage.input_tokens_details.cache_write_tokens or 0,
+            output_tokens=usage.output_tokens,
+            reasoning_tokens=usage.output_tokens_details.reasoning_tokens or 0,
+        )

@@ -1,14 +1,37 @@
 // Vitest global setup: a fresh `lamp_api_test` for the route tests. It drops the schema,
 // applies the committed drizzle migrations, and loads fixtures/api/bible-sample.json
-// (pipeline output, written by pipeline/tests/fixtures/write_api_fixtures.py). Without
+// (pipeline output, written by pipeline/tests/fixtures/write_api_fixtures.py) and the
+// approved fixtures/api/content-sample.json (write_content_fixtures.py), then publishes
+// that content once, to a store in memory, as pack version 1. Without
 // API_TEST_DATABASE_URL it does nothing, and the database tests skip themselves.
 import { readFile } from 'node:fs/promises';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Client } from 'pg';
+import { publishPacks } from '../services/packs/publish';
+import { memoryStore } from '../test/memory-store';
+import * as schema from './schema';
 
 const MIGRATIONS = new URL('./migrations', import.meta.url).pathname;
 const SAMPLE = new URL('../../../../fixtures/api/bible-sample.json', import.meta.url);
+const CONTENT = new URL('../../../../fixtures/api/content-sample.json', import.meta.url);
+
+// Every `drafts` column but the generated `id`.
+const DRAFT_COLUMNS = [
+  'kind',
+  'group_key',
+  'item_key',
+  'position',
+  'osis',
+  'source',
+  'rationale',
+  'status',
+  'model',
+  'prompt_version',
+  'run_id',
+  'created_at',
+  'reviewed_at',
+].join(', ');
 
 // Parents before children, as `lamp load` writes them.
 const TABLES = ['translations', 'books', 'chapters', 'verses', 'datasets', 'dataset_files'];
@@ -34,7 +57,14 @@ export default async function setup(): Promise<void> {
         [JSON.stringify(sample[table] ?? [])],
       );
     }
+    const content: { drafts: unknown[] } = JSON.parse(await readFile(CONTENT, 'utf-8'));
+    await client.query(
+      `INSERT INTO drafts (${DRAFT_COLUMNS}) SELECT ${DRAFT_COLUMNS} ` +
+        'FROM json_populate_recordset(NULL::drafts, $1::json)',
+      [JSON.stringify(content.drafts)],
+    );
     await client.query('COMMIT');
+    await publishPacks(drizzle({ client, schema }), memoryStore());
   } finally {
     await client.end();
   }

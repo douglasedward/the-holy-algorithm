@@ -1,0 +1,14 @@
+{
+  "moments": [
+    { "id": "anxious", "label": "Anxious" },
+    { "id": "grateful", "label": "Grateful" },
+    { "id": "lonely", "label": "Lonely" },
+    { "id": "tired", "label": "Tired" },
+    { "id": "grieving", "label": "Grieving" },
+    { "id": "afraid", "label": "Afraid" },
+    { "id": "angry", "label": "Angry" },
+    { "id": "hopeful", "label": "Hopeful" },
+    { "id": "big-decision", "label": "Big decision" },
+    { "id": "joyful", "label": "Joyful" }
+  ]
+}

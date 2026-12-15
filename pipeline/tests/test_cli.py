@@ -5,7 +5,7 @@ import pytest
 
 from lamp import cli
 from lamp.bible import BibleText, Book, Chapter, SourceInfo, Verse, write_bible
-from lamp.cli import COMMANDS, IMPLEMENTED, RUNNERS, STEPS, build_parser, main
+from lamp.cli import ARG_RUNNERS, COMMANDS, IMPLEMENTED, RUNNERS, STEPS, build_parser, main
 from lamp.ingest import cache_path
 from lamp.sources import HOLY_ALGORITHM, SOURCES
 from lamp.validate import Report
@@ -26,7 +26,9 @@ def test_openai_commands_are_not_pipeline_steps(command: str) -> None:
     assert command not in STEPS
 
 
-@pytest.mark.parametrize("command", [c for c in COMMANDS if c not in RUNNERS])
+@pytest.mark.parametrize(
+    "command", [c for c in COMMANDS if c not in RUNNERS and c not in ARG_RUNNERS]
+)
 def test_unimplemented_commands_fail_loudly(
     command: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -47,10 +49,17 @@ def test_command_is_required() -> None:
 
 
 def test_the_implemented_steps() -> None:
-    assert set(IMPLEMENTED) == {"ingest", "normalize", "validate", "load", "build-bible-db"}
+    assert set(IMPLEMENTED) == {
+        "ingest",
+        "normalize",
+        "validate",
+        "load",
+        "build-bible-db",
+        "pack",
+    }
 
 
-def test_all_runs_the_steps_in_order_and_skips_the_unbuilt_ones(
+def test_all_runs_every_step_in_order(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     ran: list[str] = []
@@ -59,8 +68,44 @@ def test_all_runs_the_steps_in_order_and_skips_the_unbuilt_ones(
 
     assert main(["all"], root=tmp_path) == 0
 
-    assert ran == [s for s in STEPS if s in IMPLEMENTED]
-    assert "skipping pack" in capsys.readouterr().out
+    assert ran == list(STEPS)
+    assert "skipping" not in capsys.readouterr().out
+
+
+def test_draft_needs_a_kind() -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["draft"])
+    assert exc.value.code == 2
+    with pytest.raises(SystemExit):
+        main(["draft", "moments", "--moment", "sad"])
+    with pytest.raises(SystemExit):
+        main(["draft", "votd", "--month", "13"])
+
+
+def test_draft_without_a_database_url_says_how_to_set_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert main(["draft", "moments"], root=tmp_path) == 1
+    assert "DATABASE_URL isn't set" in capsys.readouterr().err
+
+
+def test_draft_without_an_openai_key_says_where_to_add_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    assert main(["draft", "votd"], root=tmp_path) == 1
+    assert "OPENAI_API_KEY isn't set" in capsys.readouterr().err
+
+
+def test_draft_without_the_dataset_says_to_validate_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
+    monkeypatch.setenv("OPENAI_API_KEY", "unused")
+    assert main(["draft", "moments"], root=tmp_path) == 1
+    assert "lamp validate" in capsys.readouterr().err
 
 
 def test_load_without_a_database_url_says_how_to_set_it(

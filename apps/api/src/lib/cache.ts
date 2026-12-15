@@ -11,3 +11,13 @@ export const TEXT_CACHE_CONTROL =
 export function cacheText(c: Context): void {
   c.header('Cache-Control', TEXT_CACHE_CONTROL);
 }
+
+/**
+ * The pack routes' caching: five minutes, in browsers and on the CDN. They serve the
+ * current pack version, which changes when a new one is published (or rolled back).
+ */
+export const PACK_CACHE_CONTROL = 'public, max-age=300';
+
+export function cachePack(c: Context): void {
+  c.header('Cache-Control', PACK_CACHE_CONTROL);
+}

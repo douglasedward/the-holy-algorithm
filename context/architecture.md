@@ -19,13 +19,17 @@ never calls those sources (invariant 5).
   → load → build-bible-db → pack                        lamp draft (content)
   (`lamp all`; embed and draft run only on purpose)
                         │
-       ┌────────────────┼───────────────────────┐
-       ▼                ▼                       ▼
-  Postgres (Neon)   Vercel Blob + CDN       apps/mobile/assets/bible.db
-  + pgvector        /packs/{version}/*      bundled in the app binary,
-  verses, vectors,  immutable               updated with app releases
-  content drafts
+       ┌────────────────┴───────────────────────┐
+       ▼                                        ▼
+  Postgres (Neon) + pgvector               apps/mobile/assets/
+  verses, vectors, content drafts,         bible.db and the bundled pack set
+  published pack versions                  (`lamp pack` copies the current
+                                           version), updated with app releases
 ```
+
+Packs are published at runtime, not by the pipeline: the admin's Publish
+(the publish service in `apps/api`) writes `/packs/{version}/*` to Vercel Blob
+and records the version in Postgres.
 
 **Runtime**
 
@@ -77,14 +81,16 @@ never calls those sources (invariant 5).
 ## System Boundaries
 
 - `pipeline/`: the only code that talks to the upstream sources (helloao, the
-  Zenodo dataset). It writes Postgres, `bible.db` and the pack files.
-  Re-runnable and deterministic. Never imported by the apps.
+  Zenodo dataset). It writes Postgres (the Bible tables, credits and content
+  drafts), `bible.db` and the bundled pack set. Re-runnable and deterministic,
+  apart from `lamp draft` and `lamp embed`. Never imported by the apps.
 - `apps/api/src/routes/v1/`: public read API and `/v1/match`. Thin handlers:
   validate, call a service, set cache headers.
 - `apps/api/src/mcp/`: MCP tool definitions. They call the same services as
   `/v1`; no separate data access.
 - `apps/api/src/admin/`: the server-rendered review pages. The only writer of
-  content in production; it publishes pack versions.
+  content in production; it publishes pack versions through
+  `services/publish.ts`.
 - `apps/api/src/services/`: business logic, such as verses, moments, match,
   publish and counters.
 - `apps/api/src/ai/`: the AI adapter. One interface (`classifyMoment`,
@@ -114,23 +120,26 @@ never calls those sources (invariant 5).
   - `translations`, `books`, `chapters` and `verses` (see "Bible Tables"), and
     `verse_embeddings` (pgvector, one per OSIS verse, embedded from BSB, with
     the model name stored so a model change means a full re-embed);
-  - `moments` and `moment_verses` (ordered OSIS refs), `feelings` (Kids),
-    `passage_context`, `new_reader_notes`, `verse_of_the_day` (365 entries keyed
-    by month and day; Feb 29 reuses Feb 28), `ritual_days`;
+  - `drafts`: the curated content, one row per item with its status
+    (draft/approved/rejected); the approved rows are the content: moment
+    verse lists and the 365-day verse of the day (unit 7), later new-reader
+    notes, context, ritual and Kids items (see "Moments Content and Packs");
   - `datasets` and `dataset_files`: the credited third-party datasets (Holy
     Algorithm) and their pinned files (see "Dataset Credits");
-  - `helplines` (region → line);
-  - `drafts` (status draft/approved/rejected, the reviewer's edits);
-  - `pack_versions` (which version the manifest currently points to);
+  - `pack_versions` and `pack_files`: every published version, its files'
+    bytes and hashes, and which version is current;
   - `admin_audit_log` (time, action such as approve/reject/edit/publish/rollback,
     target IDs; no IPs);
   - `counters_daily` (date, metric, key, count).
 - **Data packs (Vercel Blob behind the CDN):**
-  - immutable files at `/packs/{version}/{name}.json`: `moments`, `kids`,
-    `context`, `notes`, `votd`, `ritual`, `helplines`;
+  - immutable files at `/packs/{version}/{name}.json`: `moments`, `votd`,
+    `helplines` and `sources` (unit 7), later `notes`, `context`, `ritual` and
+    `kids`;
   - `GET /v1/packs/manifest` names the current version and file hashes. It has
-    `Cache-Control: max-age=300` and an ETag;
-  - pack files use `Cache-Control: public, max-age=31536000, immutable`;
+    `Cache-Control: public, max-age=300` and an ETag;
+  - pack files are cached for a year (`public, max-age=31536000`). Vercel Blob
+    currently sends `max-age` but omits the `immutable` directive; the CDN still
+    serves immutable versioned paths correctly, and a path is never rewritten.
   - a published version is never modified. A change means a new version.
 - **Bundled `bible.db` (in the app):** the full BSB, KJV and WEB text by OSIS
   ID, built by the pipeline and shipped in the binary for offline reading.
@@ -453,6 +462,150 @@ The public read routes (unit 6c, decided 2026-12-14). Handlers follow "API
   book, and the Holy Algorithm dataset rows. Psalm 35 makes cross-chapter
   and chapter ranges testable. The tests read `API_TEST_DATABASE_URL` and are
   skipped without it, like the pipeline's.
+
+## Moments Content and Packs
+
+How curated content is drafted, published as packs and served (unit 7,
+decided 2026-12-15).
+
+- **Moments are product definitions, not content.** The 10 moments and their
+  order are fixed: `anxious`, `grateful`, `lonely`, `tired`, `grieving`,
+  `afraid`, `angry`, `hopeful`, `big-decision`, `joyful` (labels as in
+  `project-overview.md`). They live in `packages/shared/src/moments.ts`
+  (`MomentId`, `MOMENTS`) and in its Python twin `pipeline/lamp/moments.py`.
+  Both are tested against `fixtures/moments.json`, like the refs.
+- **Holy Algorithm data supplies references only.** Its topic lists and
+  devotional references decide which verses are candidates, and they are
+  credited. Its prose (topic answers, verse meanings, devotional text) is never
+  shipped. Lamp's own notes and context copy are drafted fresh (see "Staged
+  drafting" below).
+- **Topic map** (in `pipeline/lamp/moments.py`): each moment draws candidates
+  from these Holy Algorithm topics, main topic first:
+
+  | Moment | Topics |
+  | ------ | ------ |
+  | anxious | Anxiety, Peace, Trusting God |
+  | grateful | Thankfulness, Joy |
+  | lonely | Loneliness, Friendship, Comfort |
+  | tired | Strength, Encouragement, Comfort |
+  | grieving | Grief, Comfort |
+  | afraid | Fear, Courage |
+  | angry | Anger, Patience, Forgiveness |
+  | hopeful | Hope, Encouragement |
+  | big-decision | Wisdom, Trusting God |
+  | joyful | Joy, Thankfulness |
+
+- **`lamp draft`** (Python `openai` SDK, on purpose only, never in `lamp all`):
+  - `lamp draft moments [--moment ID]`: one call per moment. The candidates
+    are the mapped topics' verses (deduplicated, at most 3 verses each), sent
+    with their BSB text from Postgres. The model returns 12 references in
+    feed order, each with a one-line rationale for the reviewer.
+  - `lamp draft votd`: one call per month. The candidates are every Holy
+    Algorithm reference (topic verses, the 30 devotionals and the verse
+    meanings; 442 of the 451 span at most 3 verses), seeded with the 30
+    devotional references, which the prompt asks to place. The model returns
+    one reference per day, with no reference used twice in the year. Entries
+    are keyed `MM-DD`, 365 days; Feb 29 reuses Feb 28.
+  - The model answers with structured output parsed into pydantic
+    (`client.responses.parse`). It never writes verse text. Every reference
+    must be one of the candidates and unique in its group, or the call is
+    retried once and then that group fails the run. Nothing invalid is
+    written.
+  - Model: `gpt-6.2-sol`, pinned in `pipeline/lamp/draft/config.py` with its
+    prices. The prompts are versioned files in `pipeline/lamp/draft/prompts/`.
+    Each call logs the model, prompt version, tokens and estimated cost, and
+    `pipeline/out/draft-report.json` records the run. A full run costs about
+    $1.
+  - Re-running keeps approved and rejected rows. It replaces only rows still in
+    `draft`, never offers a rejected reference again for that group, and fills
+    each group up to its size around the approved ones.
+  - It reads `DATABASE_URL` and `OPENAI_API_KEY`. Tests use a fake client and
+    never call OpenAI.
+- **Staged drafting** (decided 2026-12-15): unit 7 drafts the moment lists
+  (10 × 12) and the verse of the day (365). New-reader notes and context copy
+  are drafted only for the verses approved in unit 8 (unit 8b). Ritual prompts
+  come with unit 21, Kids explanations with unit 26.
+- **`drafts` table:** one row per item, so the admin tool (unit 8) can approve
+  or reject one at a time or in bulk by group:
+  - `kind` (`moment_verse` or `votd`), `group_key` (the moment ID, or the
+    month `01`–`12`), `item_key` (the OSIS ID, or `MM-DD`), `position` (feed
+    order, or the day of the month) and `osis`;
+  - `source` (the Holy Algorithm topic or `devotional`) and `rationale`
+    (shown to the reviewer only; never published);
+  - `status` (`draft`, `approved` or `rejected`), `model`, `prompt_version`,
+    `run_id`, `created_at` and `reviewed_at`;
+  - unique on `(kind, group_key, item_key)`.
+  Approved rows are the content: there are no separate moment or
+  verse-of-the-day tables. Reviewer edits arrive with unit 8.
+- **Helplines are hand-entered, not drafted:** US only for v1 (988, call and
+  text), plus the findahelpline.com fallback, in
+  `apps/api/src/content/helplines.ts`. Each entry records its source URL. It is
+  validated by the shared schema, and a change ships with the next publish.
+- **Pack format** (zod in `packages/shared/src/schemas/packs.ts`). Every file
+  is `{ format: 1, ... }`, serialized deterministically with a trailing
+  newline, so its bytes and SHA-256 are stable:
+  - `moments.json`: `{ sources, moments: [{ id, label, verses: OsisRef[12] }] }`
+    in the fixed order;
+  - `votd.json`: `{ sources, days: [{ date: 'MM-DD', osis }] }`, 365 days;
+  - `helplines.json`: `{ regions: [{ region, name, call?, text?, url, source }],
+    fallback: { name, url } }`;
+  - `sources.json`: the translations (`id`, `name`) and the credited datasets
+    from the `datasets` table, so the app's Sources and credits screen reads
+    them offline (invariant 10).
+  `sources` in a content file lists the dataset IDs it draws on
+  (`["holy_algorithm"]`). Later units add `notes`, `context`, `ritual` and
+  `kids` files with their own schemas.
+- **Publishing (one builder):** `apps/api/src/services/publish.ts`:
+  1. takes an advisory lock;
+  2. reads the approved drafts, the moments, the helplines and the credits;
+  3. builds and validates every file;
+  4. uploads them to Vercel Blob at `packs/{version}/{name}.json` (public,
+     `cacheControlMaxAge` one year);
+  5. in one transaction, inserts the version and its files and makes it
+     current.
+  It refuses to publish unless every moment has exactly 12 approved verses and
+  every day has an approved verse. Versions are integers from 1. A number
+  counts as used only once its transaction commits, so files left by a failed
+  attempt are overwritten by the next one. Committed files are never
+  rewritten (invariant 4). Unit 7 runs it with `pnpm --filter @lamp/api
+  packs:publish`; unit 8's Publish button calls the same function. The diff
+  and rollback come with unit 8.
+- **Pack tables:**
+  - `pack_versions`: `version`, `published_at` and `current` (a partial
+    unique index allows one current version);
+  - `pack_files`: `version`, `name`, `url`, `sha256`, `bytes` and `body` (the
+    exact bytes uploaded).
+  Keeping the bodies lets the read routes and `lamp pack` work without
+  fetching Blob, and makes rollback a pointer change.
+- **Blob stores:** `lamp-packs-dev` (Development and Preview) and `lamp-packs`
+  (Production), each through `BLOB_READ_WRITE_TOKEN`. Fixture packs only ever
+  go to the dev store. The production store's first version is the first
+  approved publish (unit 8).
+- **`lamp pack`** (in `lamp all`; reads `DATABASE_URL`): copies the current
+  version's files and a `manifest.json` from `pack_files` into
+  `apps/mobile/assets/packs/`, the pack set bundled with the app. With no
+  published version it writes nothing and says so. It runs against Neon when
+  preparing an app build.
+- **Read routes** serve the current published version, so the API and the app
+  always agree:
+  - `GET /v1/packs/manifest`: `{ version, publishedAt, files: [{ name, url,
+    sha256, bytes }] }`;
+  - `GET /v1/moments`: `{ packVersion, moments: [{ id, label, count }] }`;
+  - `GET /v1/moments/:id`: `{ packVersion, id, label, verses: [{ osis,
+    reference }] }`. References only; clients read the text from
+    `/v1/passages`.
+  - All three send a strong `ETag` and `Cache-Control: public, max-age=300`.
+    An unknown moment ID is `400 invalid_moment`, and before the first
+    publish they return `404 not_found`.
+  - `GET /v1/context/:osis` ships with the context copy (unit 8b).
+- **Tests:**
+  - the publish service runs against `lamp_api_test` with an in-memory Blob
+    store;
+  - the read routes use a published fixture version;
+  - `lamp draft` runs with a fake OpenAI client against `lamp_test`;
+  - the approved fixture content (real Holy Algorithm references, never
+    published to production) is pipeline output, written by a fixture script
+    like the Bible sample.
 
 ## Auth and Access Model
 

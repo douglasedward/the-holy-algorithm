@@ -38,6 +38,22 @@ class MonthPicks(_Output):
     days: list[DayPick]
 
 
+class InputUsageDetails(_Output):
+    cached_tokens: int = 0
+    cache_write_tokens: int = 0
+
+
+class OutputUsageDetails(_Output):
+    reasoning_tokens: int = 0
+
+
+class ResponseUsage(_Output):
+    input_tokens: int
+    input_tokens_details: InputUsageDetails = InputUsageDetails()
+    output_tokens: int
+    output_tokens_details: OutputUsageDetails = OutputUsageDetails()
+
+
 @dataclass(frozen=True)
 class Usage:
     input_tokens: int
@@ -62,14 +78,13 @@ Out = TypeVar("Out", bound=BaseModel)
 
 
 def usage_from_response_usage(usage_data: dict[str, Any]) -> Usage:
-    input_details = usage_data["input_tokens_details"]
-    output_details = usage_data["output_tokens_details"]
+    validated = ResponseUsage.model_validate(usage_data)
     return Usage(
-        input_tokens=usage_data["input_tokens"],
-        cached_tokens=input_details["cached_tokens"] or 0,
-        cache_write_tokens=input_details.get("cache_write_tokens", 0) or 0,
-        output_tokens=usage_data["output_tokens"],
-        reasoning_tokens=output_details["reasoning_tokens"] or 0,
+        input_tokens=validated.input_tokens,
+        cached_tokens=validated.input_tokens_details.cached_tokens,
+        cache_write_tokens=validated.input_tokens_details.cache_write_tokens,
+        output_tokens=validated.output_tokens,
+        reasoning_tokens=validated.output_tokens_details.reasoning_tokens,
     )
 
 
@@ -115,18 +130,26 @@ class OpenAIDraftModel:
                     )
                     if usage_data:
                         error_usage = usage_from_response_usage(usage_data)
-                except (AttributeError, KeyError, TypeError, ValueError):
+                except (AttributeError, KeyError, TypeError, ValueError, ValidationError):
                     error_usage = None
             raise DraftError(f"the model request failed: {error}", error_usage) from error
         parsed = response.output_parsed
         response_usage = response.usage
         if response_usage is not None:
-            model_usage = Usage(
-                input_tokens=response_usage.input_tokens,
-                cached_tokens=response_usage.input_tokens_details.cached_tokens or 0,
-                cache_write_tokens=response_usage.input_tokens_details.cache_write_tokens or 0,
-                output_tokens=response_usage.output_tokens,
-                reasoning_tokens=response_usage.output_tokens_details.reasoning_tokens or 0,
+            model_usage = usage_from_response_usage(
+                {
+                    "input_tokens": response_usage.input_tokens,
+                    "input_tokens_details": {
+                        "cached_tokens": response_usage.input_tokens_details.cached_tokens or 0,
+                        "cache_write_tokens": response_usage.input_tokens_details.cache_write_tokens
+                        or 0,
+                    },
+                    "output_tokens": response_usage.output_tokens,
+                    "output_tokens_details": {
+                        "reasoning_tokens": response_usage.output_tokens_details.reasoning_tokens
+                        or 0,
+                    },
+                }
             )
         else:
             model_usage = None

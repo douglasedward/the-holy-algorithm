@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 6: Data API v1, next 6c (the read routes).
+- Unit 7: Moments content and packs.
 
 ## Completed
 
@@ -83,9 +83,31 @@ Update this file after every meaningful implementation change.
   - Neon is migrated and loaded (1 dataset, 4 files).
   See "Dataset Credits" in `architecture.md`.
 
+- Unit 6c, Data API v1 (2026-12-14):
+  - `GET /v1/verses/:osis`, `/v1/passages/:osis` and `/v1/sources`, with the
+    `translation` param. Errors are typed, in one envelope, and `no-store`.
+  - Caching: a strong body-hash `ETag`, `304`, and the text `Cache-Control`.
+  - Logs: one JSON line per request. Sentry gets 5xx errors only, with no
+    request data.
+  - The response schemas live in `@lamp/shared/schemas`.
+  - The database is reached through `pg` with `attachDatabasePool`.
+  - The deploy is an esbuild bundle (`dist/app.js`) on Vercel in `iad1`.
+  - Tests: 45 Vitest tests against `lamp_api_test`, loaded from
+    `fixtures/api/bible-sample.json` (Philippians 4, Psalms 34–35, Acts 8),
+    which is pipeline output checked by pytest. CI runs them against a
+    Postgres service and builds and imports the bundle.
+  - The Neon database was recreated (endpoint `ep-royal-recipe`, `us-east-1`),
+    then migrated and loaded: 31,102 verses per translation, BSB 16 and WEB 4
+    omitted, and the credit.
+  - The preview was verified through the CDN: `HIT` on repeat requests and a
+    `304` from the CDN.
+  Still to do: confirm `SENTRY_DSN` is set on the Vercel project (the user),
+  and see one test 5xx reach Sentry.
+  See "Data API v1" in `architecture.md`.
+
 ## In Progress
 
-- Unit 6c, Data API v1 (branch `unit-6c-data-api`).
+- None. Unit 7 is next.
 
 ## Next Up
 
@@ -99,18 +121,11 @@ first.
 3. **Pipeline: ingest and normalize Bible text.** Done; see Completed.
 4. **Pipeline: Holy Algorithm data.** Done; see Completed.
 5. **Pipeline: load and build.** Done; see Completed.
-6. **Data API v1.** Three units, in order (split 2026-12-14, per the split
-   rules):
+6. **Data API v1.** Done; see Completed. Three units, in order (split
+   2026-12-14, per the split rules):
    - **6a. Pipeline: BSB whitespace errata.** Done; see Completed.
    - **6b. Pipeline: dataset credits in Postgres.** Done; see Completed.
-   - **6c. Data API v1.** See "Data API v1" in `architecture.md`:
-     - `GET /v1/verses/:osis`, `/v1/passages/:osis`, `/v1/sources`;
-     - the `translation` query param, the strong `ETag`, `Cache-Control` and
-       `304`;
-     - structured logging, the error handler and Sentry;
-     - the `lamp_api_test` database and the `fixtures/api/bible-sample.json`
-       fixture;
-     - a Vercel deploy, with the function region next to Neon.
+   - **6c. Data API v1.** Done; see Completed.
 7. **Moments content and packs.**
    - The pipeline drafts, with OpenAI, the moment lists (12 per moment, seeded
      from Holy Algorithm topic_verses), new-reader notes, helplines, the

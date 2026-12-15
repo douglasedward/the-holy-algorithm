@@ -20,27 +20,45 @@ import type { PackStore } from './store';
  * See "Moments Content and Packs" in context/architecture.md.
  */
 export async function publishPacks(db: Queryable, store: PackStore): Promise<PackManifest> {
-  const reserved = await db.transaction(
-    async (tx) => {
-      await lockPublishing(tx);
-      const version = await reservePackVersion(tx);
-      const momentVerses = await findApproved(tx, 'moment_verse');
-      const votd = await findApproved(tx, 'votd');
-      const translations = await findTranslations(tx);
-      const datasets = await findDatasets(tx);
-      return {
-        version,
-        files: buildPacks({
-          momentVerses,
-          votd,
-          translations,
-          datasets,
-          helplines: HELPLINES,
-        }),
-      };
-    },
-    { isolationLevel: 'repeatable read', accessMode: 'read only' },
-  );
+  let reserved: { version: number; files: Awaited<ReturnType<typeof buildPacks>> } | undefined;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      reserved = await db.transaction(
+        async (tx) => {
+          await lockPublishing(tx);
+          const version = await reservePackVersion(tx);
+          const momentVerses = await findApproved(tx, 'moment_verse');
+          const votd = await findApproved(tx, 'votd');
+          const translations = await findTranslations(tx);
+          const datasets = await findDatasets(tx);
+          return {
+            version,
+            files: buildPacks({
+              momentVerses,
+              votd,
+              translations,
+              datasets,
+              helplines: HELPLINES,
+            }),
+          };
+        },
+        { isolationLevel: 'repeatable read', accessMode: 'read write' },
+      );
+      break;
+    } catch (error) {
+      const code =
+        error instanceof Error && 'code' in error
+          ? (error as Error & { code?: string }).code
+          : error instanceof Error &&
+              'cause' in error &&
+              error.cause instanceof Error &&
+              'code' in error.cause
+            ? (error.cause as Error & { code?: string }).code
+            : undefined;
+      if (code !== '23505' || attempt === 2) throw error;
+    }
+  }
+  if (!reserved) throw new Error("pack reservation wasn't created");
   const { version, files } = reserved;
 
   const uploaded: Array<{

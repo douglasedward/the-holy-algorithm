@@ -115,7 +115,8 @@ def bsb_passages(conn: psycopg.Connection, osis_ids: list[str]) -> dict[str, Pas
                 else maxima.get(chapter)
             )
             if verse_end is None:
-                continue
+                expected = []
+                break
             for verse in range(verse_start, verse_end + 1):
                 expected.append((chapter, verse))
         actual = {(chapter, verse): text for chapter, verse, text in rows}

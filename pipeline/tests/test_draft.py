@@ -256,6 +256,7 @@ def test_bsb_passages_require_every_verse_in_the_span(conn: psycopg.Connection) 
     found = bsb_passages(conn, ["ACT.8.36-ACT.8.37", "PHP.4.6-PHP.4.7"])
     assert "ACT.8.36-ACT.8.37" not in found
     assert "PHP.4.6-PHP.4.7" in found
+    assert "PSA.1.6-PSA.3.1" not in bsb_passages(conn, ["PSA.1.6-PSA.3.1"])
 
 
 @needs_postgres

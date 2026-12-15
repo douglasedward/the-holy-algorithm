@@ -6,6 +6,7 @@ export function memoryStore(): PackStore & { files: Map<string, string> } {
   return {
     files,
     async put(pathname, body) {
+      if (files.has(pathname)) throw new Error(`blob path already exists: ${pathname}`);
       files.set(pathname, body);
       return `https://blob.test/${pathname}`;
     },

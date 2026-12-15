@@ -103,6 +103,29 @@ def test_pack_error_writes_a_machine_readable_report(
     assert report == {"ok": False, "error": "bad pack"}
 
 
+def test_successful_pack_run_removes_a_stale_failure_report(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    report = tmp_path / "out" / "pack-report.json"
+    report.parent.mkdir(parents=True)
+    report.write_text('{"ok": false}\n', encoding="utf-8")
+
+    class EmptyConnection:
+        def __enter__(self) -> "EmptyConnection":
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+    monkeypatch.setattr(cli, "database_url", lambda: "postgresql://test")
+    monkeypatch.setattr(cli, "connect", lambda _url: EmptyConnection())
+    monkeypatch.setattr(cli, "current_version", lambda _conn: None)
+
+    cli.run_pack(tmp_path)
+    assert not report.exists()
+
+
 def test_all_runs_every_step_in_order(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

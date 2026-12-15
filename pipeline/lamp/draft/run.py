@@ -256,13 +256,12 @@ def draft_votd(
         run_id=run_id, kind="votd", model=model.name, reasoning_effort=config.REASONING_EFFORT
     )
     existing = existing_rows(conn, VOTD)
-    redrafted = {f"{m:02d}" for m in months}
-    # A verse is used once a year: approved anywhere, or a draft this run keeps.
+    # A verse is used once a year: approved anywhere, or every persisted draft.
     used = {
         r.osis
         for group, rows in existing.items()
         for r in rows
-        if r.status == "approved" or (r.status == "draft" and group not in redrafted)
+        if r.status in ("approved", "draft")
     }
     all_candidates = votd_candidates(data)
     passages = bsb_passages(conn, [c.osis for c in all_candidates])
@@ -283,10 +282,12 @@ def draft_votd(
         if not dates:
             report.skipped.append(group)
             continue
+        replaceable = {r.osis for r in rows if r.status == "draft"}
+        pool_used = used - replaceable
         pool = [
             c
             for c in all_candidates
-            if c.osis not in used
+            if c.osis not in pool_used
             and c.osis not in rejected
             and c.osis not in reserved_for_other_months
         ]
@@ -321,6 +322,7 @@ def draft_votd(
             for day in sorted(picks.days, key=lambda d: d.date)
         ]
         replace_drafts(conn, VOTD, group, new_rows, now)
+        used -= replaceable
         used |= {r.osis for r in new_rows}
         report.written[group] = len(new_rows)
     return report

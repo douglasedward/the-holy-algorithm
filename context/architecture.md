@@ -556,7 +556,7 @@ decided 2026-12-15).
   (`["holy_algorithm"]`). Later units add `notes`, `context`, `ritual` and
   `kids` files with their own schemas.
 - **Publishing (one builder):** `apps/api/src/services/publish.ts`:
-  1. takes an advisory lock;
+  1. takes an advisory lock and reserves a new version;
   2. reads the approved drafts, the moments, the helplines and the credits;
   3. builds and validates every file;
   4. uploads them to Vercel Blob at `packs/{version}/{name}.json` (public,
@@ -564,15 +564,17 @@ decided 2026-12-15).
   5. in one transaction, inserts the version and its files and makes it
      current.
   It refuses to publish unless every moment has exactly 12 approved verses and
-  every day has an approved verse. Versions are integers from 1. A number
-  counts as used only once its transaction commits, so files left by a failed
-  attempt are overwritten by the next one. Committed files are never
-  rewritten (invariant 4). Unit 7 runs it with `pnpm --filter @lamp/api
+  every day has an approved verse. Versions are integers from 1. A failed
+  attempt reserves a version and may leave partial Blob objects, but the next
+  attempt reserves a different version and never overwrites those paths.
+  Committed files are never rewritten (invariant 4). Unit 7 runs it with `pnpm --filter @lamp/api
   packs:publish`; unit 8's Publish button calls the same function. The diff
   and rollback come with unit 8.
 - **Pack tables:**
   - `pack_versions`: `version`, `published_at` and `current` (a partial
     unique index allows one current version);
+  - `pack_reservations`: versions reserved before Blob uploads, so retry
+    attempts never reuse an existing or partially uploaded path;
   - `pack_files`: `version`, `name`, `url`, `sha256`, `bytes` and `body` (the
     exact bytes uploaded).
   Keeping the bodies lets the read routes and `lamp pack` work without

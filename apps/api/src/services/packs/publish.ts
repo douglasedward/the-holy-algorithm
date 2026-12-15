@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { PackManifest } from '@lamp/shared/schemas';
+import type { PackManifest, PackName } from '@lamp/shared/schemas';
 import { HELPLINES } from '../../content/helplines';
 import { findDatasets, findTranslations } from '../../db/bible';
 import type { Queryable } from '../../db/client';
@@ -7,7 +7,7 @@ import {
   findApproved,
   insertCurrentPackVersion,
   lockPublishing,
-  nextPackVersion,
+  reservePackVersion,
 } from '../../db/packs';
 import { buildPacks } from './build';
 import type { PackStore } from './store';
@@ -20,38 +20,53 @@ import type { PackStore } from './store';
  * See "Moments Content and Packs" in context/architecture.md.
  */
 export async function publishPacks(db: Queryable, store: PackStore): Promise<PackManifest> {
-  return db.transaction(async (tx) => {
+  const version = await db.transaction(async (tx) => {
     await lockPublishing(tx);
-    // One after another: a transaction is one connection, which runs one query at a time.
+    return reservePackVersion(tx);
+  });
+
+  const files = await db.transaction(async (tx) => {
+    // Build only after the version is reserved, before any Blob upload starts.
     const momentVerses = await findApproved(tx, 'moment_verse');
     const votd = await findApproved(tx, 'votd');
     const translations = await findTranslations(tx);
     const datasets = await findDatasets(tx);
-    const files = buildPacks({
+    return buildPacks({
       momentVerses,
       votd,
       translations,
       datasets,
       helplines: HELPLINES,
     });
-    const version = await nextPackVersion(tx);
-    const uploaded = [];
-    for (const file of files) {
-      const url = await store.put(`packs/${version}/${file.name}.json`, file.body);
-      const bytes = Buffer.from(file.body, 'utf-8');
-      uploaded.push({
-        name: file.name,
-        url,
-        sha256: createHash('sha256').update(bytes).digest('hex'),
-        bytes: bytes.length,
-        body: file.body,
-      });
-    }
-    const publishedAt = await insertCurrentPackVersion(tx, version, uploaded);
-    return {
-      version,
-      publishedAt: publishedAt.toISOString(),
-      files: uploaded.map(({ name, url, sha256, bytes }) => ({ name, url, sha256, bytes })),
-    };
   });
+
+  const uploaded: Array<{
+    name: PackName;
+    url: string;
+    sha256: string;
+    bytes: number;
+    body: string;
+  }> = [];
+  for (const file of files) {
+    const url = await store.put(`packs/${version}/${file.name}.json`, file.body);
+    const bytes = Buffer.from(file.body, 'utf-8');
+    uploaded.push({
+      name: file.name,
+      url,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      bytes: bytes.length,
+      body: file.body,
+    });
+  }
+
+  const publishedAt = await db.transaction(async (tx) => {
+    await lockPublishing(tx);
+    const publishedAt = await insertCurrentPackVersion(tx, version, uploaded);
+    return publishedAt;
+  });
+  return {
+    version,
+    publishedAt: publishedAt.toISOString(),
+    files: uploaded.map(({ name, url, sha256, bytes }) => ({ name, url, sha256, bytes })),
+  };
 }

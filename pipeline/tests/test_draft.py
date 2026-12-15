@@ -60,7 +60,11 @@ PEACE = ["PSA.3.3", *PHP[9:]]
 
 DATA = HolyAlgorithmData(
     attribution=Attribution.of(HOLY_ALGORITHM),
-    topics=[topic("Anxiety", ANXIETY), topic("Peace", PEACE)],
+    topics=[
+        topic("Anxiety", ANXIETY),
+        topic("Peace", PEACE),
+        topic("Extra", [f"PHP.4.{v}" for v in range(1, 24)]),
+    ],
     verse_meanings=[
         VerseMeaning(ref=ref(f"ACT.8.{v}"), meaning="m", takeaway="t", url="u")
         for v in range(31, 41)

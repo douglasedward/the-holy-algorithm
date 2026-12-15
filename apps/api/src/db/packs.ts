@@ -2,7 +2,7 @@
 // SQL the publish service and the pack routes run.
 import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { Queryable } from './client';
-import { drafts, packFiles, packVersions } from './schema';
+import { drafts, packFiles, packReservations, packVersions } from './schema';
 
 export type DraftKind = 'moment_verse' | 'votd';
 
@@ -81,6 +81,23 @@ export async function nextPackVersion(tx: Queryable): Promise<number> {
     .orderBy(desc(packVersions.version))
     .limit(1);
   return (last?.version ?? 0) + 1;
+}
+
+/** Reserve a never-published version before any Blob upload starts. */
+export async function reservePackVersion(tx: Queryable): Promise<number> {
+  const [lastCommitted] = await tx
+    .select({ version: packVersions.version })
+    .from(packVersions)
+    .orderBy(desc(packVersions.version))
+    .limit(1);
+  const [lastReserved] = await tx
+    .select({ version: packReservations.version })
+    .from(packReservations)
+    .orderBy(desc(packReservations.version))
+    .limit(1);
+  const version = Math.max(lastCommitted?.version ?? 0, lastReserved?.version ?? 0) + 1;
+  await tx.insert(packReservations).values({ version });
+  return version;
 }
 
 export interface PackFileRow {

@@ -81,15 +81,22 @@ describe.skipIf(!hasTestDatabase)('publishPacks', () => {
 
   it('records no version when an upload fails, and the next publish takes its number', async () => {
     await rolledBack(async (tx) => {
-      const failing = memoryStore();
-      failing.put = async (pathname) => {
+      const store = memoryStore();
+      store.put = async (pathname) => {
         if (pathname.endsWith('votd.json')) throw new Error('blob unavailable');
+        if (store.files.has(pathname)) throw new Error(`blob path already exists: ${pathname}`);
+        store.files.set(pathname, '');
         return `https://blob.test/${pathname}`;
       };
-      await expect(publishPacks(tx, failing)).rejects.toThrow('blob unavailable');
+      await expect(publishPacks(tx, store)).rejects.toThrow('blob unavailable');
       expect(await versions(tx)).toEqual([{ version: 1, current: true }]);
 
-      const manifest = await publishPacks(tx, memoryStore());
+      store.put = async (pathname, body) => {
+        if (store.files.has(pathname)) throw new Error(`blob path already exists: ${pathname}`);
+        store.files.set(pathname, body);
+        return `https://blob.test/${pathname}`;
+      };
+      const manifest = await publishPacks(tx, store);
       expect(manifest.version).toBe(2);
     });
   });

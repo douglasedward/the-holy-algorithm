@@ -256,3 +256,13 @@ export const packFiles = pgTable(
     check('pack_files_bytes_check', sql`${t.bytes} = octet_length(${t.body})`),
   ],
 );
+
+/** A version reserved for an in-progress publish. Retries advance to a new version. */
+export const packReservations = pgTable(
+  'pack_reservations',
+  {
+    version: integer('version').primaryKey(),
+    reservedAt: timestamp('reserved_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check('pack_reservations_version_check', sql`${t.version} >= 1`)],
+);

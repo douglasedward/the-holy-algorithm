@@ -211,6 +211,9 @@ def run_pack(root: Path) -> None:
             encoding="utf-8",
         )
         raise
+    report_path = root / "out" / "pack-report.json"
+    if report_path.exists():
+        report_path.unlink()
     if pack is None:
         print("pack: no pack version is published yet; the bundled pack set is unchanged.")
         return

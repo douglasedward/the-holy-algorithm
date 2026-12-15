@@ -13,8 +13,8 @@ const ONE_YEAR = 31_536_000;
 /**
  * The Blob store named by BLOB_READ_WRITE_TOKEN: `lamp-packs-dev` locally and in Preview,
  * `lamp-packs` in Production. Blob overwrites are disabled so independent databases cannot
- * replace an existing immutable version. A failed publish leaves no committed database version,
- * so the next committed version uses a new number.
+ * replace an existing immutable version. A failed publish reserves a version, which may leave
+ * partial objects behind. The next publish reserves a new version, so it never reuses those paths.
  */
 export function blobStore(token = process.env.BLOB_READ_WRITE_TOKEN): PackStore {
   if (!token) throw new ConfigError('BLOB_READ_WRITE_TOKEN is not set');

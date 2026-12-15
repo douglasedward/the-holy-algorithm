@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Protocol, TypeVar
 
-from openai import OpenAI
+from openai import OpenAI, OpenAIError
 from openai.types.shared_params import Reasoning
 from pydantic import BaseModel, ConfigDict
 
@@ -83,15 +83,18 @@ class OpenAIDraftModel:
 
     def parse(self, instructions: str, input: str, output: type[Out]) -> tuple[Out, Usage]:
         reasoning: Reasoning = {"effort": config.REASONING_EFFORT}
-        response = self._client.responses.parse(
-            model=self._model,
-            instructions=instructions,
-            input=input,
-            text_format=output,
-            reasoning=reasoning,
-            store=False,
-            timeout=config.TIMEOUT_SECONDS,
-        )
+        try:
+            response = self._client.responses.parse(
+                model=self._model,
+                instructions=instructions,
+                input=input,
+                text_format=output,
+                reasoning=reasoning,
+                store=False,
+                timeout=config.TIMEOUT_SECONDS,
+            )
+        except OpenAIError as error:
+            raise DraftError(f"the model request failed: {error}") from error
         parsed = response.output_parsed
         if parsed is None:
             raise DraftError("the model returned no structured output (a refusal?)")

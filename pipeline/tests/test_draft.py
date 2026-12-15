@@ -18,7 +18,15 @@ import lamp.draft.run as draft_run
 from lamp.credits import credit_rows
 from lamp.draft.candidates import devotionals_for_month, moment_candidates, votd_candidates
 from lamp.draft.errors import DraftError
-from lamp.draft.model import DayPick, MomentPicks, MonthPicks, Out, Pick, Usage
+from lamp.draft.model import (
+    DayPick,
+    MomentPicks,
+    MonthPicks,
+    Out,
+    Pick,
+    Usage,
+    usage_from_response_usage,
+)
 from lamp.draft.run import draft_moments, draft_votd, month_dates
 from lamp.draft.store import DraftRow, bsb_passages, replace_drafts
 from lamp.holy_algorithm import (
@@ -171,6 +179,20 @@ def test_usage_cost_prices_cached_and_output_tokens() -> None:
     assert Usage(1_000, 200, 0, 300, 100).cost_usd == pytest.approx(
         (800 * 2 + 200 * 0.1 + 300 * 10) / 1_000_000
     )
+
+
+def test_usage_is_recovered_from_a_raw_sdk_response() -> None:
+    usage = usage_from_response_usage(
+        {
+            "input_tokens": 1_000,
+            "input_tokens_details": {"cached_tokens": 200, "cache_write_tokens": 0},
+            "output_tokens": 300,
+            "output_tokens_details": {"reasoning_tokens": 100},
+        }
+    )
+    assert usage.cached_tokens == 200
+    assert usage.output_tokens == 300
+    assert usage.reasoning_tokens == 100
 
 
 # --- Postgres -------------------------------------------------------------------------------

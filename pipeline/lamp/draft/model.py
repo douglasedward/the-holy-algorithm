@@ -1,7 +1,7 @@
 """The drafting model: one small interface, the OpenAI implementation, and its usage."""
 
 from dataclasses import dataclass
-from typing import Protocol, TypeVar
+from typing import Any, Protocol, TypeVar
 
 from openai import OpenAI, OpenAIError
 from openai.types.shared_params import Reasoning
@@ -61,6 +61,18 @@ class Usage:
 Out = TypeVar("Out", bound=BaseModel)
 
 
+def usage_from_response_usage(usage_data: dict[str, Any]) -> Usage:
+    input_details = usage_data["input_tokens_details"]
+    output_details = usage_data["output_tokens_details"]
+    return Usage(
+        input_tokens=usage_data["input_tokens"],
+        cached_tokens=input_details["cached_tokens"] or 0,
+        cache_write_tokens=input_details.get("cache_write_tokens", 0) or 0,
+        output_tokens=usage_data["output_tokens"],
+        reasoning_tokens=output_details["reasoning_tokens"] or 0,
+    )
+
+
 class DraftModel(Protocol):
     @property
     def name(self) -> str: ...
@@ -84,7 +96,7 @@ class OpenAIDraftModel:
     def parse(self, instructions: str, input: str, output: type[Out]) -> tuple[Out, Usage]:
         reasoning: Reasoning = {"effort": config.REASONING_EFFORT}
         try:
-            response = self._client.responses.parse(
+            raw_response = self._client.with_raw_response.responses.parse(
                 model=self._model,
                 instructions=instructions,
                 input=input,
@@ -93,23 +105,34 @@ class OpenAIDraftModel:
                 store=False,
                 timeout=config.TIMEOUT_SECONDS,
             )
+            response = raw_response.parse()
         except (OpenAIError, ValidationError) as error:
-            raise DraftError(f"the model request failed: {error}") from error
+            error_usage: Usage | None = None
+            if "raw_response" in locals():
+                try:
+                    usage_data: dict[str, Any] | None = raw_response.http_response.json().get(
+                        "usage"
+                    )
+                    if usage_data:
+                        error_usage = usage_from_response_usage(usage_data)
+                except (AttributeError, KeyError, TypeError, ValueError):
+                    error_usage = None
+            raise DraftError(f"the model request failed: {error}", error_usage) from error
         parsed = response.output_parsed
-        usage = response.usage
-        if usage is not None:
+        response_usage = response.usage
+        if response_usage is not None:
             model_usage = Usage(
-                input_tokens=usage.input_tokens,
-                cached_tokens=usage.input_tokens_details.cached_tokens or 0,
-                cache_write_tokens=usage.input_tokens_details.cache_write_tokens or 0,
-                output_tokens=usage.output_tokens,
-                reasoning_tokens=usage.output_tokens_details.reasoning_tokens or 0,
+                input_tokens=response_usage.input_tokens,
+                cached_tokens=response_usage.input_tokens_details.cached_tokens or 0,
+                cache_write_tokens=response_usage.input_tokens_details.cache_write_tokens or 0,
+                output_tokens=response_usage.output_tokens,
+                reasoning_tokens=response_usage.output_tokens_details.reasoning_tokens or 0,
             )
         else:
             model_usage = None
         if parsed is None:
             raise DraftError("the model returned no structured output (a refusal?)", model_usage)
-        if usage is None:
+        if response_usage is None:
             raise DraftError("the response has no usage")
         assert model_usage is not None
         return parsed, model_usage

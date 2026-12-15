@@ -19,15 +19,17 @@ from lamp.credits import credit_rows
 from lamp.draft.candidates import devotionals_for_month, moment_candidates, votd_candidates
 from lamp.draft.errors import DraftError
 from lamp.draft.model import (
+    ContextPick,
     DayPick,
     MomentPicks,
     MonthPicks,
+    NotePick,
     Out,
     Pick,
     Usage,
     usage_from_response_usage,
 )
-from lamp.draft.run import draft_moments, draft_votd, month_dates
+from lamp.draft.run import draft_context, draft_moments, draft_notes, draft_votd, month_dates
 from lamp.draft.store import DraftRow, bsb_passages, replace_drafts
 from lamp.holy_algorithm import (
     Attribution,
@@ -234,6 +236,63 @@ def test_moments_are_drafted_in_feed_order(conn: psycopg.Connection) -> None:
     assert [r[1] for r in found] == offered[:12]
     assert {r[3:] for r in found} == {("draft", "fake-model", "moment_list.v1", "run-1")}
     assert found[0][2] == "Anxiety"
+
+
+@needs_postgres
+def test_notes_and_context_are_drafted_only_for_approved_verses(
+    conn: psycopg.Connection,
+) -> None:
+    draft_moments(conn, FakeModel(first_candidates), DATA, [ANXIOUS], run_id="run-1", now=NOW)
+    approved = conn.execute(
+        "SELECT id, osis FROM drafts "
+        "WHERE kind = 'moment_verse' AND group_key = 'anxious' "
+        "ORDER BY position LIMIT 1"
+    ).fetchone()
+    assert approved is not None
+    approved_id, approved_osis = approved
+    conn.execute(
+        "UPDATE drafts SET status = 'approved', reviewed_at = now() WHERE id = %s",
+        (approved_id,),
+    )
+
+    note_model = FakeModel(
+        lambda request: NotePick(
+            osis=request["osis"],
+            note="A plain-language note.",
+            rationale="Helpful for a new reader.",
+        )
+    )
+    note_report = draft_notes(conn, note_model, run_id="run-note", now=NOW)
+    assert note_report.written == {approved_osis: 1}
+
+    context_model = FakeModel(
+        lambda request: ContextPick(
+            osis=request["osis"],
+            about="A brief factual setting.",
+            did_you_know="A useful detail.",
+            related_verses=[approved_osis],
+            rationale="Grounded in the approved verse.",
+        )
+    )
+    context_report = draft_context(conn, context_model, run_id="run-context", now=NOW)
+    assert context_report.written == {approved_osis: 1}
+
+    note_payload = conn.execute(
+        "SELECT payload FROM drafts WHERE kind = 'note' AND osis = %s",
+        (approved_osis,),
+    ).fetchone()
+    context_payload = conn.execute(
+        "SELECT payload FROM drafts WHERE kind = 'context' AND osis = %s",
+        (approved_osis,),
+    ).fetchone()
+    assert note_payload == ({"note": "A plain-language note."},)
+    assert context_payload == (
+        {
+            "about": "A brief factual setting.",
+            "didYouKnow": "A useful detail.",
+            "relatedVerses": [approved_osis],
+        },
+    )
 
 
 @needs_postgres

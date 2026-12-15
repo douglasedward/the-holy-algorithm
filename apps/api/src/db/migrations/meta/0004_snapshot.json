@@ -1,0 +1,941 @@
+{
+  "id": "591aec08-2c9e-4999-ba6d-b32a8bbd8f45",
+  "prevId": "cb4b35e4-0553-4b22-bb05-928dc03e3962",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.admin_audit_log": {
+      "name": "admin_audit_log",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "admin_audit_log_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target_kind": {
+          "name": "target_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target_id": {
+          "name": "target_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "details": {
+          "name": "details",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "admin_audit_action_check": {
+          "name": "admin_audit_action_check",
+          "value": "\"admin_audit_log\".\"action\" IN ('approve', 'reject', 'edit', 'publish', 'rollback')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.books": {
+      "name": "books",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "testament": {
+          "name": "testament",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chapters": {
+          "name": "chapters",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "books_position_unique": {
+          "name": "books_position_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "position"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "books_position_check": {
+          "name": "books_position_check",
+          "value": "\"books\".\"position\" BETWEEN 1 AND 66"
+        },
+        "books_testament_check": {
+          "name": "books_testament_check",
+          "value": "\"books\".\"testament\" IN ('OT', 'NT')"
+        },
+        "books_chapters_check": {
+          "name": "books_chapters_check",
+          "value": "\"books\".\"chapters\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.chapters": {
+      "name": "chapters",
+      "schema": "",
+      "columns": {
+        "translation_id": {
+          "name": "translation_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "book_id": {
+          "name": "book_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chapter": {
+          "name": "chapter",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "osis": {
+          "name": "osis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "verse_count": {
+          "name": "verse_count",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "superscription": {
+          "name": "superscription",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "chapters_translation_id_translations_id_fk": {
+          "name": "chapters_translation_id_translations_id_fk",
+          "tableFrom": "chapters",
+          "tableTo": "translations",
+          "columnsFrom": [
+            "translation_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "chapters_book_id_books_id_fk": {
+          "name": "chapters_book_id_books_id_fk",
+          "tableFrom": "chapters",
+          "tableTo": "books",
+          "columnsFrom": [
+            "book_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "chapters_translation_id_book_id_chapter_pk": {
+          "name": "chapters_translation_id_book_id_chapter_pk",
+          "columns": [
+            "translation_id",
+            "book_id",
+            "chapter"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "chapters_translation_osis_unique": {
+          "name": "chapters_translation_osis_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "translation_id",
+            "osis"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "chapters_chapter_check": {
+          "name": "chapters_chapter_check",
+          "value": "\"chapters\".\"chapter\" >= 1"
+        },
+        "chapters_verse_count_check": {
+          "name": "chapters_verse_count_check",
+          "value": "\"chapters\".\"verse_count\" >= 1"
+        },
+        "chapters_osis_check": {
+          "name": "chapters_osis_check",
+          "value": "\"chapters\".\"osis\" = \"chapters\".\"book_id\" || '.' || \"chapters\".\"chapter\"::text"
+        },
+        "chapters_superscription_check": {
+          "name": "chapters_superscription_check",
+          "value": "\"chapters\".\"superscription\" <> ''"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.dataset_files": {
+      "name": "dataset_files",
+      "schema": "",
+      "columns": {
+        "dataset_id": {
+          "name": "dataset_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "dataset_files_dataset_id_datasets_id_fk": {
+          "name": "dataset_files_dataset_id_datasets_id_fk",
+          "tableFrom": "dataset_files",
+          "tableTo": "datasets",
+          "columnsFrom": [
+            "dataset_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "dataset_files_dataset_id_name_pk": {
+          "name": "dataset_files_dataset_id_name_pk",
+          "columns": [
+            "dataset_id",
+            "name"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "dataset_files_sha256_check": {
+          "name": "dataset_files_sha256_check",
+          "value": "\"dataset_files\".\"sha256\" ~ '^[0-9a-f]{64}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.datasets": {
+      "name": "datasets",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "creator": {
+          "name": "creator",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "homepage": {
+          "name": "homepage",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "doi": {
+          "name": "doi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "license": {
+          "name": "license",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "license_url": {
+          "name": "license_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "credit": {
+          "name": "credit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "datasets_id_check": {
+          "name": "datasets_id_check",
+          "value": "\"datasets\".\"id\" ~ '^[a-z][a-z0-9_]*$'"
+        },
+        "datasets_credit_check": {
+          "name": "datasets_credit_check",
+          "value": "\"datasets\".\"credit\" <> ''"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.drafts": {
+      "name": "drafts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "drafts_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "group_key": {
+          "name": "group_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "item_key": {
+          "name": "item_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "osis": {
+          "name": "osis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rationale": {
+          "name": "rationale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prompt_version": {
+          "name": "prompt_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "run_id": {
+          "name": "run_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "reviewed_at": {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "drafts_live_item_unique": {
+          "name": "drafts_live_item_unique",
+          "columns": [
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "group_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "item_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"drafts\".\"status\" <> 'rejected'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "drafts_live_position_unique": {
+          "name": "drafts_live_position_unique",
+          "columns": [
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "group_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "position",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"drafts\".\"status\" <> 'rejected'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "drafts_live_votd_osis_unique": {
+          "name": "drafts_live_votd_osis_unique",
+          "columns": [
+            {
+              "expression": "osis",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"drafts\".\"kind\" = 'votd' AND \"drafts\".\"status\" <> 'rejected'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "drafts_kind_check": {
+          "name": "drafts_kind_check",
+          "value": "\"drafts\".\"kind\" IN ('moment_verse', 'votd')"
+        },
+        "drafts_status_check": {
+          "name": "drafts_status_check",
+          "value": "\"drafts\".\"status\" IN ('draft', 'approved', 'rejected')"
+        },
+        "drafts_moment_verse_check": {
+          "name": "drafts_moment_verse_check",
+          "value": "\"drafts\".\"kind\" <> 'moment_verse' OR (\"drafts\".\"group_key\" ~ '^[a-z]+(-[a-z]+)*$' AND \"drafts\".\"item_key\" = \"drafts\".\"osis\" AND \"drafts\".\"position\" BETWEEN 1 AND 12)"
+        },
+        "drafts_votd_check": {
+          "name": "drafts_votd_check",
+          "value": "\"drafts\".\"kind\" <> 'votd' OR (\"drafts\".\"item_key\" ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' AND \"drafts\".\"group_key\" = left(\"drafts\".\"item_key\", 2) AND \"drafts\".\"position\" = right(\"drafts\".\"item_key\", 2)::smallint)"
+        },
+        "drafts_osis_check": {
+          "name": "drafts_osis_check",
+          "value": "\"drafts\".\"osis\" ~ '^[0-9A-Z]{3}\\.[0-9]+\\.[0-9]+(-[0-9A-Z]{3}\\.[0-9]+\\.[0-9]+)?$'"
+        },
+        "drafts_rationale_check": {
+          "name": "drafts_rationale_check",
+          "value": "\"drafts\".\"rationale\" <> ''"
+        },
+        "drafts_reviewed_check": {
+          "name": "drafts_reviewed_check",
+          "value": "(\"drafts\".\"status\" = 'draft') = (\"drafts\".\"reviewed_at\" IS NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pack_files": {
+      "name": "pack_files",
+      "schema": "",
+      "columns": {
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bytes": {
+          "name": "bytes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "pack_files_version_pack_versions_version_fk": {
+          "name": "pack_files_version_pack_versions_version_fk",
+          "tableFrom": "pack_files",
+          "tableTo": "pack_versions",
+          "columnsFrom": [
+            "version"
+          ],
+          "columnsTo": [
+            "version"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pack_files_version_name_pk": {
+          "name": "pack_files_version_name_pk",
+          "columns": [
+            "version",
+            "name"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pack_files_name_check": {
+          "name": "pack_files_name_check",
+          "value": "\"pack_files\".\"name\" ~ '^[a-z]+$'"
+        },
+        "pack_files_sha256_check": {
+          "name": "pack_files_sha256_check",
+          "value": "\"pack_files\".\"sha256\" ~ '^[0-9a-f]{64}$'"
+        },
+        "pack_files_bytes_check": {
+          "name": "pack_files_bytes_check",
+          "value": "\"pack_files\".\"bytes\" = octet_length(\"pack_files\".\"body\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pack_reservations": {
+      "name": "pack_reservations",
+      "schema": "",
+      "columns": {
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "reserved_at": {
+          "name": "reserved_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pack_reservations_version_check": {
+          "name": "pack_reservations_version_check",
+          "value": "\"pack_reservations\".\"version\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pack_versions": {
+      "name": "pack_versions",
+      "schema": "",
+      "columns": {
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "current": {
+          "name": "current",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {
+        "pack_versions_one_current": {
+          "name": "pack_versions_one_current",
+          "columns": [
+            {
+              "expression": "current",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"pack_versions\".\"current\"",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pack_versions_version_check": {
+          "name": "pack_versions_version_check",
+          "value": "\"pack_versions\".\"version\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.translations": {
+      "name": "translations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_provider": {
+          "name": "source_provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_id": {
+          "name": "source_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_url": {
+          "name": "source_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_sha256": {
+          "name": "source_sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "translations_id_check": {
+          "name": "translations_id_check",
+          "value": "\"translations\".\"id\" IN ('BSB', 'KJV', 'WEB')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.verses": {
+      "name": "verses",
+      "schema": "",
+      "columns": {
+        "translation_id": {
+          "name": "translation_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "book_id": {
+          "name": "book_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chapter": {
+          "name": "chapter",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "verse": {
+          "name": "verse",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "osis": {
+          "name": "osis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "omitted": {
+          "name": "omitted",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "verses_chapter_fk": {
+          "name": "verses_chapter_fk",
+          "tableFrom": "verses",
+          "tableTo": "chapters",
+          "columnsFrom": [
+            "translation_id",
+            "book_id",
+            "chapter"
+          ],
+          "columnsTo": [
+            "translation_id",
+            "book_id",
+            "chapter"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "verses_translation_id_book_id_chapter_verse_pk": {
+          "name": "verses_translation_id_book_id_chapter_verse_pk",
+          "columns": [
+            "translation_id",
+            "book_id",
+            "chapter",
+            "verse"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "verses_translation_osis_unique": {
+          "name": "verses_translation_osis_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "translation_id",
+            "osis"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "verses_verse_check": {
+          "name": "verses_verse_check",
+          "value": "\"verses\".\"verse\" >= 1"
+        },
+        "verses_osis_check": {
+          "name": "verses_osis_check",
+          "value": "\"verses\".\"osis\" = \"verses\".\"book_id\" || '.' || \"verses\".\"chapter\"::text || '.' || \"verses\".\"verse\"::text"
+        },
+        "verses_text_check": {
+          "name": "verses_text_check",
+          "value": "(\"verses\".\"omitted\" AND \"verses\".\"text\" IS NULL) OR (NOT \"verses\".\"omitted\" AND \"verses\".\"text\" IS NOT NULL AND \"verses\".\"text\" <> '')"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

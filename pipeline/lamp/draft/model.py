@@ -38,6 +38,20 @@ class MonthPicks(_Output):
     days: list[DayPick]
 
 
+class NotePick(_Output):
+    osis: str
+    note: str
+    rationale: str
+
+
+class ContextPick(_Output):
+    osis: str
+    about: str
+    did_you_know: str | None = None
+    related_verses: list[str]
+    rationale: str
+
+
 class InputUsageDetails(_Output):
     model_config = ConfigDict(extra="ignore")
     cached_tokens: int = 0

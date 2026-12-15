@@ -91,7 +91,7 @@
 - Two commands call OpenAI and are never part of `all` (decided 2026-12-14):
   they cost money and aren't deterministic, so they run only on purpose.
   - `uv run lamp embed` embeds every verse into pgvector.
-  - `uv run lamp draft` drafts content and writes rows with status `draft`.
+  - `uv run lamp draft` drafts moments, VOTD, notes or context and writes rows with status `draft`.
     Only `lamp/draft/` (and later `lamp/embed`) imports the `openai` SDK;
     the model name and prices live in its config, and prompts are versioned
     files.

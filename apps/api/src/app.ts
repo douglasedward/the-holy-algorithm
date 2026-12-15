@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { admin } from './admin/routes';
 import { handleError, handleNotFound } from './lib/error-handler';
 import { requestLog } from './lib/request-log';
 import { initSentry } from './lib/sentry';
@@ -11,6 +12,7 @@ export const app = new Hono();
 app.use(requestLog);
 app.get('/', (c) => c.json({ name: 'Lamp API', status: 'ok' }));
 app.route('/v1', v1);
+app.route('/admin', admin);
 app.notFound(handleNotFound);
 app.onError(handleError);
 

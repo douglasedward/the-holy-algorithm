@@ -44,6 +44,8 @@ describe.skipIf(!hasTestDatabase)('publishPacks', () => {
         'packs/2/votd.json',
         'packs/2/helplines.json',
         'packs/2/sources.json',
+        'packs/2/notes.json',
+        'packs/2/context.json',
       ]);
       for (const file of manifest.files) {
         const body = store.files.get(`packs/2/${file.name}.json`) ?? '';

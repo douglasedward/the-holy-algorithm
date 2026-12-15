@@ -133,7 +133,7 @@ and records the version in Postgres.
   - `counters_daily` (date, metric, key, count).
 - **Data packs (Vercel Blob behind the CDN):**
   - immutable files at `/packs/{version}/{name}.json`: `moments`, `votd`,
-    `helplines` and `sources` (unit 7), later `notes`, `context`, `ritual` and
+    `helplines`, `sources`, `notes` and `context` (unit 8), later `ritual` and
     `kids`;
   - `GET /v1/packs/manifest` names the current version and file hashes. It has
     `Cache-Control: public, max-age=300` and an ETag;
@@ -522,9 +522,9 @@ decided 2026-12-15).
   - It reads `DATABASE_URL` and `OPENAI_API_KEY`. Tests use a fake client and
     never call OpenAI.
 - **Staged drafting** (decided 2026-12-15): unit 7 drafts the moment lists
-  (10 × 12) and the verse of the day (365). New-reader notes and context copy
-  are drafted only for the verses approved in unit 8 (unit 8b). Ritual prompts
-  come with unit 21, Kids explanations with unit 26.
+  (10 × 12) and the verse of the day (365). Unit 8 drafts new-reader notes and
+  context copy only for verses approved in the admin tool (unit 8b). Ritual
+  prompts come with unit 21, Kids explanations with unit 26.
 - **`drafts` table:** one row per item, so the admin tool (unit 8) can approve
   or reject one at a time or in bulk by group:
   - `kind` (`moment_verse` or `votd`), `group_key` (the moment ID, or the

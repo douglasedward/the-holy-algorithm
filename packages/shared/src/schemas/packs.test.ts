@@ -129,7 +129,7 @@ describe('PackManifest', () => {
   const manifest = {
     version: 1,
     publishedAt: '2026-12-15T10:00:00.000Z',
-    files: ['moments', 'votd', 'helplines', 'sources'].map(file),
+    files: ['moments', 'votd', 'helplines', 'sources', 'notes', 'context'].map(file),
   };
 
   it('lists every pack file, in order', () => {

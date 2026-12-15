@@ -25,6 +25,7 @@ const DRAFT_COLUMNS = [
   'osis',
   'source',
   'rationale',
+  'payload',
   'status',
   'model',
   'prompt_version',

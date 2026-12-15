@@ -121,6 +121,7 @@ Update this file after every meaningful implementation change.
 ## In Progress
 
 - Unit 8: Admin tool.
+  - 8a. Review, publish and rollback implemented.
 
 ## Next Up
 
@@ -158,6 +159,20 @@ first.
    - `GET /v1/packs/manifest`, `/v1/moments` and `/v1/moments/:id`, with
      `ETag` and `Cache-Control`.
    - A real `lamp draft` run, leaving drafts for review in unit 8.
+- Unit 8a, Admin review and publishing (2026-12-15):
+   - password and signed-session login with CSRF protection;
+   - server-rendered draft list with filters, edit, approve, reject and bulk
+     review;
+   - publish preview and diff against the current pack, new-version publish,
+     rollback and an immutable `admin_audit_log`;
+   - migration `0004_admin_audit_log`;
+   - Vitest coverage for auth, review database actions and audit records.
+- Unit 8b, Notes and context (2026-12-15):
+   - shared `notes` and `context` pack schemas and pack files;
+   - `lamp draft notes` and `lamp draft context` draft only for approved verses;
+   - note/context payload review and editing in the admin tool;
+   - `GET /v1/context/:osis`;
+   - migration `0005_note_context_drafts`;
 8. **Admin tool.**
    - Login, a draft list, review and edit, approve or reject, one at a time or
      in bulk by group.

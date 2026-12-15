@@ -29,6 +29,8 @@ export async function publishPacks(db: Queryable, store: PackStore): Promise<Pac
           const version = await reservePackVersion(tx);
           const momentVerses = await findApproved(tx, 'moment_verse');
           const votd = await findApproved(tx, 'votd');
+          const notes = await findApproved(tx, 'note');
+          const contexts = await findApproved(tx, 'context');
           const translations = await findTranslations(tx);
           const datasets = await findDatasets(tx);
           return {
@@ -36,6 +38,8 @@ export async function publishPacks(db: Queryable, store: PackStore): Promise<Pac
             files: buildPacks({
               momentVerses,
               votd,
+              notes,
+              contexts,
               translations,
               datasets,
               helplines: HELPLINES,

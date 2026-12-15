@@ -8,6 +8,13 @@
       "when": 1797293565886,
       "tag": "0000_bible_text",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797298720774,
+      "tag": "0001_dataset_credits",
+      "breakpoints": true
     }
   ]
 }

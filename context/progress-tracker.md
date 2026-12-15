@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 6: Data API v1, next 6b (dataset credits in Postgres).
+- Unit 6: Data API v1, next 6c (the read routes).
 
 ## Completed
 
@@ -74,9 +74,18 @@ Update this file after every meaningful implementation change.
   Still to do: report the typos upstream to helloao (the user).
   See "Bible Text" in `architecture.md`.
 
+- Unit 6b, dataset credits in Postgres (2026-12-14):
+  - the `datasets` and `dataset_files` tables (migration
+    `0001_dataset_credits`), with keys and check constraints;
+  - `lamp load` writes the Holy Algorithm credit from the pinned record
+    (`lamp/credits.py`), in one transaction with the Bible tables; a second
+    run changes nothing, and `bible.db` is unchanged;
+  - Neon is migrated and loaded (1 dataset, 4 files).
+  See "Dataset Credits" in `architecture.md`.
+
 ## In Progress
 
-- None. Unit 6b is next.
+- None. Unit 6c is next.
 
 ## Next Up
 
@@ -93,9 +102,7 @@ first.
 6. **Data API v1.** Three units, in order (split 2026-12-14, per the split
    rules):
    - **6a. Pipeline: BSB whitespace errata.** Done; see Completed.
-   - **6b. Pipeline: dataset credits in Postgres.** A migration for
-     `datasets` and `dataset_files`, and `lamp load` writes the Holy Algorithm
-     credit (see "Dataset Credits").
+   - **6b. Pipeline: dataset credits in Postgres.** Done; see Completed.
    - **6c. Data API v1.** See "Data API v1" in `architecture.md`:
      - `GET /v1/verses/:osis`, `/v1/passages/:osis`, `/v1/sources`;
      - the `translation` query param, the strong `ETag`, `Cache-Control` and

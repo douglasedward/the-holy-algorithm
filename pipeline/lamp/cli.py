@@ -8,6 +8,7 @@ from pathlib import Path
 
 from lamp.bible import BibleText, read_bible, write_bible
 from lamp.bible_db import BibleDbError, build_bible_db
+from lamp.credits import credit_rows
 from lamp.holy_algorithm import DatasetError, read_tables
 from lamp.ingest import SourceError, ingest, load_source, read_pinned
 from lamp.load import LoadError, connect, load
@@ -39,7 +40,7 @@ HELP: dict[str, str] = {
     "ingest": "Fetch the pinned Bible texts and Holy Algorithm tables into .cache/, checked.",
     "normalize": "Normalize the cached texts to OSIS-keyed verses in out/bible/.",
     "validate": "Resolve every Holy Algorithm reference against the text; write out/report.json.",
-    "load": "Load books and verses into Postgres.",
+    "load": "Load the Bible text and the dataset credits into Postgres.",
     "embed": "Embed every verse into pgvector (calls OpenAI).",
     "build-bible-db": "Build apps/mobile/assets/bible.db.",
     "pack": "Build the versioned data pack files.",
@@ -115,7 +116,7 @@ def run_load(root: Path) -> None:
         )
     rows = bible_rows(read_texts(root))
     with connect(url) as conn:
-        counts = load(conn, rows)
+        counts = load(conn, rows, credit_rows([HOLY_ALGORITHM]))
     for table, c in counts.items():
         print(
             f"load: {table}: {c.rows} rows "

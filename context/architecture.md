@@ -117,6 +117,8 @@ never calls those sources (invariant 5).
   - `moments` and `moment_verses` (ordered OSIS refs), `feelings` (Kids),
     `passage_context`, `new_reader_notes`, `verse_of_the_day` (365 entries keyed
     by month and day; Feb 29 reuses Feb 28), `ritual_days`;
+  - `datasets` and `dataset_files`: the credited third-party datasets (Holy
+    Algorithm) and their pinned files (see "Dataset Credits");
   - `helplines` (region → line);
   - `drafts` (status draft/approved/rejected, the reviewer's edits);
   - `pack_versions` (which version the manifest currently points to);
@@ -223,13 +225,28 @@ How the pipeline turns helloao's text into verses (unit 3, decided 2026-12-14).
   - helloao trims each text piece and splits text at footnotes, so the
     spacing between pieces is inferred: no space before closing punctuation
     or a dash, and none after an opening quote or parenthesis.
-  - Spacing inside a source piece is kept as published, including about 30
-    stray spaces in BSB such as `Nevertheless ,`.
+  - Spacing inside a source piece is kept as published, except for the pinned
+    whitespace errata below.
   - Descriptive text outside the Psalms stays verse text (Zechariah 12:1 BSB).
+- **Whitespace errata (decided 2026-12-14, unit 6a):** helloao's BSB has about
+  30 stray spaces inside verse pieces (`Likewise ,`, `“No, ” he said`). They're
+  fixed by a pinned per-verse errata list in `pipeline/lamp/sources.py`, next to
+  the omitted verses:
+  - each entry names the verse, the published text and the fixed text;
+  - the pipeline checks that the fix only deletes whitespace, so no word,
+    letter or punctuation mark can change;
+  - an entry whose published text no longer matches the source fails the run,
+    like the other pins;
+  - the applied fixes are recorded in the output's `errata`, like `remaps`;
+  - BSB's own spaced ellipsis (`. . .`) is correct and stays.
+  The same typos are reported upstream to helloao.
 - **Output:** `pipeline/out/bible/{BSB,KJV,WEB}.json`: books → chapters
   (`osis`, `superscription`) → verses (`osis`, `text` or `omitted`), plus
   the source, its checksum and the remaps. The same pinned input always gives
   the same bytes.
+- **Re-pinning the text** (a new upstream file or an erratum change): re-run
+  `lamp all`, then purge the Vercel CDN cache for `/v1/*`. The text routes
+  allow the CDN to keep a response for up to a week (see "Data API v1").
 
 ## Holy Algorithm Data
 
@@ -335,6 +352,86 @@ decided 2026-12-14).
   service container in CI) and are skipped without it. The sample text is
   pipeline output: Psalm 3, Acts 8 and Philippians 4, normalized from the
   helloao fixtures.
+
+## Dataset Credits
+
+How the Holy Algorithm credit reaches Postgres, so `/v1/sources` reads it from
+the database like the translations' sources (unit 6b, decided 2026-12-14).
+
+- **Tables** (in `apps/api/src/db/schema.ts`, migrated by drizzle-kit):
+  - `datasets`: `id` (`holy_algorithm`), `title`, `creator`, `homepage`,
+    `version`, `doi`, `license`, `license_url`, `credit` (the line shown to
+    people: "Topic data: Holy Algorithm (holyalgorithm.app), CC BY 4.0");
+  - `dataset_files`: `dataset_id`, `name`, `url`, `sha256`, one row per
+    pinned file.
+- **Written by `lamp load`**, in the same transaction and with the same merge
+  and column check as the Bible tables. The values come from the pinned record
+  in `pipeline/lamp/sources.py` (the same `attribution` that
+  `holy_algorithm.json` carries), so a re-pin updates them with no API change.
+- They don't go into `bible.db`. The app's Sources and credits screen gets the
+  credit from pack metadata (unit 7).
+
+## Data API v1
+
+The public read routes (unit 6c, decided 2026-12-14). Handlers follow "API
+(Hono)" in `code-standards.md`; the response schemas live in
+`packages/shared/src/schemas/`.
+
+- **`translation` query param:** `BSB`, `KJV` or `WEB`; the default is `BSB`.
+  Anything else is a `400`.
+- **`GET /v1/verses/:osis`**: one verse only.
+  - A verse ID (`PHP.4.6`). A range or a chapter ID is a `400` that points to
+    `/v1/passages`.
+  - Response: `{ osis, reference, translation, text }`, or
+    `{ osis, reference, translation, omitted: true }` for a verse the
+    translation omits (Acts 8:37 in BSB). Never an empty string.
+- **`GET /v1/passages/:osis`**: any reference form: a verse range,
+  cross-chapter range, chapter or chapter range (a single verse also works).
+  - Response: `{ osis, reference, translation, chapters: [{ osis,
+    superscription?, verses: [...] }] }`.
+  - Each verse is `{ osis, text }` or `{ osis, omitted: true }`, in place and
+    in order. An omitted verse is never skipped.
+  - A chapter carries its `superscription` only when the passage includes its
+    verse 1 (a whole chapter always does). So `PSA.34.12-PSA.34.22` has no
+    title and `PSA.34.1-PSA.34.3` has one. The title is never part of verse 1.
+  - **No size cap.** A range never leaves its book, so the largest response is
+    all of Psalms (2,461 verses, about 300 KB). The verse limit and its
+    explicit truncation flag belong to the MCP tools (unit 10), where a
+    model's context is the real limit.
+- **`GET /v1/sources`**: `{ translations: [{ id, name, source: { provider,
+  id, url, sha256 } }], datasets: [{ id, title, creator, homepage, version,
+  doi, license, licenseUrl, credit, files: [{ name, url, sha256 }] }] }`, from
+  the `translations`, `datasets` and `dataset_files` tables (invariant 10).
+- **Labels:** the envelope's `osis`, `reference` (display form, from
+  `formatReference`) and `translation` apply to every verse in the response
+  (invariant 2).
+- **Errors:** `{ error: { code, message } }`, mapped from typed error classes
+  in one handler, with no stack traces.
+  - `400 invalid_reference`: not a canonical OSIS ID, an unknown book, a
+    chapter or verse outside the book table, or verse 0 (never widened to
+    the chapter). The `RefError` code is passed through.
+  - `400 not_a_verse`: a range or chapter sent to `/v1/verses`.
+  - `400 invalid_translation`.
+  - `404 not_found`: a valid ID whose verse or chapter doesn't exist in the
+    text, such as `PHP.4.24`. In a range, both ends must exist.
+  - `500 internal`: anything else, reported to Sentry.
+  Error responses send `Cache-Control: no-store`.
+- **Caching** (decided 2026-12-14): every successful read sends
+  - a strong `ETag`, a hash of the response body, and a `304` on a matching
+    `If-None-Match`;
+  - `Cache-Control: public, max-age=86400, s-maxage=604800,
+    stale-while-revalidate=86400` (a day in browsers, a week on the CDN).
+  The text changes only on a deliberate re-pin, which ends with a CDN purge
+  (see "Bible Text").
+- **Logs:** one structured JSON line per request: `requestId`, the route
+  pattern, the path, the status and the latency. No IPs, no headers, no
+  bodies. Sentry captures 5xx errors only, with no request data.
+- **Tests:** Vitest with `app.request()` against `lamp_api_test`, its own
+  database (separate from the pipeline's `lamp_test`, so the two suites can
+  run in parallel), with the committed migrations applied. The sample rows are
+  pipeline output, committed as `fixtures/api/bible-sample.json` by a pipeline
+  fixture script: Philippians 4, Psalm 34 and Acts 8 in all three
+  translations, plus the Holy Algorithm dataset rows.
 
 ## Auth and Access Model
 

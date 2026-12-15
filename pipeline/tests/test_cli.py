@@ -191,6 +191,8 @@ def test_draft_without_a_database_url_says_how_to_set_it(
     monkeypatch.delenv("DATABASE_URL", raising=False)
     assert main(["draft", "moments"], root=tmp_path) == 1
     assert "DATABASE_URL isn't set" in capsys.readouterr().err
+    report = json.loads((tmp_path / "out" / "draft-report.json").read_text("utf-8"))
+    assert report["failed"]["__preflight__"][0].find("DATABASE_URL isn't set") >= 0
 
 
 def test_draft_without_an_openai_key_says_where_to_add_it(

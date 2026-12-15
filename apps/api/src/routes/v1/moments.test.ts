@@ -63,7 +63,7 @@ describe.skipIf(!hasTestDatabase)('GET /v1/moments/:id', () => {
     expect(body).toMatchObject({ packVersion: 1, id: 'big-decision', label: 'Big decision' });
     expect(body.verses.map((v) => v.osis)).toEqual(expected.map((r) => r.osis));
     for (const verse of body.verses) {
-      expect(verse.reference).toMatch(/^[1-3]?[A-Z][a-z ]+ \d+:\d+(–\d+)?$/);
+      expect(verse.reference).toMatch(/^(?:[1-3] )?[A-Z][a-z ]+ \d+:\d+(–\d+)?$/);
       expect(verse.translation).toBe('BSB');
       expect(verse).not.toHaveProperty('text');
     }
@@ -71,10 +71,12 @@ describe.skipIf(!hasTestDatabase)('GET /v1/moments/:id', () => {
 
   it('is cached for five minutes, with a 304', async () => {
     const first = await app.request('/v1/moments/anxious');
+    const etag = first.headers.get('ETag') ?? '';
     const second = await app.request('/v1/moments/anxious', {
-      headers: { 'If-None-Match': first.headers.get('ETag') ?? '' },
+      headers: { 'If-None-Match': etag },
     });
     expect(first.headers.get('Cache-Control')).toBe(PACK_CACHE_CONTROL);
+    expect(etag).toMatch(/^"[^"]+"$/);
     expect(second.status).toBe(304);
   });
 });

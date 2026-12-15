@@ -170,13 +170,28 @@ def run_draft(root: Path, args: argparse.Namespace) -> None:
     from lamp.draft.model import OpenAIDraftModel
     from lamp.draft.run import DraftReport, draft_moments, draft_votd, write_report
 
-    url = database_url()
-    if not os.environ.get("OPENAI_API_KEY"):
-        raise StepError("OPENAI_API_KEY isn't set: add it to .env (see .env.example).")
-    data = read_holy_algorithm(root)
-    model = OpenAIDraftModel(OpenAI())
     now = datetime.now(UTC)
     run_id = now.strftime("%Y%m%dT%H%M%SZ")
+
+    def preflight_error(error: StepError) -> StepError:
+        report = DraftReport(
+            run_id=run_id,
+            kind=args.kind,
+            model=config.MODEL,
+            reasoning_effort=config.REASONING_EFFORT,
+            failed={"__preflight__": [str(error)]},
+        )
+        path = write_report(report, root / "out")
+        return StepError(f"draft: {error}; see {path}")
+
+    try:
+        url = database_url()
+        if not os.environ.get("OPENAI_API_KEY"):
+            raise StepError("OPENAI_API_KEY isn't set: add it to .env (see .env.example).")
+        data = read_holy_algorithm(root)
+    except StepError as error:
+        raise preflight_error(error) from error
+    model = OpenAIDraftModel(OpenAI())
     try:
         with psycopg.connect(url, autocommit=True, connect_timeout=15) as conn:
             if args.kind == "moments":
@@ -215,7 +230,7 @@ def run_pack(root: Path) -> None:
     try:
         with connect(database_url()) as conn:
             pack = current_version(conn)
-    except (PackError, LoadError, OSError, psycopg.Error) as error:
+    except (PackError, LoadError, StepError, OSError, psycopg.Error) as error:
         path = root / "out" / "pack-report.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(

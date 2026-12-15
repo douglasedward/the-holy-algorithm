@@ -25,7 +25,7 @@ from lamp.draft.candidates import (
     votd_candidates,
 )
 from lamp.draft.errors import DraftError
-from lamp.draft.model import DraftModel, MomentPicks, MonthPicks, Out
+from lamp.draft.model import DraftModel, MomentPicks, MonthPicks, Out, Usage
 from lamp.draft.prompts import MOMENT_LIST, VOTD_MONTH, read_prompt
 from lamp.draft.store import (
     MOMENT_VERSE,
@@ -72,6 +72,7 @@ class DraftReport(_Model):
     written: dict[str, int] = {}
     skipped: list[str] = []
     failed: dict[str, list[str]] = {}
+    excluded: dict[str, list[str]] = {}
 
     @property
     def cost_usd(self) -> float:
@@ -106,6 +107,21 @@ def _ask(
                 instructions, json.dumps(request, ensure_ascii=False), output
             )
         except DraftError as error:
+            if isinstance(error.usage, Usage):
+                usage = error.usage
+                report.calls.append(
+                    Call(
+                        group=group,
+                        prompt_version=prompt_version,
+                        attempt=attempt,
+                        input_tokens=usage.input_tokens,
+                        cached_tokens=usage.cached_tokens,
+                        output_tokens=usage.output_tokens,
+                        reasoning_tokens=usage.reasoning_tokens,
+                        cost_usd=round(usage.cost_usd, 6),
+                        problems=[str(error)],
+                    )
+                )
             raise _GroupFailed([str(error)]) from error
         problems = check(parsed)
         report.calls.append(
@@ -126,10 +142,24 @@ def _ask(
     raise _GroupFailed(problems)
 
 
-def _usable(candidates: list[Candidate], passages: dict[str, Passage]) -> list[Candidate]:
-    return [
-        c for c in candidates if c.osis in passages and passages[c.osis].verses <= config.MAX_VERSES
-    ]
+def _usable(
+    candidates: list[Candidate],
+    passages: dict[str, Passage],
+    report: DraftReport,
+    group: str,
+) -> list[Candidate]:
+    usable = []
+    excluded = []
+    for candidate in candidates:
+        if candidate.osis not in passages:
+            excluded.append(f"{candidate.osis}: missing BSB passage")
+        elif passages[candidate.osis].verses > config.MAX_VERSES:
+            excluded.append(f"{candidate.osis}: exceeds {config.MAX_VERSES} verses")
+        else:
+            usable.append(candidate)
+    if excluded:
+        report.excluded.setdefault(group, []).extend(excluded)
+    return usable
 
 
 def _candidate_json(c: Candidate, passages: dict[str, Passage]) -> dict[str, str]:
@@ -203,7 +233,7 @@ def draft_moments(
         except psycopg.Error as error:
             report.failed[moment.id] = [f"BSB passage lookup failed: {error}"]
             continue
-        candidates = _usable(candidates, passages)
+        candidates = _usable(candidates, passages, report, moment.id)
         by_osis = {c.osis: c for c in candidates}
         if len(candidates) < need:
             report.failed[moment.id] = [f"{len(candidates)} candidates left for {need} places"]
@@ -277,7 +307,7 @@ def draft_votd(
     }
     all_candidates = votd_candidates(data)
     passages = bsb_passages(conn, [c.osis for c in all_candidates])
-    all_candidates = _usable(all_candidates, passages)
+    all_candidates = _usable(all_candidates, passages, report, "all")
 
     for month in months:
         group = f"{month:02d}"

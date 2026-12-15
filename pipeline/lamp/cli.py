@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import psycopg
+from pydantic import ValidationError
 
 from lamp.bible import BibleText, read_bible, write_bible
 from lamp.bible_db import BibleDbError, build_bible_db
@@ -154,7 +155,12 @@ def read_holy_algorithm(root: Path) -> HolyAlgorithmData:
     path = root / "out" / "holy_algorithm.json"
     if not path.exists():
         raise StepError(f"{path} is missing: run `uv run lamp validate` first.")
-    return HolyAlgorithmData.model_validate_json(path.read_bytes())
+    try:
+        return HolyAlgorithmData.model_validate_json(path.read_bytes())
+    except OSError as error:
+        raise StepError(f"can't read {path}: {error}") from error
+    except ValidationError as error:
+        raise StepError(f"{path} isn't valid Holy Algorithm data: {error}") from error
 
 
 def run_draft(root: Path, args: argparse.Namespace) -> None:

@@ -105,7 +105,8 @@ class RefusingModel:
     name = "refusing-model"
 
     def parse(self, instructions: str, input: str, output: type[Out]) -> tuple[Out, Usage]:
-        raise DraftError("the model returned no structured output (a refusal?)")
+        usage = Usage(1_000, 200, 0, 300, 100)
+        raise DraftError("the model returned no structured output (a refusal?)", usage)
 
 
 def first_candidates(request: dict[str, Any]) -> MomentPicks:
@@ -302,6 +303,8 @@ def test_a_model_refusal_fails_the_group_and_the_others_go_on(
     assert not report.ok
     assert report.failed["anxious"] == ["the model returned no structured output (a refusal?)"]
     assert report.failed["lonely"] == ["the model returned no structured output (a refusal?)"]
+    assert len(report.calls) == 2
+    assert report.cost_usd > 0
     assert rows(conn, "moment_verse", "anxious") == []
     assert rows(conn, "moment_verse", "lonely") == []
 

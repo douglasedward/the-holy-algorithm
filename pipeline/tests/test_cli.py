@@ -213,6 +213,21 @@ def test_draft_without_the_dataset_says_to_validate_first(
     assert "lamp validate" in capsys.readouterr().err
 
 
+def test_invalid_holy_algorithm_input_writes_a_draft_report(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
+    monkeypatch.setenv("OPENAI_API_KEY", "unused")
+    path = tmp_path / "out" / "holy_algorithm.json"
+    path.parent.mkdir(parents=True)
+    path.write_text("{bad", encoding="utf-8")
+
+    assert main(["draft", "moments"], root=tmp_path) == 1
+    report = json.loads((tmp_path / "out" / "draft-report.json").read_text("utf-8"))
+    assert "__preflight__" in report["failed"]
+
+
 def test_load_without_a_database_url_says_how_to_set_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

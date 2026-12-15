@@ -96,15 +96,20 @@ class OpenAIDraftModel:
         except (OpenAIError, ValidationError) as error:
             raise DraftError(f"the model request failed: {error}") from error
         parsed = response.output_parsed
-        if parsed is None:
-            raise DraftError("the model returned no structured output (a refusal?)")
         usage = response.usage
+        if usage is not None:
+            model_usage = Usage(
+                input_tokens=usage.input_tokens,
+                cached_tokens=usage.input_tokens_details.cached_tokens or 0,
+                cache_write_tokens=usage.input_tokens_details.cache_write_tokens or 0,
+                output_tokens=usage.output_tokens,
+                reasoning_tokens=usage.output_tokens_details.reasoning_tokens or 0,
+            )
+        else:
+            model_usage = None
+        if parsed is None:
+            raise DraftError("the model returned no structured output (a refusal?)", model_usage)
         if usage is None:
             raise DraftError("the response has no usage")
-        return parsed, Usage(
-            input_tokens=usage.input_tokens,
-            cached_tokens=usage.input_tokens_details.cached_tokens or 0,
-            cache_write_tokens=usage.input_tokens_details.cache_write_tokens or 0,
-            output_tokens=usage.output_tokens,
-            reasoning_tokens=usage.output_tokens_details.reasoning_tokens or 0,
-        )
+        assert model_usage is not None
+        return parsed, model_usage

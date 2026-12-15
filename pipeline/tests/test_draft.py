@@ -258,7 +258,7 @@ def test_notes_and_context_are_drafted_only_for_approved_verses(
     note_model = FakeModel(
         lambda request: NotePick(
             osis=request["osis"],
-            note="A plain-language note.",
+            note="😀" * 250,
             rationale="Helpful for a new reader.",
         )
     )
@@ -268,8 +268,8 @@ def test_notes_and_context_are_drafted_only_for_approved_verses(
     context_model = FakeModel(
         lambda request: ContextPick(
             osis=request["osis"],
-            about="A brief factual setting.",
-            did_you_know="A useful detail.",
+            about="😀" * 1000,
+            did_you_know="😀" * 1000,
             related_verses=[approved_osis],
             rationale="Grounded in the approved verse.",
         )
@@ -285,14 +285,59 @@ def test_notes_and_context_are_drafted_only_for_approved_verses(
         "SELECT payload FROM drafts WHERE kind = 'context' AND osis = %s",
         (approved_osis,),
     ).fetchone()
-    assert note_payload == ({"note": "A plain-language note."},)
+    assert note_payload == ({"note": "😀" * 250},)
     assert context_payload == (
         {
-            "about": "A brief factual setting.",
-            "didYouKnow": "A useful detail.",
+            "about": "😀" * 1000,
+            "didYouKnow": "😀" * 1000,
             "relatedVerses": [approved_osis],
         },
     )
+
+
+@needs_postgres
+def test_notes_and_context_reject_text_over_the_pack_limits(
+    conn: psycopg.Connection,
+) -> None:
+    draft_moments(conn, FakeModel(first_candidates), DATA, [ANXIOUS], run_id="run-1", now=NOW)
+    approved = conn.execute(
+        "SELECT id, osis FROM drafts "
+        "WHERE kind = 'moment_verse' AND group_key = 'anxious' "
+        "ORDER BY position LIMIT 1"
+    ).fetchone()
+    assert approved is not None
+    approved_id, approved_osis = approved
+    conn.execute(
+        "UPDATE drafts SET status = 'approved', reviewed_at = now() WHERE id = %s",
+        (approved_id,),
+    )
+
+    note_model = FakeModel(
+        lambda request: NotePick(
+            osis=request["osis"],
+            note="😀" * 251,
+            rationale="Helpful for a new reader.",
+        )
+    )
+    note_report = draft_notes(conn, note_model, run_id="run-note", now=NOW)
+    assert note_report.written == {}
+    assert note_report.failed[approved_osis] == ["note exceeds 500 UTF-16 code units"]
+
+    context_model = FakeModel(
+        lambda request: ContextPick(
+            osis=request["osis"],
+            about="😀" * 1001,
+            did_you_know="😀" * 1001,
+            related_verses=[approved_osis],
+            rationale="Grounded in the approved verse.",
+        )
+    )
+    context_report = draft_context(conn, context_model, run_id="run-context", now=NOW)
+    assert context_report.written == {}
+    assert context_report.failed[approved_osis] == [
+        "about exceeds 2000 UTF-16 code units",
+        "did_you_know exceeds 2000 UTF-16 code units",
+    ]
 
 
 @needs_postgres

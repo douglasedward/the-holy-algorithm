@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { PackManifest, PackName } from '@lamp/shared/schemas';
 import { HELPLINES } from '../../content/helplines';
+import { audit } from '../../db/admin';
 import { findDatasets, findTranslations } from '../../db/bible';
 import type { Queryable } from '../../db/client';
 import {
@@ -87,6 +88,17 @@ export async function publishPacks(db: Queryable, store: PackStore): Promise<Pac
   const publishedAt = await db.transaction(async (tx) => {
     await lockPublishing(tx);
     const publishedAt = await insertCurrentPackVersion(tx, version, uploaded);
+    await audit(
+      tx,
+      'publish',
+      'pack',
+      String(version),
+      JSON.stringify({
+        version,
+        publishedAt: publishedAt.toISOString(),
+        files: uploaded.map(({ name, url, sha256, bytes }) => ({ name, url, sha256, bytes })),
+      }),
+    );
     return publishedAt;
   });
   return {

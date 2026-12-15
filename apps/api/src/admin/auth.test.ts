@@ -57,5 +57,19 @@ describe('admin auth', () => {
     });
     expect(correct.status).toBe(302);
     expect(correct.headers.get('set-cookie')).toContain('lamp_admin_session=');
+    expect(correct.headers.get('set-cookie')).toContain('lamp_admin_csrf=;');
+  });
+
+  it('reuses the CSRF token across page loads in the same session', async () => {
+    process.env.ADMIN_SESSION_SECRET = 'test-session-secret';
+    const first = await app.request('/admin/login');
+    const csrf = first.headers.get('set-cookie')?.match(/lamp_admin_csrf=([^;]+)/)?.[1];
+    expect(csrf).toBeTruthy();
+
+    const second = await app.request('/admin/login', {
+      headers: { Cookie: `lamp_admin_csrf=${csrf}` },
+    });
+    expect(await second.text()).toContain(`value="${csrf}"`);
+    expect(second.headers.get('set-cookie') ?? '').not.toContain('lamp_admin_csrf=');
   });
 });

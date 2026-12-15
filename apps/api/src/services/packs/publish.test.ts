@@ -58,6 +58,14 @@ describe.skipIf(!hasTestDatabase)('publishPacks', () => {
         { version: 2, current: true },
       ]);
       expect(await getManifest(tx)).toEqual(manifest);
+      const [publishAudit] = await tx
+        .execute<{ target_id: string; details: string }>(
+          sql`SELECT target_id, details FROM admin_audit_log
+              WHERE action = 'publish' AND target_id = '2'
+              ORDER BY id DESC LIMIT 1`,
+        )
+        .then((result) => result.rows);
+      expect(publishAudit).toEqual({ target_id: '2', details: JSON.stringify(manifest) });
     });
   });
 

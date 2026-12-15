@@ -52,6 +52,7 @@ export function setSession(c: Context): string {
     path: '/',
     maxAge: SESSION_SECONDS,
   });
+  deleteCookie(c, CSRF_COOKIE, { path: '/' });
   return session;
 }
 
@@ -61,6 +62,8 @@ export function clearSession(c: Context): void {
 }
 
 export function setCsrf(c: Context): string {
+  const existing = getCookie(c, CSRF_COOKIE);
+  if (existing && /^[A-Za-z0-9_-]{43}$/.test(existing)) return existing;
   const token = createCsrf();
   setCookie(c, CSRF_COOKIE, token, {
     httpOnly: true,

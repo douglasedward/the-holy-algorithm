@@ -2,7 +2,6 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { HELPLINES } from '../content/helplines';
 import {
-  audit,
   editDraft,
   listDrafts,
   listPackVersions,
@@ -27,11 +26,11 @@ import {
 import { Layout } from './layout';
 
 const LoginSchema = z.object({ password: z.string().min(1).max(500), csrf: z.string().min(1) });
-const EditSchema = z.object({
+export const EditSchema = z.object({
   csrf: z.string().min(1),
   osis: z.string().min(1).max(100),
   rationale: z.string().min(1).max(1000),
-  payload: z.string().max(4000).optional(),
+  payload: z.string().max(32_000).optional(),
 });
 
 async function prospectiveFiles() {
@@ -227,14 +226,14 @@ admin.get('/drafts', async (c) => {
 
 admin.post('/drafts/bulk', async (c) => {
   if (!(await validCsrf(c))) return c.text('Invalid CSRF token', 403);
-  const body = await c.req.parseBody();
+  const body = await c.req.parseBody({ all: true });
   const action =
     body.action === 'reject' ? 'reject' : body.action === 'approve' ? 'approve' : undefined;
   if (!action) return c.text('Invalid action', 400);
   const rawIds = body.ids;
   const values = Array.isArray(rawIds) ? rawIds : rawIds ? [rawIds] : [];
   const ids = values.flatMap((value) =>
-    typeof value === 'string' && /^\\d+$/.test(value) ? [Number(value)] : [],
+    typeof value === 'string' && /^\d+$/.test(value) ? [Number(value)] : [],
   );
   await reviewBulk(getDb(), ids, action);
   return c.redirect('/admin/drafts');
@@ -340,8 +339,7 @@ admin.get('/packs', async (c) => {
 
 admin.post('/packs/publish', async (c) => {
   if (!(await validCsrf(c))) return c.text('Invalid CSRF token', 403);
-  const manifest = await publishPacks(getDb(), blobStore());
-  await audit(getDb(), 'publish', 'pack', String(manifest.version), JSON.stringify(manifest));
+  await publishPacks(getDb(), blobStore());
   return c.redirect('/admin/packs');
 });
 

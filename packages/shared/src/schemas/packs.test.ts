@@ -137,5 +137,17 @@ describe('PackManifest', () => {
     expect(PackManifest.safeParse({ ...manifest, files: manifest.files.slice(1) }).success).toBe(
       false,
     );
+    expect(
+      PackManifest.safeParse({
+        ...manifest,
+        files: manifest.files.slice(0, 4),
+      }).success,
+    ).toBe(true);
+    expect(
+      PackManifest.safeParse({
+        ...manifest,
+        files: [manifest.files[1], manifest.files[0], ...manifest.files.slice(2)],
+      }).success,
+    ).toBe(false);
   });
 });

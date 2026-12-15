@@ -173,6 +173,9 @@ first.
     and diff, publish, rollback and immutable audit logging.
   - Notes and context drafting, review, pack files and `GET /v1/context/:osis`.
   - Migrations `0004_admin_audit_log` and `0005_note_context_drafts`.
+  - PR review fixes cover CSRF stability, payload validation, atomic publish
+    auditing, draft concurrency, context caching, legacy manifest reads and
+    six-file pack copying with legacy-version support.
 8. **Admin tool.** Done (2026-12-15); see Completed.
 9. **AI adapter, embeddings and `/v1/match` — in progress.**
    - `apps/api/src/ai/`: the adapter interface plus the OpenAI implementation

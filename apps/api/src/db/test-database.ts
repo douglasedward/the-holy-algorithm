@@ -59,6 +59,25 @@ export default async function setup(): Promise<void> {
       );
     }
     const content: { drafts: unknown[] } = JSON.parse(await readFile(CONTENT, 'utf-8'));
+    content.drafts.push({
+      kind: 'context',
+      group_key: 'PHP.4.6',
+      item_key: 'PHP.4.6',
+      position: 1,
+      osis: 'PHP.4.6',
+      source: 'test_fixture',
+      rationale: 'Synthetic API test context',
+      payload: {
+        about: 'Synthetic context used only by the API route tests.',
+        relatedVerses: ['PHP.4.7'],
+      },
+      status: 'approved',
+      model: 'test',
+      prompt_version: 'test',
+      run_id: 'context-route-test',
+      created_at: '2026-12-15T00:00:00.000Z',
+      reviewed_at: '2026-12-15T00:00:00.000Z',
+    });
     await client.query(
       `INSERT INTO drafts (${DRAFT_COLUMNS}) SELECT ${DRAFT_COLUMNS} ` +
         'FROM json_populate_recordset(NULL::drafts, $1::json)',

@@ -105,6 +105,10 @@ class _GroupFailed(Exception):
         self.problems = problems
 
 
+def _pack_text_length(value: str) -> int:
+    return len(value.encode("utf-16-le", errors="surrogatepass")) // 2
+
+
 def _ask(
     model: DraftModel,
     prompt_version: str,
@@ -457,6 +461,8 @@ def _draft_approved_copy(
                         problems.append(f"wrong osis: {pick.osis}")
                     if not pick.note.strip():
                         problems.append("note is required")
+                    if _pack_text_length(pick.note.strip()) > 500:
+                        problems.append("note exceeds 500 UTF-16 code units")
                     if not pick.rationale.strip():
                         problems.append("rationale is required")
                     return problems
@@ -501,6 +507,14 @@ def _draft_approved_copy(
                     problems.append(f"wrong osis: {pick.osis}")
                 if not pick.about.strip():
                     problems.append("about is required")
+                if _pack_text_length(pick.about.strip()) > 2000:
+                    problems.append("about exceeds 2000 UTF-16 code units")
+                if (
+                    pick.did_you_know
+                    and pick.did_you_know.strip()
+                    and _pack_text_length(pick.did_you_know.strip()) > 2000
+                ):
+                    problems.append("did_you_know exceeds 2000 UTF-16 code units")
                 if not pick.rationale.strip():
                     problems.append("rationale is required")
                 repeats = sorted(

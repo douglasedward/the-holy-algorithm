@@ -588,7 +588,9 @@ decided 2026-12-15).
   version's files and a `manifest.json` from `pack_files` into
   `apps/mobile/assets/packs/`, the pack set bundled with the app. With no
   published version it writes nothing and says so. It runs against Neon when
-  preparing an app build.
+  preparing an app build. It accepts both the original four-file manifests and
+  current six-file manifests, preserving each version's file order. Current
+  versions include notes and context.
 - **Read routes** serve the current published version, so the API and the app
   always agree:
   - `GET /v1/packs/manifest`: `{ version, publishedAt, files: [{ name, url,
@@ -601,6 +603,8 @@ decided 2026-12-15).
     An unknown moment ID is `400 invalid_moment`, and before the first
     publish they return `404 not_found`.
   - `GET /v1/context/:osis` ships with the context copy (unit 8b).
+    It uses the same strong ETag and five-minute cache policy as the other
+    current-pack reads.
 - **Tests:**
   - the publish service runs against `lamp_api_test` with an in-memory Blob
     store;

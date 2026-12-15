@@ -1,9 +1,19 @@
+import { ContextPack, NotesPack } from '@lamp/shared/schemas';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { Queryable } from './client';
 import { adminAuditLog, drafts, packVersions } from './schema';
 
 export type DraftStatus = 'draft' | 'approved' | 'rejected';
 export type DraftAction = 'approve' | 'reject';
+
+const NotePayload = NotesPack.shape.notes.element.omit({ osis: true });
+const ContextPayload = ContextPack.shape.contexts.element.omit({ osis: true });
+
+function validDraftPayload(kind: string, payload: unknown): boolean {
+  if (kind === 'note') return NotePayload.safeParse(payload).success;
+  if (kind === 'context') return ContextPayload.safeParse(payload).success;
+  return true;
+}
 
 export interface AdminDraft {
   id: number;
@@ -80,15 +90,21 @@ export async function audit(
 export async function reviewDraft(db: Queryable, id: number, action: DraftAction): Promise<void> {
   await db.transaction(async (tx) => {
     const [row] = await tx
-      .select({ id: drafts.id })
+      .select({ id: drafts.id, kind: drafts.kind, payload: drafts.payload })
       .from(drafts)
       .where(and(eq(drafts.id, id), eq(drafts.status, 'draft')))
-      .limit(1);
+      .limit(1)
+      .for('update');
     if (!row) throw new Error('Draft is not in review');
-    await tx
+    if (action === 'approve' && !validDraftPayload(row.kind, row.payload)) {
+      throw new Error('Draft payload is invalid');
+    }
+    const [updated] = await tx
       .update(drafts)
       .set({ status: action === 'approve' ? 'approved' : 'rejected', reviewedAt: new Date() })
-      .where(eq(drafts.id, id));
+      .where(and(eq(drafts.id, id), eq(drafts.status, 'draft')))
+      .returning({ id: drafts.id });
+    if (!updated) throw new Error('Draft is not in review');
     await audit(tx, action === 'approve' ? 'approve' : 'reject', 'draft', String(id));
   });
 }
@@ -101,23 +117,32 @@ export async function reviewBulk(
   if (ids.length === 0) return 0;
   return db.transaction(async (tx) => {
     const rows = await tx
-      .select({ id: drafts.id })
+      .select({ id: drafts.id, kind: drafts.kind, payload: drafts.payload })
       .from(drafts)
-      .where(and(inArray(drafts.id, ids), eq(drafts.status, 'draft')));
+      .where(and(inArray(drafts.id, ids), eq(drafts.status, 'draft')))
+      .orderBy(drafts.id)
+      .for('update');
     if (rows.length === 0) return 0;
-    await tx
+    if (action === 'approve' && rows.some((row) => !validDraftPayload(row.kind, row.payload))) {
+      throw new Error('A selected draft payload is invalid');
+    }
+    const updated = await tx
       .update(drafts)
       .set({ status: action === 'approve' ? 'approved' : 'rejected', reviewedAt: new Date() })
       .where(
-        inArray(
-          drafts.id,
-          rows.map((row) => row.id),
+        and(
+          inArray(
+            drafts.id,
+            rows.map((row) => row.id),
+          ),
+          eq(drafts.status, 'draft'),
         ),
-      );
-    for (const row of rows) {
+      )
+      .returning({ id: drafts.id });
+    for (const row of updated) {
       await audit(tx, action === 'approve' ? 'approve' : 'reject', 'draft', String(row.id));
     }
-    return rows.length;
+    return updated.length;
   });
 }
 
@@ -130,15 +155,31 @@ export async function editDraft(
 ): Promise<void> {
   await db.transaction(async (tx) => {
     const [row] = await tx
-      .select({ id: drafts.id })
+      .select({ id: drafts.id, kind: drafts.kind })
       .from(drafts)
       .where(and(eq(drafts.id, id), eq(drafts.status, 'draft')))
-      .limit(1);
+      .limit(1)
+      .for('update');
     if (!row) throw new Error('Draft is not in review');
-    await tx
+    if (payload !== undefined && !validDraftPayload(row.kind, payload)) {
+      throw new Error('Draft payload is invalid');
+    }
+    const keys =
+      row.kind === 'moment_verse'
+        ? { itemKey: osis }
+        : row.kind === 'note' || row.kind === 'context'
+          ? { groupKey: osis, itemKey: osis }
+          : {};
+    const [updated] = await tx
       .update(drafts)
-      .set(payload === undefined ? { osis, rationale } : { osis, rationale, payload })
-      .where(eq(drafts.id, id));
+      .set(
+        payload === undefined
+          ? { osis, rationale, ...keys }
+          : { osis, rationale, ...keys, payload },
+      )
+      .where(and(eq(drafts.id, id), eq(drafts.status, 'draft')))
+      .returning({ id: drafts.id });
+    if (!updated) throw new Error('Draft is not in review');
     await audit(tx, 'edit', 'draft', String(id), `osis=${osis}`);
   });
 }

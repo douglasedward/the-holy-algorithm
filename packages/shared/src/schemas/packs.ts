@@ -160,6 +160,8 @@ export const PACK_SCHEMAS = {
   context: ContextPack,
 } as const satisfies Record<PackName, z.ZodType>;
 
+const LEGACY_PACK_NAMES = ['moments', 'votd', 'helplines', 'sources'] as const;
+
 /** `GET /v1/packs/manifest`, and the bundled set's `manifest.json`. */
 export const PackManifest = z
   .strictObject({
@@ -174,8 +176,8 @@ export const PackManifest = z
       }),
     ),
   })
-  .refine(
-    (m) => m.files.map((f) => f.name).join() === PackName.options.join(),
-    'files must be every pack file, in order',
-  );
+  .refine((m) => {
+    const names = m.files.map((file) => file.name).join();
+    return names === PackName.options.join() || names === LEGACY_PACK_NAMES.join();
+  }, 'files must match a supported pack version, in order');
 export type PackManifest = z.infer<typeof PackManifest>;

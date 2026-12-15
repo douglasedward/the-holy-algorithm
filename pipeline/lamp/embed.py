@@ -10,6 +10,7 @@ MODEL = "text-embedding-3-small"
 DIMENSIONS = 1536
 BATCH_SIZE = 2048
 
+
 @dataclass(frozen=True)
 class EmbedResult:
     rows: int
@@ -42,8 +43,7 @@ def embed_bsbs(
             if len(response.data) != len(batch):
                 raise EmbedError("OpenAI returned a different number of embeddings")
             vectors.extend(
-                (osis, row.embedding)
-                for (osis, _), row in zip(batch, response.data, strict=True)
+                (osis, row.embedding) for (osis, _), row in zip(batch, response.data, strict=True)
             )
     except Exception as error:
         raise EmbedError(f"the embedding request failed: {error}") from error

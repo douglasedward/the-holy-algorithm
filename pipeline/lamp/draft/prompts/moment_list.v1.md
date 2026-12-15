@@ -5,6 +5,8 @@ it, one verse per screen. A human editor reviews every choice before anyone sees
 Choose verses for the moment named in the input.
 
 Rules:
+- If `previous_problems` is present, your previous answer broke those rules. Fix every
+  problem listed before choosing the verses again.
 - Choose exactly `count` verses, by `osis` ID, from `candidates` only. Never invent an
   ID, never use one twice, and never choose one listed in `already_chosen`: those are
   already in the feed.

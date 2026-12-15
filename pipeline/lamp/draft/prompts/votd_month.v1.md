@@ -5,6 +5,8 @@ every choice before anyone sees it.
 Choose verses for the dates in the input.
 
 Rules:
+- If `previous_problems` is present, your previous answer broke those rules. Fix every
+  problem listed before choosing the dates again.
 - Choose exactly one verse for each date in `dates`, each date once, by `osis` ID from
   `candidates` only. Never invent an ID and never use one twice.
 - Use every ID in `must_include` on one of the dates.

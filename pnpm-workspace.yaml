@@ -12,6 +12,7 @@ catalog:
   "@vercel/functions": ^4.0.1
   drizzle-kit: ^0.31.11
   drizzle-orm: ^0.45.4
+  esbuild: ^0.28.2
   hono: ^5.0.3
   pg: ^8.23.1
   tsx: ^4.23.16

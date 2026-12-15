@@ -14,6 +14,5 @@ app.route('/v1', v1);
 app.notFound(handleNotFound);
 app.onError(handleError);
 
-// Vercel's entry point: it runs the default export of src/app.ts, the first file it looks
-// for. See "Stack" in context/architecture.md.
+// Vercel runs this default export from dist/app.js, the bundle build.mjs makes of this file.
 export default app;

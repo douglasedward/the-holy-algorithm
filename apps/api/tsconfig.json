@@ -1,9 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    // Vercel compiles through a temporary tsconfig that extends this one, so the type
-    // roots are named here, relative to this file, not found from the config's folder.
-    "typeRoots": ["./node_modules/@types"],
     "types": ["node"]
   },
   "include": ["src", "drizzle.config.ts", "vitest.config.ts"]

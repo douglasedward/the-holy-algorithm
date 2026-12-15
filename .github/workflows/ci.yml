@@ -45,6 +45,9 @@ jobs:
       # The whole repo, including root config files no package lints.
       - run: pnpm exec biome ci .
       - run: pnpm turbo typecheck lint test
+      # The bundle Vercel deploys (apps/api/dist/app.js) builds and loads under plain Node.
+      - run: pnpm turbo build
+      - run: node --input-type=module -e "await import('./apps/api/dist/app.js')"
       # The schema and the committed migrations agree: generating finds nothing new.
       - run: pnpm --filter @lamp/api db:check
       - run: |

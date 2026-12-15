@@ -12,9 +12,9 @@ const ONE_YEAR = 31_536_000;
 
 /**
  * The Blob store named by BLOB_READ_WRITE_TOKEN: `lamp-packs-dev` locally and in Preview,
- * `lamp-packs` in Production. A path is overwritten only when a failed publish left it
- * behind: the version number is taken under the publish lock, one past the last committed
- * version, so a committed version's files are never written again.
+ * `lamp-packs` in Production. Blob overwrites are disabled so independent databases cannot
+ * replace an existing immutable version. A failed publish leaves no committed database version,
+ * so the next committed version uses a new number.
  */
 export function blobStore(token = process.env.BLOB_READ_WRITE_TOKEN): PackStore {
   if (!token) throw new ConfigError('BLOB_READ_WRITE_TOKEN is not set');
@@ -26,7 +26,7 @@ export function blobStore(token = process.env.BLOB_READ_WRITE_TOKEN): PackStore 
         contentType: 'application/json; charset=utf-8',
         cacheControlMaxAge: ONE_YEAR,
         addRandomSuffix: false,
-        allowOverwrite: true,
+        allowOverwrite: false,
       });
       return blob.url;
     },

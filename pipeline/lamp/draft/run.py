@@ -24,6 +24,7 @@ from lamp.draft.candidates import (
     moment_candidates,
     votd_candidates,
 )
+from lamp.draft.errors import DraftError
 from lamp.draft.model import DraftModel, MomentPicks, MonthPicks, Out
 from lamp.draft.prompts import MOMENT_LIST, VOTD_MONTH, read_prompt
 from lamp.draft.store import (
@@ -100,7 +101,12 @@ def _ask(
     problems: list[str] = []
     for attempt in range(1, config.ATTEMPTS + 1):
         request = {**payload, "previous_problems": problems} if problems else payload
-        parsed, usage = model.parse(instructions, json.dumps(request, ensure_ascii=False), output)
+        try:
+            parsed, usage = model.parse(
+                instructions, json.dumps(request, ensure_ascii=False), output
+            )
+        except DraftError as error:
+            raise _GroupFailed([str(error)]) from error
         problems = check(parsed)
         report.calls.append(
             Call(
@@ -264,6 +270,12 @@ def draft_votd(
 
     for month in months:
         group = f"{month:02d}"
+        reserved_for_other_months = {
+            o
+            for m in range(1, 13)
+            if m != month
+            for o in devotionals_for_month(data, m)
+        }
         rows = existing.get(group, [])
         approved = {r.item_key for r in rows if r.status == "approved"}
         rejected = {r.osis for r in rows if r.status == "rejected"}
@@ -271,7 +283,13 @@ def draft_votd(
         if not dates:
             report.skipped.append(group)
             continue
-        pool = [c for c in all_candidates if c.osis not in used and c.osis not in rejected]
+        pool = [
+            c
+            for c in all_candidates
+            if c.osis not in used
+            and c.osis not in rejected
+            and c.osis not in reserved_for_other_months
+        ]
         by_osis = {c.osis: c for c in pool}
         must = [o for o in devotionals_for_month(data, month) if o in by_osis]
 

@@ -42,6 +42,13 @@ describe('MomentsPack', () => {
     expect(MomentsPack.safeParse({ ...momentsPack, moments: swapped }).success).toBe(false);
   });
 
+  it('rejects comma-like array compression attacks', () => {
+    const compressed = moments.map((m, i) =>
+      i === 0 ? { ...m, label: MOMENTS.map((entry) => entry.label).join(',') } : m,
+    );
+    expect(MomentsPack.safeParse({ ...momentsPack, moments: compressed }).success).toBe(false);
+  });
+
   it('rejects a list of the wrong size or with a repeat', () => {
     const short = moments.map((m) => ({ ...m, verses: twelve.slice(1) }));
     expect(MomentsPack.safeParse({ ...momentsPack, moments: short }).success).toBe(false);
@@ -75,6 +82,11 @@ describe('VotdPack', () => {
     const repeat = days.map((d, i) => (i === 1 ? { ...d, osis: 'PSA.119.1' } : d));
     expect(VotdPack.safeParse({ ...pack, days: repeat }).success).toBe(false);
     expect(VotdPack.safeParse({ ...pack, days: [...days].reverse() }).success).toBe(false);
+  });
+
+  it('rejects compressed date arrays', () => {
+    const compressed = [{ date: VOTD_DATES.join(','), osis: 'PSA.119.1' }];
+    expect(VotdPack.safeParse({ ...pack, days: compressed }).success).toBe(false);
   });
 });
 

@@ -1,3 +1,4 @@
+import json
 import sqlite3
 from pathlib import Path
 
@@ -7,6 +8,7 @@ from lamp import cli
 from lamp.bible import BibleText, Book, Chapter, SourceInfo, Verse, write_bible
 from lamp.cli import ARG_RUNNERS, COMMANDS, IMPLEMENTED, RUNNERS, STEPS, build_parser, main
 from lamp.ingest import cache_path
+from lamp.pack import PackError
 from lamp.sources import HOLY_ALGORITHM, SOURCES
 from lamp.validate import Report
 from tests.bible_fixtures import sample_texts
@@ -42,6 +44,22 @@ def test_unknown_command_is_rejected() -> None:
     assert exc.value.code == 2
 
 
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        (["draft", "moments", "--month", "2"], "doesn't accept --month"),
+        (["draft", "votd", "--moment", "anxious"], "doesn't accept --moment"),
+    ],
+)
+def test_draft_rejects_incompatible_selectors(
+    args: list[str],
+    message: str,
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(cli.StepError, match=message):
+        cli.run_draft(tmp_path, build_parser().parse_args(args))
+
+
 def test_command_is_required() -> None:
     with pytest.raises(SystemExit) as exc:
         main([])
@@ -57,6 +75,32 @@ def test_the_implemented_steps() -> None:
         "build-bible-db",
         "pack",
     }
+
+
+def test_pack_error_writes_a_machine_readable_report(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class BrokenConnection:
+        def __enter__(self) -> "BrokenConnection":
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+    monkeypatch.setattr(cli, "database_url", lambda: "postgresql://test")
+    monkeypatch.setattr(cli, "connect", lambda _url: BrokenConnection())
+    monkeypatch.setattr(
+        cli,
+        "current_version",
+        lambda _conn: (_ for _ in ()).throw(PackError("bad pack")),
+    )
+
+    with pytest.raises(PackError, match="bad pack"):
+        cli.run_pack(tmp_path)
+
+    report = json.loads((tmp_path / "out" / "pack-report.json").read_text("utf-8"))
+    assert report == {"ok": False, "error": "bad pack"}
 
 
 def test_all_runs_every_step_in_order(

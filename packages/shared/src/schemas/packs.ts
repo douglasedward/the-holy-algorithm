@@ -44,9 +44,12 @@ export const MomentsPack = z
     ),
   })
   .superRefine((pack, ctx) => {
-    const order = pack.moments.map((m) => `${m.id}:${m.label}`);
-    const expected = MOMENTS.map((m) => `${m.id}:${m.label}`);
-    if (order.join() !== expected.join()) {
+    const actual = pack.moments.map((m) => [m.id, m.label]);
+    const expected = MOMENTS.map((m) => [m.id, m.label]);
+    if (
+      actual.length !== expected.length ||
+      actual.some((entry, i) => entry[0] !== expected[i]?.[0] || entry[1] !== expected[i]?.[1])
+    ) {
       ctx.addIssue({ code: 'custom', message: 'moments must be the 10 moments, in chip order' });
     }
     for (const m of pack.moments) {
@@ -73,7 +76,8 @@ export const VotdPack = z
     days: z.array(z.strictObject({ date: z.string(), osis: VerseOsis })),
   })
   .superRefine((pack, ctx) => {
-    if (pack.days.map((d) => d.date).join() !== VOTD_DATES.join()) {
+    const actual = pack.days.map((d) => d.date);
+    if (actual.length !== VOTD_DATES.length || actual.some((date, i) => date !== VOTD_DATES[i])) {
       ctx.addIssue({ code: 'custom', message: 'days must be the 365 dates of a year, in order' });
     }
     if (!unique(pack.days.map((d) => d.osis))) {

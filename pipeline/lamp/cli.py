@@ -1,6 +1,7 @@
 """The `lamp` command: one entry point for every pipeline step."""
 
 import argparse
+import json
 import os
 import sys
 from collections.abc import Callable, Sequence
@@ -157,6 +158,11 @@ def read_holy_algorithm(root: Path) -> HolyAlgorithmData:
 
 
 def run_draft(root: Path, args: argparse.Namespace) -> None:
+    if args.kind == "moments" and args.month is not None:
+        raise StepError("lamp draft moments doesn't accept --month; use --moment")
+    if args.kind == "votd" and args.moment is not None:
+        raise StepError("lamp draft votd doesn't accept --moment; use --month")
+
     # Imported here so the other steps never load the OpenAI SDK.
     from openai import OpenAI
 
@@ -194,8 +200,17 @@ def run_draft(root: Path, args: argparse.Namespace) -> None:
 
 
 def run_pack(root: Path) -> None:
-    with connect(database_url()) as conn:
-        pack = current_version(conn)
+    try:
+        with connect(database_url()) as conn:
+            pack = current_version(conn)
+    except PackError as error:
+        path = root / "out" / "pack-report.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        raise
     if pack is None:
         print("pack: no pack version is published yet; the bundled pack set is unchanged.")
         return

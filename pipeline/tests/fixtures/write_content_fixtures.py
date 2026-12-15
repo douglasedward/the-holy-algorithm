@@ -6,7 +6,7 @@ candidates, and the verse of the day the first 365, in the order `lamp draft` of
 pack from them. This is test content: it is published only to the dev Blob store, never to
 production, and it holds no verse text.
 
-Run `uv run lamp ingest` and `uv run lamp validate` first, then
+Run `uv run lamp ingest`, `uv run lamp normalize`, and `uv run lamp validate` first, then
 `uv run python tests/fixtures/write_content_fixtures.py`, and review the diff.
 `tests/test_content_fixtures.py` checks the committed file against the pinned CSVs.
 """

@@ -96,6 +96,13 @@ class FakeModel:
         return result, Usage(1_000, 200, 0, 300, 100)
 
 
+class RefusingModel:
+    name = "refusing-model"
+
+    def parse(self, instructions: str, input: str, output: type[Out]) -> tuple[Out, Usage]:
+        raise DraftError("the model returned no structured output (a refusal?)")
+
+
 def first_candidates(request: dict[str, Any]) -> MomentPicks:
     picks = request["candidates"][: request["count"]]
     return MomentPicks(verses=[Pick(osis=c["osis"], rationale="fits") for c in picks])
@@ -243,6 +250,26 @@ def test_a_failing_group_writes_nothing_and_the_others_go_on(conn: psycopg.Conne
 
 
 @needs_postgres
+def test_a_model_refusal_fails_the_group_and_the_others_go_on(
+    conn: psycopg.Connection,
+) -> None:
+    report = draft_moments(
+        conn,
+        RefusingModel(),
+        DATA,
+        [ANXIOUS, LONELY],
+        run_id="r",
+        now=NOW,
+    )
+
+    assert not report.ok
+    assert report.failed["anxious"] == ["the model returned no structured output (a refusal?)"]
+    assert report.failed["lonely"] == ["the model returned no structured output (a refusal?)"]
+    assert rows(conn, "moment_verse", "anxious") == []
+    assert rows(conn, "moment_verse", "lonely") == []
+
+
+@needs_postgres
 def test_a_redraft_keeps_approved_and_rejected_rows(conn: psycopg.Connection) -> None:
     draft_moments(conn, FakeModel(first_candidates), DATA, [ANXIOUS], run_id="run-1", now=NOW)
     first = [r[1] for r in rows(conn, "moment_verse", "anxious")]
@@ -294,6 +321,19 @@ def test_the_verse_of_the_day_fills_each_date_once(conn: psycopg.Connection) -> 
     ).fetchall()
     assert [d[0] for d in days] == month_dates(1) + month_dates(2)
     assert all(int(key[3:]) == position for key, position in days)
+
+
+@needs_postgres
+def test_assigned_devotionals_are_reserved_for_their_month(
+    conn: psycopg.Connection,
+) -> None:
+    model = FakeModel(fill_dates)
+    report = draft_votd(conn, model, DATA, [1], run_id="run-1", now=NOW)
+
+    assert report.ok
+    candidates = {c["osis"] for c in model.requests[0]["candidates"]}
+    february = set(devotionals_for_month(DATA, 2))
+    assert candidates.isdisjoint(february)
 
 
 @needs_postgres

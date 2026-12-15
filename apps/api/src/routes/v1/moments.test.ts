@@ -27,6 +27,18 @@ describe.skipIf(!hasTestDatabase)('GET /v1/moments', () => {
     expect(body.moments).toEqual(MOMENTS.map((m) => ({ id: m.id, label: m.label, count: 12 })));
     expect(res.headers.get('Cache-Control')).toBe(PACK_CACHE_CONTROL);
   });
+
+  it('is cached for five minutes, with a strong ETag and 304', async () => {
+    const first = await app.request('/v1/moments');
+    const etag = first.headers.get('ETag') ?? '';
+    const second = await app.request('/v1/moments', {
+      headers: { 'If-None-Match': etag },
+    });
+
+    expect(first.headers.get('Cache-Control')).toBe(PACK_CACHE_CONTROL);
+    expect(etag).toMatch(/^"[^"]+"$/);
+    expect(second.status).toBe(304);
+  });
 });
 
 describe.skipIf(!hasTestDatabase)('GET /v1/moments/:id', () => {

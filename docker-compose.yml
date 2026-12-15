@@ -1,0 +1,26 @@
+# Local Postgres for development and tests: `docker compose up -d` (with Colima or
+# Docker Desktop running). The same image runs as the CI service container. Neon is the
+# hosted database; match its major version here.
+#
+# Databases: `lamp` for development, `lamp_test` for the pipeline and API test suites.
+# The credentials are local-only and not secrets.
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg17
+    environment:
+      POSTGRES_USER: lamp
+      POSTGRES_PASSWORD: lamp
+      POSTGRES_DB: lamp
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lamp", "-d", "lamp"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  postgres:

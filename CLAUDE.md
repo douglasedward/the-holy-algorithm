@@ -25,8 +25,14 @@ invent behavior.
 - JS/TS (from the repo root): `pnpm turbo typecheck lint test`, plus
   `pnpm exec biome ci .` for the root config files
 - API locally: `pnpm --filter api dev` (port 3000, or `PORT`)
+- Local Postgres: `docker compose up -d` (start Colima first); the databases
+  are `lamp` and `lamp_test`, both `postgresql://lamp:lamp@localhost:5432/…`
+- Schema: `pnpm --filter @lamp/api db:generate` (after editing
+  `src/db/schema.ts`), `pnpm --filter @lamp/api db:migrate`
 - Pipeline (in `pipeline/`): `uv run ruff check`, `uv run mypy`,
-  `uv run pytest`, `uv run lamp <step>`
+  `uv run pytest` (set `TEST_DATABASE_URL` to the `lamp_test` URL to run the
+  Postgres tests), `uv run lamp <step>`; steps that need `DATABASE_URL`
+  (`load`, `all`) run with `uv run --env-file .env lamp <step>`
 - Evals: `pnpm --filter api eval` (CI gate); `pnpm --filter api eval:live`
   (manual, real models)
 

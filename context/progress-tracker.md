@@ -51,7 +51,15 @@ Update this file after every meaningful implementation change.
 
 ## In Progress
 
-- None. Unit 5 is next.
+- Unit 5, pipeline load and build (branch `unit-5-load-build`):
+  - done and checked locally: the drizzle schema and first migration
+    (`translations`, `books`, `chapters`, `verses`); `lamp load` (an
+    idempotent merge, with a schema check); `lamp build-bible-db`
+    (deterministic, committed); `lamp all` without `embed`; local Postgres
+    through `docker-compose.yml`; the Postgres service and a migration drift
+    check in CI. See "Bible Tables" in `architecture.md`;
+  - left: provision Neon through the Vercel Marketplace (the user), then run
+    `db:migrate` and `lamp load` against it.
 
 ## Next Up
 
@@ -167,11 +175,6 @@ first.
 
 ## Open Questions
 
-- **Does `lamp all` run `embed`?** `code-standards.md` lists `embed` among the
-  steps `all` runs, but `all` is meant to stay byte-reproducible and never
-  spend on OpenAI (the reason `draft` is kept out). The unit 1 CLI stub
-  follows `code-standards.md` for now. Decide before unit 5, when `all` first
-  runs for real.
 - **BSB source spacing typos.** helloao's BSB has about 30 stray spaces inside
   verse pieces (`Nevertheless ,`, `( which`, `‘ I`, `“No, ” he said`). The
   pipeline keeps the published text. Report them upstream, or add a pinned
@@ -203,7 +206,8 @@ first.
   Tune in unit 9 with the labeled set.
 - **Hosting details.** Vercel (Functions + Blob + CDN) with Neon through the
   Marketplace is the plan. Confirm the project domain and the Neon region (near
-  the Vercel function region).
+  the Vercel function region). Neon runs Postgres 17, to match the local and
+  CI image.
 - **Rate-limit store.** In-memory per instance is weak on serverless. An
   Upstash Redis from the Marketplace is the likely choice; decide in unit 9.
 - **Helpline table.** Which regions to cover in v1 beyond the US, and how each
@@ -215,6 +219,23 @@ first.
   truthfully. Decide in unit 9.
 
 ## Architecture Decisions
+
+- **Load and build, decided 2026-12-14 (unit 5; see "Bible Tables" in
+  `architecture.md`):**
+  - `lamp all` never runs `embed`: like `draft`, it calls OpenAI, so it runs
+    only on purpose. `all` is ingest → normalize → validate → load →
+    build-bible-db → pack;
+  - unit 5 ships as one unit (schema, load and `bible.db` together);
+  - Postgres and `bible.db` hold the same four tables (`translations`,
+    `books`, `chapters`, `verses`); superscriptions live on `chapters`, and
+    omitted verses are rows with no text;
+  - `lamp load` merges in one transaction and never creates tables; drizzle
+    owns the schema;
+  - local Postgres is the `pgvector/pgvector` image through Docker Compose
+    (with Colima), and the same image is CI's service container;
+  - `apps/mobile/assets/bible.db` is committed (binary), because it's
+    reproducible and changes only on a deliberate re-pin;
+  - the user provisions Neon through the Vercel Marketplace.
 
 - **Holy Algorithm data, decided 2026-12-14 (unit 4; see "Holy Algorithm
   Data" in `architecture.md`):**

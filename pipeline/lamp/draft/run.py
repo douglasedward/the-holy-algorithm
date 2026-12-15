@@ -198,7 +198,11 @@ def draft_moments(
         except DraftError as error:
             report.failed[moment.id] = [str(error)]
             continue
-        passages = bsb_passages(conn, [c.osis for c in candidates])
+        try:
+            passages = bsb_passages(conn, [c.osis for c in candidates])
+        except psycopg.Error as error:
+            report.failed[moment.id] = [f"BSB passage lookup failed: {error}"]
+            continue
         candidates = _usable(candidates, passages)
         by_osis = {c.osis: c for c in candidates}
         if len(candidates) < need:

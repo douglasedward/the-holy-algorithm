@@ -14,6 +14,7 @@ import psycopg
 import pytest
 from pydantic import BaseModel
 
+import lamp.draft.run as draft_run
 from lamp.credits import credit_rows
 from lamp.draft.candidates import devotionals_for_month, moment_candidates, votd_candidates
 from lamp.draft.errors import DraftError
@@ -241,6 +242,32 @@ def test_an_invalid_answer_is_retried_with_its_problems(conn: psycopg.Connection
     assert report.ok and [c.attempt for c in report.calls] == [1, 2]
     assert model.requests[1]["previous_problems"] == ["JHN.3.16 isn't one of the candidates"]
     assert len(rows(conn, "moment_verse", "anxious")) == 12
+
+
+@needs_postgres
+def test_a_bsb_lookup_failure_fails_one_moment_and_continues(
+    conn: psycopg.Connection,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_lookup(
+        _conn: psycopg.Connection,
+        _osis: list[str],
+    ) -> dict[str, Any]:
+        raise psycopg.OperationalError("BSB unavailable")
+
+    monkeypatch.setattr(draft_run, "bsb_passages", fail_lookup)
+    report = draft_moments(
+        conn,
+        FakeModel(first_candidates),
+        DATA,
+        [ANXIOUS, LONELY],
+        run_id="r",
+        now=NOW,
+    )
+
+    assert not report.ok
+    assert report.failed["anxious"] == ["BSB passage lookup failed: BSB unavailable"]
+    assert report.failed["lonely"] == ["BSB passage lookup failed: BSB unavailable"]
 
 
 @needs_postgres

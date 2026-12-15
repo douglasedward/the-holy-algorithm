@@ -69,6 +69,9 @@
   rows) and for every output.
 - Pipeline steps are pure functions plus thin I/O, and re-runnable:
   - the same inputs give byte-identical outputs;
+  - exception: `lamp draft` and `lamp embed` call OpenAI, so they are intentionally
+    non-deterministic and may produce different reports and model choices for the
+    same inputs; `lamp all` never runs them;
   - downloads are cached under `pipeline/.cache/` (gitignored), pinned by
     the SHA-256 checksums recorded in `pipeline/lamp/sources.py`;
   - upstream records are parsed with strict pydantic models (unknown fields

@@ -37,6 +37,13 @@ export class InvalidMomentError extends ApiError {
   readonly code = 'invalid_moment';
 }
 
+/** Too many free-text match requests from this server instance. */
+export class RateLimitedError extends ApiError {
+  override readonly name = 'RateLimitedError';
+  readonly status = 429;
+  readonly code = 'rate_limited';
+}
+
 /** A valid ID whose verse or chapter isn't in the text (`PHP.4.24`), or an unknown route. */
 export class NotFoundError extends ApiError {
   override readonly name = 'NotFoundError';

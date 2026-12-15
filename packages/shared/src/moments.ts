@@ -38,3 +38,26 @@ export const MOMENTS: readonly Moment[] = [
 
 /** The number of verses in every moment's list. */
 export const MOMENT_LIST_SIZE = 12;
+
+export const MOMENT_KEYWORDS: Readonly<Record<MomentId, readonly string[]>> = {
+  anxious: ['anxious', 'anxiety', 'worried', 'worry', 'panic'],
+  grateful: ['grateful', 'thankful', 'blessed', 'gratitude'],
+  lonely: ['lonely', 'alone', 'isolated', 'abandoned'],
+  tired: ['tired', 'exhausted', 'weary', 'burned out'],
+  grieving: ['grief', 'grieving', 'loss', 'lost someone', 'mourning'],
+  afraid: ['afraid', 'fear', 'scared', 'terrified'],
+  angry: ['angry', 'rage', 'furious', 'resentful'],
+  hopeful: ['hopeful', 'hope', 'encouraged', 'future'],
+  'big-decision': ['decision', 'choose', 'choice', 'direction', 'wisdom'],
+  joyful: ['joyful', 'joy', 'happy', 'celebrating'],
+};
+
+export function findMomentByKeywords(text: string): MomentId | null {
+  const normalized = text.toLocaleLowerCase();
+  for (const moment of MOMENTS) {
+    if (MOMENT_KEYWORDS[moment.id].some((keyword) => normalized.includes(keyword))) {
+      return moment.id;
+    }
+  }
+  return null;
+}

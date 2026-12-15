@@ -246,6 +246,40 @@ def run_draft(root: Path, args: argparse.Namespace) -> None:
         raise StepError(f"{len(report.failed)} groups failed and wrote nothing: {failed}")
 
 
+def run_embed(root: Path) -> None:
+    if not os.environ.get("OPENAI_API_KEY"):
+        raise StepError("OPENAI_API_KEY isn't set: add it to .env (see .env.example).")
+    from openai import OpenAI
+
+    from lamp.embed import MODEL, EmbedError, embed_bsbs
+
+    bsb = next(text for text in read_texts(root) if text.translation == "BSB")
+    verses = [
+        (verse.osis, verse.text)
+        for book in bsb.books
+        for chapter in book.chapters
+        for verse in chapter.verses
+        if not verse.omitted and verse.text is not None
+    ]
+    try:
+        with psycopg.connect(database_url(), connect_timeout=15) as conn:
+            result = embed_bsbs(conn, OpenAI(timeout=60), verses)
+    except (EmbedError, psycopg.Error) as error:
+        raise StepError(f"embed: {error}") from error
+    report = {
+        "ok": True,
+        "model": MODEL,
+        "rows": result.rows,
+        "input_tokens": result.input_tokens,
+    }
+    path = root / "out" / "embed-report.json"
+    path.write_text(json.dumps(report, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(
+        f"embed: {result.rows} BSB verses, {result.input_tokens:,} tokens in, "
+        f"model {MODEL} -> {path}"
+    )
+
+
 def run_pack(root: Path) -> None:
     try:
         with connect(database_url()) as conn:
@@ -300,7 +334,7 @@ IMPLEMENTED: dict[str, Callable[[Path], None]] = {
 }
 
 # Commands with their own runner that aren't steps.
-RUNNERS: dict[str, Callable[[Path], None]] = {**IMPLEMENTED, "all": run_all}
+RUNNERS: dict[str, Callable[[Path], None]] = {**IMPLEMENTED, "all": run_all, "embed": run_embed}
 
 # Commands that take arguments of their own.
 ARG_RUNNERS: dict[str, Callable[[Path, argparse.Namespace], None]] = {"draft": run_draft}

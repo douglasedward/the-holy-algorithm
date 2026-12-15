@@ -10,6 +10,7 @@ import {
   bigint,
   boolean,
   check,
+  customType,
   foreignKey,
   integer,
   jsonb,
@@ -21,6 +22,18 @@ import {
   unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
+
+const vector1536 = customType<{ data: number[]; driverData: string }>({
+  dataType: () => 'vector(1536)',
+  fromDriver: (value) =>
+    typeof value === 'string'
+      ? value
+          .slice(1, -1)
+          .split(',')
+          .map((n) => Number(n))
+      : [],
+  toDriver: (value) => `[${value.join(',')}]`,
+});
 
 // --- Bible text (written only by the pipeline) -------------------------------------------
 
@@ -290,5 +303,34 @@ export const adminAuditLog = pgTable(
       'admin_audit_action_check',
       sql`${t.action} IN ('approve', 'reject', 'edit', 'publish', 'rollback')`,
     ),
+  ],
+);
+
+// --- Free-text matching ---------------------------------------------------------------
+
+/** One BSB embedding per OSIS verse, pinned to the model that created it. */
+export const verseEmbeddings = pgTable(
+  'verse_embeddings',
+  {
+    osis: text('osis').primaryKey(),
+    model: text('model').notNull(),
+    embedding: vector1536('embedding').notNull(),
+  },
+  (t) => [check('verse_embeddings_model_check', sql`${t.model} <> ''`)],
+);
+
+/** Server-side aggregate AI metrics; no user text or identifiers. */
+export const countersDaily = pgTable(
+  'counters_daily',
+  {
+    date: text('date').notNull(),
+    metric: text('metric').notNull(),
+    key: text('key').notNull(),
+    count: bigint('count', { mode: 'number' }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.date, t.metric, t.key] }),
+    check('counters_daily_date_check', sql`${t.date} ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'`),
+    check('counters_daily_count_check', sql`${t.count} >= 0`),
   ],
 );

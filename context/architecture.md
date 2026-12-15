@@ -65,7 +65,7 @@ and records the version in Postgres.
 | API | Hono (TypeScript) on Vercel Functions (Fluid compute, region `iad1`, next to Neon's `aws-us-east-1`); locally `@hono/node-server` run by `tsx` (dev only) | Data API, `/v1/match`, MCP server, admin pages. `src/app.ts` builds the app (its default export); `pnpm --filter @lamp/api build` bundles it with esbuild into `dist/app.js`, inlining `@lamp/shared` and leaving npm packages external, and Vercel deploys that bundle from the `dist` output directory (decided 2026-12-14: Vercel compiles TypeScript file by file, which leaves extensionless ESM imports and `.ts` package exports that Node can't load). `src/server.ts` is the local dev server |
 | CDN and blobs | Vercel CDN; Vercel Blob for pack files | Immutable versioned packs; cache headers on API reads |
 | AI | OpenAI API, official `openai` SDK called directly (no gateway), behind a small adapter in `apps/api/src/ai/` | Classify free text into a moment; score search-found verses for fit; draft content in the pipeline (Python `openai` SDK) |
-| Embeddings | OpenAI embeddings (for example `text-embedding-3-small`; confirm in unit 9) | Verse vectors for retrieval, built by the pipeline, query embedded per request |
+| Embeddings | OpenAI `text-embedding-3-small` (1,536 dimensions) | Verse vectors for retrieval, built by `lamp embed`, queried per `/v1/match` request |
 | Crisis detection | A shared keyword list first (device and server), then the OpenAI Moderation API (free; self-harm categories) as a second check | Decides whether the support card shows. The matching model never decides crisis |
 | MCP | `@modelcontextprotocol/sdk` over Streamable HTTP, mounted in the Hono app | Verse tools for AI assistants |
 | Observability | Structured JSON logs (Vercel log drain), Sentry (API: `@sentry/node` with no default integrations, no tracing and no request data, fed only by the API's error handler; app later), uptime and error-rate alerts | Errors, latency, cost, alerts |
@@ -631,6 +631,13 @@ decided 2026-12-15).
   env vars. Never in the app bundle or `EXPO_PUBLIC_*`.
 
 ## Free-text Matching (`POST /v1/match`)
+
+Unit 9 implementation uses `gpt-6.2-sol` for moment classification and fit
+scoring, and `text-embedding-3-small` at 1,536 dimensions for verse retrieval.
+The verse search keeps the top 30 candidates, accepts fit scores of `0.7` or
+higher, and merges at most 3 extras after the first curated verse. The public
+route is limited to 30 requests per minute per server instance; the final
+cross-instance Redis decision remains serverless infrastructure work.
 
 1. Validate `{ text (1–500 chars), translation: 'BSB'|'KJV'|'WEB', region? }`.
 2. **Crisis, keywords first:** the shared crisis keyword list runs on `text`

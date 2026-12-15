@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./moments": "./src/moments.ts",
     "./refs": "./src/refs/index.ts",
+    "./crisis": "./src/crisis.ts",
     "./schemas": "./src/schemas/index.ts"
   },
   "scripts": {

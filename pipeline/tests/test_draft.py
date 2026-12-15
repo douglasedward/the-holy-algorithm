@@ -20,6 +20,7 @@ from lamp.draft.candidates import devotionals_for_month, moment_candidates, votd
 from lamp.draft.errors import DraftError
 from lamp.draft.model import DayPick, MomentPicks, MonthPicks, Out, Pick, Usage
 from lamp.draft.run import draft_moments, draft_votd, month_dates
+from lamp.draft.store import DraftRow, bsb_passages, replace_drafts
 from lamp.holy_algorithm import (
     Attribution,
     Devotional,
@@ -229,6 +230,13 @@ def test_candidate_text_is_the_bsb_text_from_postgres(conn: psycopg.Connection) 
 
 
 @needs_postgres
+def test_bsb_passages_require_every_verse_in_the_span(conn: psycopg.Connection) -> None:
+    found = bsb_passages(conn, ["ACT.8.36-ACT.8.37", "PHP.4.6-PHP.4.7"])
+    assert "ACT.8.36-ACT.8.37" not in found
+    assert "PHP.4.6-PHP.4.7" in found
+
+
+@needs_postgres
 def test_an_invalid_answer_is_retried_with_its_problems(conn: psycopg.Connection) -> None:
     def answer(request: dict[str, Any]) -> MomentPicks:
         if "previous_problems" in request:
@@ -337,6 +345,33 @@ def test_a_redraft_keeps_approved_and_rejected_rows(conn: psycopg.Connection) ->
 
 
 @needs_postgres
+def test_replace_drafts_refuses_a_reference_rejected_during_drafting(
+    conn: psycopg.Connection,
+) -> None:
+    draft_moments(conn, FakeModel(first_candidates), DATA, [ANXIOUS], run_id="run-1", now=NOW)
+    first = rows(conn, "moment_verse", "anxious")[0][1]
+    conn.execute(
+        "UPDATE drafts SET status = 'rejected', reviewed_at = now() "
+        "WHERE kind = 'moment_verse' AND osis = %s",
+        (first,),
+    )
+    replacement = DraftRow(
+        kind="moment_verse",
+        group_key="anxious",
+        item_key=first,
+        position=1,
+        osis=first,
+        source="Anxiety",
+        rationale="replacement",
+        model="fake-model",
+        prompt_version="moment_list.v1",
+        run_id="run-2",
+    )
+    with pytest.raises(DraftError, match="rejected references cannot be drafted"):
+        replace_drafts(conn, "moment_verse", "anxious", [replacement], NOW)
+
+
+@needs_postgres
 def test_a_fully_approved_moment_is_skipped(conn: psycopg.Connection) -> None:
     draft_moments(conn, FakeModel(first_candidates), DATA, [ANXIOUS], run_id="run-1", now=NOW)
     conn.execute("UPDATE drafts SET status = 'approved', reviewed_at = now()")
@@ -359,6 +394,24 @@ def test_the_verse_of_the_day_fills_each_date_once(conn: psycopg.Connection) -> 
     ).fetchall()
     assert [d[0] for d in days] == month_dates(1)
     assert all(int(key[3:]) == position for key, position in days)
+
+
+@needs_postgres
+def test_a_rejected_assigned_devotional_is_replaced_not_failed(
+    conn: psycopg.Connection,
+) -> None:
+    conn.execute(
+        "INSERT INTO drafts "
+        "(kind, group_key, item_key, position, osis, source, rationale, status, "
+        "model, prompt_version, run_id, reviewed_at) "
+        "VALUES ('votd', '01', '01-01', 1, 'ACT.8.1', 'devotional', 'no', "
+        "'rejected', 'fixture', 'fixture', 'fixture', now())"
+    )
+    model = FakeModel(fill_dates)
+    report = draft_votd(conn, model, DATA, [1], run_id="run-1", now=NOW)
+
+    assert report.ok
+    assert "ACT.8.1" not in {c["osis"] for c in model.requests[0]["candidates"]}
 
 
 @needs_postgres

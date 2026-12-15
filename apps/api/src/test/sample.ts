@@ -50,7 +50,10 @@ export async function withNoCurrentPack(test: () => Promise<void>): Promise<void
     await client.query('UPDATE pack_versions SET current = false');
     await test();
   } finally {
-    await client.query('UPDATE pack_versions SET current = true WHERE version = 1');
-    await client.end();
+    try {
+      await client.query('UPDATE pack_versions SET current = true WHERE version = 1');
+    } finally {
+      await client.end();
+    }
   }
 }

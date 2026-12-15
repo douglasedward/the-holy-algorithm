@@ -333,7 +333,9 @@ def draft_votd(
         by_osis = {c.osis: c for c in pool}
         assigned = devotionals_for_month(data, month)
         approved_osis = {r.osis for r in rows if r.status == "approved"}
-        unavailable = [o for o in assigned if o not in by_osis and o not in approved_osis]
+        unavailable = [
+            o for o in assigned if o not in by_osis and o not in approved_osis and o not in rejected
+        ]
         if unavailable:
             report.failed[group] = [
                 f"{o} (assigned devotional) is unavailable in the BSB passage index"

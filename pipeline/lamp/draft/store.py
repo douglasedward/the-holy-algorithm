@@ -11,7 +11,7 @@ import psycopg
 
 from lamp.draft.errors import DraftError
 from lamp.load import MIGRATE_HINT
-from lamp.refs import parse_osis
+from lamp.refs import BOOKS, parse_osis
 
 DRAFT_COLUMNS: tuple[str, ...] = (
     "id",
@@ -90,12 +90,38 @@ def bsb_passages(conn: psycopg.Connection, osis_ids: list[str]) -> dict[str, Pas
         if ref.start.verse is None or ref.end.verse is None:
             continue
         rows = conn.execute(
-            "SELECT text FROM verses WHERE translation_id = 'BSB' AND book_id = %s "
+            "SELECT chapter, verse, text FROM verses WHERE translation_id = 'BSB' AND book_id = %s "
             "AND (chapter, verse) >= (%s, %s) AND (chapter, verse) <= (%s, %s) "
             "ORDER BY chapter, verse",
             (ref.book, ref.start.chapter, ref.start.verse, ref.end.chapter, ref.end.verse),
         ).fetchall()
-        texts = [text for (text,) in rows]
+        maxima: dict[int, int] = dict(
+            conn.execute(
+                "SELECT chapter, max(verse) FROM verses "
+                "WHERE translation_id = 'BSB' AND book_id = %s "
+                "AND chapter BETWEEN %s AND %s GROUP BY chapter",
+                (ref.book, ref.start.chapter, ref.end.chapter),
+            ).fetchall()
+        )
+        book = next((b for b in BOOKS if b.id == ref.book), None)
+        if book is None:
+            continue
+        expected: list[tuple[int, int]] = []
+        for chapter in range(ref.start.chapter, ref.end.chapter + 1):
+            verse_start = ref.start.verse if chapter == ref.start.chapter else 1
+            verse_end = (
+                ref.end.verse
+                if chapter == ref.end.chapter and ref.end.verse is not None
+                else maxima.get(chapter)
+            )
+            if verse_end is None:
+                continue
+            for verse in range(verse_start, verse_end + 1):
+                expected.append((chapter, verse))
+        actual = {(chapter, verse): text for chapter, verse, text in rows}
+        if any((chapter, verse) not in actual for chapter, verse in expected):
+            continue
+        texts = [actual[(chapter, verse)] for chapter, verse in expected]
         if texts and all(texts):
             found[osis] = Passage(" ".join(texts), len(texts))
     return found
@@ -119,6 +145,17 @@ def replace_drafts(
     """In one transaction: delete the group's rows still in `draft`, then insert `rows`.
     Approved and rejected rows are never touched. Returns the rows deleted."""
     with conn.transaction():
+        new_ids = {row.osis for row in rows}
+        rejected = {
+            osis
+            for (osis,) in conn.execute(
+                "SELECT osis FROM drafts WHERE kind = %s AND status = 'rejected'",
+                (kind,),
+            )
+            if osis in new_ids
+        }
+        if rejected:
+            raise DraftError(f"rejected references cannot be drafted: {sorted(rejected)}")
         deleted = conn.execute(
             "DELETE FROM drafts WHERE kind = %s AND group_key = %s AND status = 'draft'",
             (kind, group_key),

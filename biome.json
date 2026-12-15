@@ -15,7 +15,8 @@
       "**/*.cjs",
       "**/*.json",
       "**/*.jsonc",
-      "!pipeline"
+      "!pipeline",
+      "!apps/api/src/db/migrations"
     ]
   },
   "formatter": {

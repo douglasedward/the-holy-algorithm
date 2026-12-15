@@ -27,6 +27,12 @@ jobs:
       # The whole repo, including root config files no package lints.
       - run: pnpm exec biome ci .
       - run: pnpm turbo typecheck lint test
+      # The schema and the committed migrations agree: generating finds nothing new.
+      - run: pnpm --filter @lamp/api db:check
+      - run: |
+          pnpm --filter @lamp/api db:generate
+          git status --porcelain -- apps/api/src/db/migrations | (! grep .) \
+            || { echo "schema.ts changed without a migration: run pnpm --filter @lamp/api db:generate"; exit 1; }
 
   pipeline:
     name: Pipeline (ruff, mypy, pytest)
@@ -34,6 +40,23 @@ jobs:
     defaults:
       run:
         working-directory: pipeline
+    # The same image as docker-compose.yml; the `lamp load` tests run against it.
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_USER: lamp
+          POSTGRES_PASSWORD: lamp
+          POSTGRES_DB: lamp_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lamp -d lamp_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      TEST_DATABASE_URL: postgresql://lamp:lamp@localhost:5432/lamp_test
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2 (no floating major tags)

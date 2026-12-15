@@ -1,0 +1,353 @@
+{
+  "id": "f8820c1e-b927-4480-9b79-763cfcfb41f8",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.books": {
+      "name": "books",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "testament": {
+          "name": "testament",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chapters": {
+          "name": "chapters",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "books_position_unique": {
+          "name": "books_position_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "position"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "books_position_check": {
+          "name": "books_position_check",
+          "value": "\"books\".\"position\" BETWEEN 1 AND 66"
+        },
+        "books_testament_check": {
+          "name": "books_testament_check",
+          "value": "\"books\".\"testament\" IN ('OT', 'NT')"
+        },
+        "books_chapters_check": {
+          "name": "books_chapters_check",
+          "value": "\"books\".\"chapters\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.chapters": {
+      "name": "chapters",
+      "schema": "",
+      "columns": {
+        "translation_id": {
+          "name": "translation_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "book_id": {
+          "name": "book_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chapter": {
+          "name": "chapter",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "osis": {
+          "name": "osis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "verse_count": {
+          "name": "verse_count",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "superscription": {
+          "name": "superscription",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "chapters_translation_id_translations_id_fk": {
+          "name": "chapters_translation_id_translations_id_fk",
+          "tableFrom": "chapters",
+          "tableTo": "translations",
+          "columnsFrom": [
+            "translation_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "chapters_book_id_books_id_fk": {
+          "name": "chapters_book_id_books_id_fk",
+          "tableFrom": "chapters",
+          "tableTo": "books",
+          "columnsFrom": [
+            "book_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "chapters_translation_id_book_id_chapter_pk": {
+          "name": "chapters_translation_id_book_id_chapter_pk",
+          "columns": [
+            "translation_id",
+            "book_id",
+            "chapter"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "chapters_translation_osis_unique": {
+          "name": "chapters_translation_osis_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "translation_id",
+            "osis"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "chapters_chapter_check": {
+          "name": "chapters_chapter_check",
+          "value": "\"chapters\".\"chapter\" >= 1"
+        },
+        "chapters_verse_count_check": {
+          "name": "chapters_verse_count_check",
+          "value": "\"chapters\".\"verse_count\" >= 1"
+        },
+        "chapters_osis_check": {
+          "name": "chapters_osis_check",
+          "value": "\"chapters\".\"osis\" = \"chapters\".\"book_id\" || '.' || \"chapters\".\"chapter\"::text"
+        },
+        "chapters_superscription_check": {
+          "name": "chapters_superscription_check",
+          "value": "\"chapters\".\"superscription\" <> ''"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.translations": {
+      "name": "translations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_provider": {
+          "name": "source_provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_id": {
+          "name": "source_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_url": {
+          "name": "source_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_sha256": {
+          "name": "source_sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "translations_id_check": {
+          "name": "translations_id_check",
+          "value": "\"translations\".\"id\" IN ('BSB', 'KJV', 'WEB')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.verses": {
+      "name": "verses",
+      "schema": "",
+      "columns": {
+        "translation_id": {
+          "name": "translation_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "book_id": {
+          "name": "book_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "chapter": {
+          "name": "chapter",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "verse": {
+          "name": "verse",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "osis": {
+          "name": "osis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "omitted": {
+          "name": "omitted",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "verses_chapter_fk": {
+          "name": "verses_chapter_fk",
+          "tableFrom": "verses",
+          "tableTo": "chapters",
+          "columnsFrom": [
+            "translation_id",
+            "book_id",
+            "chapter"
+          ],
+          "columnsTo": [
+            "translation_id",
+            "book_id",
+            "chapter"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "verses_translation_id_book_id_chapter_verse_pk": {
+          "name": "verses_translation_id_book_id_chapter_verse_pk",
+          "columns": [
+            "translation_id",
+            "book_id",
+            "chapter",
+            "verse"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "verses_translation_osis_unique": {
+          "name": "verses_translation_osis_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "translation_id",
+            "osis"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "verses_verse_check": {
+          "name": "verses_verse_check",
+          "value": "\"verses\".\"verse\" >= 1"
+        },
+        "verses_osis_check": {
+          "name": "verses_osis_check",
+          "value": "\"verses\".\"osis\" = \"verses\".\"book_id\" || '.' || \"verses\".\"chapter\"::text || '.' || \"verses\".\"verse\"::text"
+        },
+        "verses_text_check": {
+          "name": "verses_text_check",
+          "value": "(\"verses\".\"omitted\" AND \"verses\".\"text\" IS NULL) OR (NOT \"verses\".\"omitted\" AND \"verses\".\"text\" IS NOT NULL AND \"verses\".\"text\" <> '')"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

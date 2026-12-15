@@ -16,7 +16,8 @@ never calls those sources (invariant 5).
                         ▼
   pipeline/  (Python, uv)                               OpenAI
   ingest → normalize to OSIS → validate        ◄─────── lamp embed (vectors)
-  → load → embed → build-bible-db → pack                lamp draft (content)
+  → load → build-bible-db → pack                        lamp draft (content)
+  (`lamp all`; embed and draft run only on purpose)
                         │
        ┌────────────────┼───────────────────────┐
        ▼                ▼                       ▼
@@ -54,9 +55,9 @@ never calls those sources (invariant 5).
 | ----- | ---------- | ---- |
 | Monorepo | pnpm workspaces + Turborepo, shared versions in the pnpm catalog (`pnpm-workspace.yaml`) | Builds, tests and lints `apps/*` and `packages/*` with caching. Internal packages (`@lamp/shared`) export TypeScript source; there is no build step between packages |
 | Lint and format (TypeScript) | Biome, plus a GritQL plugin (`biome/no-hex-colors.grit`) | Formats and lints TypeScript, JavaScript and JSON only (Markdown is left alone); enforces the `openai` import boundary and the raw-hex ban in `apps/mobile` outside `src/theme/tokens.ts` |
-| Pipeline | Python 3.12+, uv, pydantic, pytest, ruff, mypy (strict) | Ingest, normalize, validate, load Postgres, build `bible.db`, emit packs, compute embeddings |
-| Database | Postgres on Neon (through the Vercel Marketplace), pgvector | Canonical verse index, content, drafts, pack versions, counters |
-| DB access (TypeScript) | Drizzle ORM + drizzle-kit migrations, Neon serverless driver | Typed queries from the API |
+| Pipeline | Python 3.12+, uv, pydantic, pytest, ruff, mypy (strict), psycopg 3 (`lamp load`), the standard library's `sqlite3` (`bible.db`) | Ingest, normalize, validate, load Postgres, build `bible.db`, emit packs, compute embeddings |
+| Database | Postgres 18 on Neon (through the Vercel Marketplace, `aws-us-east-1`), pgvector 0.8.7. Locally and in CI, the matching `pgvector/pgvector:0.8.7-pg18` image (`docker-compose.yml`, the CI service container); change all three together | Canonical verse index, content, drafts, pack versions, counters |
+| DB access (TypeScript) | Drizzle ORM + drizzle-kit migrations (`pg` driver for `db:migrate`), Neon serverless driver | Typed queries from the API |
 | API | Hono (TypeScript) on Vercel Functions; locally `@hono/node-server` run by `tsx` (dev only) | Data API, `/v1/match`, MCP server, admin pages. `src/index.ts` is the Vercel entry, `src/server.ts` the local dev server |
 | CDN and blobs | Vercel CDN; Vercel Blob for pack files | Immutable versioned packs; cache headers on API reads |
 | AI | OpenAI API, official `openai` SDK called directly (no gateway), behind a small adapter in `apps/api/src/ai/` | Classify free text into a moment; score search-found verses for fit; draft content in the pipeline (Python `openai` SDK) |
@@ -110,9 +111,9 @@ never calls those sources (invariant 5).
 ## Storage Model
 
 - **Postgres (Neon), the source of truth on the server:**
-  - `books`, `verses` (OSIS ID, translation, text) and `verse_embeddings`
-    (pgvector, one per OSIS verse, embedded from BSB, with the model name
-    stored so a model change means a full re-embed);
+  - `translations`, `books`, `chapters` and `verses` (see "Bible Tables"), and
+    `verse_embeddings` (pgvector, one per OSIS verse, embedded from BSB, with
+    the model name stored so a model change means a full re-embed);
   - `moments` and `moment_verses` (ordered OSIS refs), `feelings` (Kids),
     `passage_context`, `new_reader_notes`, `verse_of_the_day` (365 entries keyed
     by month and day; Feb 29 reuses Feb 28), `ritual_days`;
@@ -131,7 +132,10 @@ never calls those sources (invariant 5).
   - a published version is never modified. A change means a new version.
 - **Bundled `bible.db` (in the app):** the full BSB, KJV and WEB text by OSIS
   ID, built by the pipeline and shipped in the binary for offline reading.
-  Bible text changes rarely, so it updates with app releases, not packs.
+  Bible text changes rarely, so it updates with app releases, not packs. It is
+  committed to git (marked binary in `.gitattributes`; decided 2026-12-14): it
+  is reproducible and changes only when the text is deliberately re-pinned, so
+  a clone can build the app without running the pipeline.
 - **App `lamp.db` (on the device):**
   - saves, notes, ritual completions and settings;
   - the cached current pack set.
@@ -273,6 +277,64 @@ How the pipeline turns the Holy Algorithm dataset into OSIS-keyed records
   `-text` in `.gitattributes`), together with `versification.json`: each
   translation's verse counts and omitted verses, with no text. Both are
   written by `tests/fixtures/write_validation_fixtures.py`.
+
+## Bible Tables
+
+How the normalized text is stored, in Postgres and in `bible.db` (unit 5,
+decided 2026-12-14).
+
+- **One set of rows, two stores.** `pipeline/lamp/rows.py` turns the three
+  normalized translations into rows. `lamp load` writes them to Postgres and
+  `lamp build-bible-db` writes the same rows to SQLite, with the same tables
+  and column names, so the app, the API and the MCP server read the same
+  text.
+- **Tables:**
+  - `translations`: `id` (`BSB`, `KJV`, `WEB`), `name`, and the pinned source
+    (`source_provider`, `source_id`, `source_url`, `source_sha256`);
+  - `books`: the 66-book canon, `id` (USFM code), `position` (1–66), `name`,
+    `testament` (`OT` for the first 39, `NT`), `chapters`;
+  - `chapters`: per translation, `book_id`, `chapter`, `osis` (`PSA.3`),
+    `verse_count`, and `superscription` (a Psalm's title, never in verse 1);
+  - `verses`: per translation, `book_id`, `chapter`, `verse`, `osis`
+    (`PHP.4.6`), `text` and `omitted`. Every translation has all 31,102 KJV
+    verse keys. An omitted verse is a row with `omitted` set and no text.
+- **Keys and constraints.** The primary key of `verses` is
+  `(translation_id, book_id, chapter, verse)`, with a unique
+  `(translation_id, osis)`. A range never leaves its book, so a passage read is
+  one index range on `(chapter, verse)`, including cross-chapter ranges. Check
+  constraints hold `osis` to the numbers, and text to `omitted` (text present
+  and non-empty, or omitted with none). Verses reference their chapter, and
+  chapters their translation and book.
+- **Postgres:** the schema is `apps/api/src/db/schema.ts`. drizzle-kit
+  generates the migrations into `apps/api/src/db/migrations/` (committed,
+  never edited; CI fails if the schema changes without one), and
+  `pnpm --filter @lamp/api db:migrate` applies them. The pipeline never
+  creates tables.
+- **`lamp load`** merges, in one transaction:
+  - it checks that the live tables have exactly the columns it writes, and
+    fails with a hint to migrate if not;
+  - it copies the rows into temporary tables, deletes the rows that are gone
+    (children first), then inserts new rows and updates changed ones (parents
+    first);
+  - unchanged rows are never rewritten, so a second run changes nothing. Any
+    error rolls the whole load back.
+  It reads `DATABASE_URL` (Neon's direct, unpooled URL).
+- **TLS to Neon:** connections verify the server certificate
+  (`sslmode=verify-full`), not just encrypt (`require`). Node's `pg` uses its
+  own CA store. psycopg's bundled libpq can't find the macOS roots with
+  `sslrootcert=system`, so the pipeline's URL names the CA file
+  (`sslrootcert=/etc/ssl/cert.pem` on macOS). See the `.env.example` files.
+- **`bible.db`:** STRICT, `WITHOUT ROWID` tables with the same checks and
+  keys. `PRAGMA user_version` is the schema version (1), bumped when the
+  tables change. It's built into a temporary file and moved into place, so a
+  failed build keeps the old file. The same rows built with the same SQLite
+  library give the same bytes (SQLite writes its version into the header). It
+  is about 17.6 MB.
+- **Tests:** the `lamp load` tests apply the committed drizzle migrations to a
+  fresh schema in `TEST_DATABASE_URL` (the `lamp_test` database locally, a
+  service container in CI) and are skipped without it. The sample text is
+  pipeline output: Psalm 3, Acts 8 and Philippians 4, normalized from the
+  helloao fixtures.
 
 ## Auth and Access Model
 

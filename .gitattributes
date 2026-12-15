@@ -1,2 +1,5 @@
 # Upstream bytes, pinned by SHA-256: never convert line endings.
 pipeline/tests/fixtures/holy_algorithm/*.csv -text
+
+# The app's bundled Bible, built by `lamp build-bible-db`: a binary, never diffed or merged.
+apps/mobile/assets/bible.db binary

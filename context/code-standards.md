@@ -81,11 +81,17 @@
   Golden files are reviewed pipeline output, written by
   `tests/fixtures/write_golden.py`.
 - One CLI entry point: `uv run lamp <step>`, with the steps `ingest`,
-  `normalize`, `validate`, `load`, `embed`, `build-bible-db` and `pack`, and
-  `all` to run them in order.
-- `uv run lamp draft` drafts content with OpenAI and writes rows with status
-  `draft`. It is not part of `all`: it costs money and isn't deterministic, so
-  it runs only on purpose.
+  `normalize`, `validate`, `load`, `build-bible-db` and `pack`, and `all` to
+  run them in order. `all` skips a step that isn't built yet and says so.
+- Two commands call OpenAI and are never part of `all` (decided 2026-12-14):
+  they cost money and aren't deterministic, so they run only on purpose.
+  - `uv run lamp embed` embeds every verse into pgvector.
+  - `uv run lamp draft` drafts content and writes rows with status `draft`.
+- Steps that need secrets read them from the environment. Run them with
+  `uv run --env-file .env lamp <step>`; `.env` follows `pipeline/.env.example`.
+- The pipeline writes Postgres rows but never creates tables: the schema and
+  its migrations belong to `apps/api` (drizzle-kit). `lamp load` checks the live
+  columns before it writes.
 - Validation failures are reported in a machine-readable report
   (`pipeline/out/report.json`) and fail the run. Nothing is silently dropped.
 
@@ -200,7 +206,11 @@
   - a golden test that a known chapter (Philippians 4, all three translations)
     produces exact text;
   - a test that every Holy Algorithm `topic_verses` row resolves or is listed
-    in the report.
+    in the report;
+  - Postgres tests (`lamp load`) against `TEST_DATABASE_URL`, a database they
+    may wipe, with the committed drizzle migrations applied. Locally that's the
+    `lamp_test` database from `docker-compose.yml`; in CI, a service container
+    with the same image. Without it they're skipped, with the reason shown.
 - **API (Vitest):**
   - handlers tested with Hono's `app.request()` against a test database (a Neon
     branch or local Postgres);

@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 5: Pipeline, load and build.
+- Unit 6: Data API v1.
 
 ## Completed
 
@@ -49,9 +49,24 @@ Update this file after every meaningful implementation change.
     resolves; otherwise the run fails.
   - See "Holy Algorithm Data" in `architecture.md`.
 
+- Unit 5, load and build (2026-12-14):
+  - a drizzle schema and first migration in `apps/api` for `translations`,
+    `books`, `chapters` and `verses`;
+  - `lamp load` merges the text into Postgres in one transaction, after a
+    column check, and a second run changes nothing;
+  - `lamp build-bible-db` writes the same rows to
+    `apps/mobile/assets/bible.db` (17.6 MB, byte-reproducible, committed);
+  - `lamp all` runs without `embed`;
+  - local Postgres through `docker-compose.yml`, the same image in CI, and a
+    migration drift check;
+  - Neon (Postgres 18.7, `aws-us-east-1`, through the Vercel Marketplace) is
+    migrated and loaded: 31,102 verses per translation, BSB 16 and WEB 4
+    omitted.
+  See "Bible Tables" in `architecture.md`.
+
 ## In Progress
 
-- None. Unit 5 is next.
+- None. Unit 6 is next.
 
 ## Next Up
 
@@ -64,11 +79,7 @@ first.
 2. **OSIS references.** Done; see Completed.
 3. **Pipeline: ingest and normalize Bible text.** Done; see Completed.
 4. **Pipeline: Holy Algorithm data.** Done; see Completed.
-5. **Pipeline: load and build.**
-   - Postgres schema through drizzle-kit (owned by `apps/api`).
-   - `lamp load` writes the verses and books.
-   - `lamp build-bible-db` writes `apps/mobile/assets/bible.db`.
-   - Provision a Neon database through the Vercel Marketplace.
+5. **Pipeline: load and build.** Done; see Completed.
 6. **Data API v1.**
    - `GET /v1/passages/:osis`, `/v1/verses/:osis`, `/v1/sources`.
    - Translation query param, `ETag`, `Cache-Control`, `304`.
@@ -167,11 +178,6 @@ first.
 
 ## Open Questions
 
-- **Does `lamp all` run `embed`?** `code-standards.md` lists `embed` among the
-  steps `all` runs, but `all` is meant to stay byte-reproducible and never
-  spend on OpenAI (the reason `draft` is kept out). The unit 1 CLI stub
-  follows `code-standards.md` for now. Decide before unit 5, when `all` first
-  runs for real.
 - **BSB source spacing typos.** helloao's BSB has about 30 stray spaces inside
   verse pieces (`Nevertheless ,`, `( which`, `‘ I`, `“No, ” he said`). The
   pipeline keeps the published text. Report them upstream, or add a pinned
@@ -203,7 +209,8 @@ first.
   Tune in unit 9 with the labeled set.
 - **Hosting details.** Vercel (Functions + Blob + CDN) with Neon through the
   Marketplace is the plan. Confirm the project domain and the Neon region (near
-  the Vercel function region).
+  the Vercel function region). Neon is in `aws-us-east-1`, next to Vercel's
+  default `iad1`; confirm the function region when unit 6 deploys.
 - **Rate-limit store.** In-memory per instance is weak on serverless. An
   Upstash Redis from the Marketplace is the likely choice; decide in unit 9.
 - **Helpline table.** Which regions to cover in v1 beyond the US, and how each
@@ -215,6 +222,25 @@ first.
   truthfully. Decide in unit 9.
 
 ## Architecture Decisions
+
+- **Load and build, decided 2026-12-14 (unit 5; see "Bible Tables" in
+  `architecture.md`):**
+  - `lamp all` never runs `embed`: like `draft`, it calls OpenAI, so it runs
+    only on purpose. `all` is ingest → normalize → validate → load →
+    build-bible-db → pack;
+  - unit 5 ships as one unit (schema, load and `bible.db` together);
+  - Postgres and `bible.db` hold the same four tables (`translations`,
+    `books`, `chapters`, `verses`); superscriptions live on `chapters`, and
+    omitted verses are rows with no text;
+  - `lamp load` merges in one transaction and never creates tables; drizzle
+    owns the schema;
+  - local Postgres is the `pgvector/pgvector:0.8.7-pg18` image through Docker
+    Compose (with Colima), and the same image is CI's service container. It
+    matches Neon, which runs Postgres 18 with pgvector 0.8.7;
+  - connections to Neon verify the server certificate (`sslmode=verify-full`);
+  - `apps/mobile/assets/bible.db` is committed (binary), because it's
+    reproducible and changes only on a deliberate re-pin;
+  - the user provisions Neon through the Vercel Marketplace.
 
 - **Holy Algorithm data, decided 2026-12-14 (unit 4; see "Holy Algorithm
   Data" in `architecture.md`):**

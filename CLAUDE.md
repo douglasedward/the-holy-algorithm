@@ -26,7 +26,10 @@ invent behavior.
   `pnpm exec biome ci .` for the root config files
 - API locally: `pnpm --filter api dev` (port 3000, or `PORT`)
 - Local Postgres: `docker compose up -d` (start Colima first); the databases
-  are `lamp` and `lamp_test`, both `postgresql://lamp:lamp@localhost:5432/…`
+  are `lamp`, `lamp_test` (pipeline tests) and `lamp_api_test` (API tests), all
+  `postgresql://lamp:lamp@localhost:5432/…`
+- API route tests: set `API_TEST_DATABASE_URL` to the `lamp_api_test` URL
+  (they wipe and reload it, and skip without it)
 - Schema: `pnpm --filter @lamp/api db:generate` (after editing
   `src/db/schema.ts`), `pnpm --filter @lamp/api db:migrate`
 - Pipeline (in `pipeline/`): `uv run ruff check`, `uv run mypy`,

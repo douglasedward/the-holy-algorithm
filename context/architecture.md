@@ -57,14 +57,14 @@ never calls those sources (invariant 5).
 | Lint and format (TypeScript) | Biome, plus a GritQL plugin (`biome/no-hex-colors.grit`) | Formats and lints TypeScript, JavaScript and JSON only (Markdown is left alone); enforces the `openai` import boundary and the raw-hex ban in `apps/mobile` outside `src/theme/tokens.ts` |
 | Pipeline | Python 3.12+, uv, pydantic, pytest, ruff, mypy (strict), psycopg 3 (`lamp load`), the standard library's `sqlite3` (`bible.db`) | Ingest, normalize, validate, load Postgres, build `bible.db`, emit packs, compute embeddings |
 | Database | Postgres 18 on Neon (through the Vercel Marketplace, `aws-us-east-1`), pgvector 0.8.7. Locally and in CI, the matching `pgvector/pgvector:0.8.7-pg18` image (`docker-compose.yml`, the CI service container); change all three together | Canonical verse index, content, drafts, pack versions, counters |
-| DB access (TypeScript) | Drizzle ORM + drizzle-kit migrations (`pg` driver for `db:migrate`), Neon serverless driver | Typed queries from the API |
-| API | Hono (TypeScript) on Vercel Functions; locally `@hono/node-server` run by `tsx` (dev only) | Data API, `/v1/match`, MCP server, admin pages. `src/index.ts` is the Vercel entry, `src/server.ts` the local dev server |
+| DB access (TypeScript) | Drizzle ORM (`drizzle-orm/node-postgres`) + drizzle-kit migrations, over `pg` with a small connection pool registered with `attachDatabasePool` from `@vercel/functions` (decided 2026-12-14: Neon's recommendation for Fluid compute; the same driver runs locally, in CI and on Vercel) | Typed queries from the API |
+| API | Hono (TypeScript) on Vercel Functions (Fluid compute, region `iad1`, next to Neon's `aws-us-east-1`); locally `@hono/node-server` run by `tsx` (dev only) | Data API, `/v1/match`, MCP server, admin pages. `src/app.ts` is the Vercel entry (its default export; Vercel looks for it before `src/index.ts`), `src/server.ts` the local dev server |
 | CDN and blobs | Vercel CDN; Vercel Blob for pack files | Immutable versioned packs; cache headers on API reads |
 | AI | OpenAI API, official `openai` SDK called directly (no gateway), behind a small adapter in `apps/api/src/ai/` | Classify free text into a moment; score search-found verses for fit; draft content in the pipeline (Python `openai` SDK) |
 | Embeddings | OpenAI embeddings (for example `text-embedding-3-small`; confirm in unit 9) | Verse vectors for retrieval, built by the pipeline, query embedded per request |
 | Crisis detection | A shared keyword list first (device and server), then the OpenAI Moderation API (free; self-harm categories) as a second check | Decides whether the support card shows. The matching model never decides crisis |
 | MCP | `@modelcontextprotocol/sdk` over Streamable HTTP, mounted in the Hono app | Verse tools for AI assistants |
-| Observability | Structured JSON logs (Vercel log drain), Sentry (API and app), uptime and error-rate alerts | Errors, latency, cost, alerts |
+| Observability | Structured JSON logs (Vercel log drain), Sentry (API: `@sentry/node` with no default integrations, no tracing and no request data, fed only by the API's error handler; app later), uptime and error-rate alerts | Errors, latency, cost, alerts |
 | Mobile | Expo (latest stable SDK), React Native, TypeScript strict, Expo Router | iPhone app |
 | Mobile styling | `StyleSheet` + typed theme (`useTheme`) | light, dark and kids token sets |
 | Mobile storage | `expo-sqlite` | Bundled read-only `bible.db`; user data `lamp.db`; cached packs |
@@ -437,15 +437,19 @@ The public read routes (unit 6c, decided 2026-12-14). Handlers follow "API
     stale-while-revalidate=86400` (a day in browsers, a week on the CDN).
   The text changes only on a deliberate re-pin, which ends with a CDN purge
   (see "Bible Text").
-- **Logs:** one structured JSON line per request: `requestId`, the route
-  pattern, the path, the status and the latency. No IPs, no headers, no
+- **Logs:** one structured JSON line per request: `requestId` (generated per
+  request and returned as `X-Request-Id`; a caller's own is ignored), the
+  method, the route pattern, the path, the status and the latency. No IPs, no headers, no
   bodies. Sentry captures 5xx errors only, with no request data.
 - **Tests:** Vitest with `app.request()` against `lamp_api_test`, its own
   database (separate from the pipeline's `lamp_test`, so the two suites can
   run in parallel), with the committed migrations applied. The sample rows are
   pipeline output, committed as `fixtures/api/bible-sample.json` by a pipeline
-  fixture script: Philippians 4, Psalm 34 and Acts 8 in all three
-  translations, plus the Holy Algorithm dataset rows.
+  fixture script (`pipeline/tests/fixtures/write_api_fixtures.py`):
+  Philippians 4, Psalms 34–35 and Acts 8 in all three translations, every
+  book, and the Holy Algorithm dataset rows. Psalm 35 makes cross-chapter
+  and chapter ranges testable. The tests read `API_TEST_DATABASE_URL` and are
+  skipped without it, like the pipeline's.
 
 ## Auth and Access Model
 

@@ -13,9 +13,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@hono/zod-validator": "catalog:",
     "@lamp/shared": "workspace:*",
+    "@sentry/node": "catalog:",
+    "@vercel/functions": "catalog:",
     "drizzle-orm": "catalog:",
-    "hono": "catalog:"
+    "hono": "catalog:",
+    "pg": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
@@ -23,7 +28,6 @@
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "drizzle-kit": "catalog:",
-    "pg": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

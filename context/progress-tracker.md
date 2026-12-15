@@ -85,7 +85,7 @@ Update this file after every meaningful implementation change.
 
 ## In Progress
 
-- None. Unit 6c is next.
+- Unit 6c, Data API v1 (branch `unit-6c-data-api`).
 
 ## Next Up
 
@@ -244,9 +244,8 @@ first.
 - **Fit-score threshold.** How many search extras (2 or 3) and the cut-off.
   Tune in unit 9 with the labeled set.
 - **Hosting details.** Vercel (Functions + Blob + CDN) with Neon through the
-  Marketplace is the plan. Confirm the project domain and the Neon region (near
-  the Vercel function region). Neon is in `aws-us-east-1`, next to Vercel's
-  default `iad1`; confirm the function region when unit 6 deploys.
+  Marketplace is the plan. Confirm the project domain. The function region is
+  `iad1`, next to Neon's `aws-us-east-1` (decided 2026-12-14).
 - **Rate-limit store.** In-memory per instance is weak on serverless. An
   Upstash Redis from the Marketplace is the likely choice; decide in unit 9.
 - **Helpline table.** Which regions to cover in v1 beyond the US, and how each
@@ -277,7 +276,11 @@ first.
     database;
   - BSB's stray spaces are fixed by a pinned whitespace-only errata list
     (replacing "keep as published") and reported upstream;
-  - unit 6 is split into 6a (errata), 6b (credits) and 6c (the API).
+  - unit 6 is split into 6a (errata), 6b (credits) and 6c (the API);
+  - the API reaches Postgres through `pg` with a small pool registered with
+    `attachDatabasePool` (Neon's recommendation for Vercel Fluid compute),
+    not the Neon serverless driver, so tests and production run the same
+    driver. The functions run in `iad1`, next to Neon.
 
 - **Load and build, decided 2026-12-14 (unit 5; see "Bible Tables" in
   `architecture.md`):**

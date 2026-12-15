@@ -16,6 +16,24 @@ jobs:
   typescript:
     name: TypeScript (typecheck, lint, test)
     runs-on: ubuntu-latest
+    # The same image as docker-compose.yml; the API route tests run against it. The test
+    # setup applies the committed migrations and loads fixtures/api/bible-sample.json.
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_USER: lamp
+          POSTGRES_PASSWORD: lamp
+          POSTGRES_DB: lamp_api_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lamp -d lamp_api_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      API_TEST_DATABASE_URL: postgresql://lamp:lamp@localhost:5432/lamp_api_test
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

@@ -1,4 +1,4 @@
-// Local development server only (`pnpm --filter @lamp/api dev`). Vercel uses src/index.ts.
+// Local development server only (`pnpm --filter @lamp/api dev`). Vercel runs src/app.ts.
 import { serve } from '@hono/node-server';
 import { app } from './app';
 

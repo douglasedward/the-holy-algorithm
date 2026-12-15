@@ -15,9 +15,16 @@ from pathlib import Path
 
 import psycopg
 
-# The pack files of unit 7, in manifest order (PackName in packages/shared). A file the
-# pipeline doesn't know stops the copy: add it here with its unit.
-PACK_NAMES: tuple[str, ...] = ("moments", "votd", "helplines", "sources")
+# Current pack files in manifest order (PackName in packages/shared).
+PACK_NAMES: tuple[str, ...] = (
+    "moments",
+    "votd",
+    "helplines",
+    "sources",
+    "notes",
+    "context",
+)
+LEGACY_PACK_NAMES: tuple[str, ...] = ("moments", "votd", "helplines", "sources")
 
 
 class PackError(Exception):
@@ -55,14 +62,18 @@ def current_version(conn: psycopg.Connection) -> PackVersion | None:
     unknown = sorted(set(files) - set(PACK_NAMES))
     if unknown:
         raise PackError(f"version {version} has files lamp pack doesn't know: {unknown}")
-    missing = [name for name in PACK_NAMES if name not in files]
-    if missing:
+    if set(files) == set(PACK_NAMES):
+        names = PACK_NAMES
+    elif set(files) == set(LEGACY_PACK_NAMES):
+        names = LEGACY_PACK_NAMES
+    else:
+        missing = [name for name in PACK_NAMES if name not in files]
         raise PackError(f"version {version} is missing {missing}")
     for f in files.values():
         data = f.body.encode()
         if hashlib.sha256(data).hexdigest() != f.sha256 or len(data) != f.bytes:
             raise PackError(f"version {version}: {f.name}.json doesn't match its hash")
-    return PackVersion(version, published_at, [files[name] for name in PACK_NAMES])
+    return PackVersion(version, published_at, [files[name] for name in names])
 
 
 def _iso(moment: datetime) -> str:

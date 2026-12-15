@@ -118,8 +118,36 @@ export const SourcesPack = z.strictObject({
 });
 export type SourcesPack = z.infer<typeof SourcesPack>;
 
+/** `notes.json`: a short plain-language note for an approved verse. */
+export const NotesPack = z.strictObject({
+  format: Format,
+  sources: DatasetIds,
+  notes: z.array(
+    z.strictObject({
+      osis: VerseOsis,
+      note: z.string().trim().min(1).max(500),
+    }),
+  ),
+});
+export type NotesPack = z.infer<typeof NotesPack>;
+
+/** `context.json`: factual context for an approved verse or passage. */
+export const ContextPack = z.strictObject({
+  format: Format,
+  sources: DatasetIds,
+  contexts: z.array(
+    z.strictObject({
+      osis: VerseOsis,
+      about: z.string().trim().min(1).max(2000),
+      didYouKnow: z.string().trim().min(1).max(2000).optional(),
+      relatedVerses: z.array(VerseOsis).max(8),
+    }),
+  ),
+});
+export type ContextPack = z.infer<typeof ContextPack>;
+
 /** The files of a pack version (unit 7). Later units add notes, context, ritual and kids. */
-export const PackName = z.enum(['moments', 'votd', 'helplines', 'sources']);
+export const PackName = z.enum(['moments', 'votd', 'helplines', 'sources', 'notes', 'context']);
 export type PackName = z.infer<typeof PackName>;
 
 /** The schema each pack file must satisfy. */
@@ -128,7 +156,11 @@ export const PACK_SCHEMAS = {
   votd: VotdPack,
   helplines: HelplinesPack,
   sources: SourcesPack,
+  notes: NotesPack,
+  context: ContextPack,
 } as const satisfies Record<PackName, z.ZodType>;
+
+const LEGACY_PACK_NAMES = ['moments', 'votd', 'helplines', 'sources'] as const;
 
 /** `GET /v1/packs/manifest`, and the bundled set's `manifest.json`. */
 export const PackManifest = z
@@ -144,8 +176,8 @@ export const PackManifest = z
       }),
     ),
   })
-  .refine(
-    (m) => m.files.map((f) => f.name).join() === PackName.options.join(),
-    'files must be every pack file, in order',
-  );
+  .refine((m) => {
+    const names = m.files.map((file) => file.name).join();
+    return names === PackName.options.join() || names === LEGACY_PACK_NAMES.join();
+  }, 'files must match a supported pack version, in order');
 export type PackManifest = z.infer<typeof PackManifest>;

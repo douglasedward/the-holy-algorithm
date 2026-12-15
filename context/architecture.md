@@ -133,7 +133,7 @@ and records the version in Postgres.
   - `counters_daily` (date, metric, key, count).
 - **Data packs (Vercel Blob behind the CDN):**
   - immutable files at `/packs/{version}/{name}.json`: `moments`, `votd`,
-    `helplines` and `sources` (unit 7), later `notes`, `context`, `ritual` and
+    `helplines`, `sources`, `notes` and `context` (unit 8), later `ritual` and
     `kids`;
   - `GET /v1/packs/manifest` names the current version and file hashes. It has
     `Cache-Control: public, max-age=300` and an ETag;
@@ -522,9 +522,9 @@ decided 2026-12-15).
   - It reads `DATABASE_URL` and `OPENAI_API_KEY`. Tests use a fake client and
     never call OpenAI.
 - **Staged drafting** (decided 2026-12-15): unit 7 drafts the moment lists
-  (10 × 12) and the verse of the day (365). New-reader notes and context copy
-  are drafted only for the verses approved in unit 8 (unit 8b). Ritual prompts
-  come with unit 21, Kids explanations with unit 26.
+  (10 × 12) and the verse of the day (365). Unit 8 drafts new-reader notes and
+  context copy only for verses approved in the admin tool (unit 8b). Ritual
+  prompts come with unit 21, Kids explanations with unit 26.
 - **`drafts` table:** one row per item, so the admin tool (unit 8) can approve
   or reject one at a time or in bulk by group:
   - `kind` (`moment_verse` or `votd`), `group_key` (the moment ID, or the
@@ -588,7 +588,9 @@ decided 2026-12-15).
   version's files and a `manifest.json` from `pack_files` into
   `apps/mobile/assets/packs/`, the pack set bundled with the app. With no
   published version it writes nothing and says so. It runs against Neon when
-  preparing an app build.
+  preparing an app build. It accepts both the original four-file manifests and
+  current six-file manifests, preserving each version's file order. Current
+  versions include notes and context.
 - **Read routes** serve the current published version, so the API and the app
   always agree:
   - `GET /v1/packs/manifest`: `{ version, publishedAt, files: [{ name, url,
@@ -601,6 +603,8 @@ decided 2026-12-15).
     An unknown moment ID is `400 invalid_moment`, and before the first
     publish they return `404 not_found`.
   - `GET /v1/context/:osis` ships with the context copy (unit 8b).
+    It uses the same strong ETag and five-minute cache policy as the other
+    current-pack reads.
 - **Tests:**
   - the publish service runs against `lamp_api_test` with an in-memory Blob
     store;

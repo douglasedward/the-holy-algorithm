@@ -12,6 +12,7 @@ import {
   check,
   foreignKey,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   smallint,
@@ -179,6 +180,7 @@ export const drafts = pgTable(
     osis: text('osis').notNull(),
     source: text('source').notNull(),
     rationale: text('rationale').notNull(),
+    payload: jsonb('payload'),
     status: text('status').notNull().default('draft'),
     model: text('model').notNull(),
     promptVersion: text('prompt_version').notNull(),
@@ -197,7 +199,7 @@ export const drafts = pgTable(
     uniqueIndex('drafts_live_votd_osis_unique')
       .on(t.osis)
       .where(sql`${t.kind} = 'votd' AND ${t.status} <> 'rejected'`),
-    check('drafts_kind_check', sql`${t.kind} IN ('moment_verse', 'votd')`),
+    check('drafts_kind_check', sql`${t.kind} IN ('moment_verse', 'votd', 'note', 'context')`),
     check('drafts_status_check', sql`${t.status} IN ('draft', 'approved', 'rejected')`),
     check(
       'drafts_moment_verse_check',
@@ -207,6 +209,11 @@ export const drafts = pgTable(
       'drafts_votd_check',
       sql`${t.kind} <> 'votd' OR (${t.itemKey} ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' AND ${t.groupKey} = left(${t.itemKey}, 2) AND ${t.position} = right(${t.itemKey}, 2)::smallint)`,
     ),
+    check(
+      'drafts_note_context_check',
+      sql`${t.kind} NOT IN ('note', 'context') OR (${t.groupKey} = ${t.itemKey} AND ${t.itemKey} = ${t.osis} AND ${t.position} = 1)`,
+    ),
+    check('drafts_payload_check', sql`${t.kind} IN ('note', 'context') OR ${t.payload} IS NULL`),
     // A verse or a range of verses; never a chapter. `\\.` reaches Postgres as `\.`.
     check(
       'drafts_osis_check',
@@ -265,4 +272,23 @@ export const packReservations = pgTable(
     reservedAt: timestamp('reserved_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [check('pack_reservations_version_check', sql`${t.version} >= 1`)],
+);
+
+/** One immutable admin review, edit, publish or rollback event. */
+export const adminAuditLog = pgTable(
+  'admin_audit_log',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    action: text('action').notNull(),
+    targetKind: text('target_kind').notNull(),
+    targetId: text('target_id').notNull(),
+    details: text('details'),
+  },
+  (t) => [
+    check(
+      'admin_audit_action_check',
+      sql`${t.action} IN ('approve', 'reject', 'edit', 'publish', 'rollback')`,
+    ),
+  ],
 );

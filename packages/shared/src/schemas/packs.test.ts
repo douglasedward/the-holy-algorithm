@@ -129,7 +129,7 @@ describe('PackManifest', () => {
   const manifest = {
     version: 1,
     publishedAt: '2026-12-15T10:00:00.000Z',
-    files: ['moments', 'votd', 'helplines', 'sources'].map(file),
+    files: ['moments', 'votd', 'helplines', 'sources', 'notes', 'context'].map(file),
   };
 
   it('lists every pack file, in order', () => {
@@ -137,5 +137,17 @@ describe('PackManifest', () => {
     expect(PackManifest.safeParse({ ...manifest, files: manifest.files.slice(1) }).success).toBe(
       false,
     );
+    expect(
+      PackManifest.safeParse({
+        ...manifest,
+        files: manifest.files.slice(0, 4),
+      }).success,
+    ).toBe(true);
+    expect(
+      PackManifest.safeParse({
+        ...manifest,
+        files: [manifest.files[1], manifest.files[0], ...manifest.files.slice(2)],
+      }).success,
+    ).toBe(false);
   });
 });

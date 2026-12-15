@@ -1,6 +1,7 @@
 import type { MomentId } from '@lamp/shared/moments';
-import { formatReference, parseOsis } from '@lamp/shared/refs';
+import { formatOsis, formatReference, parseOsis } from '@lamp/shared/refs';
 import {
+  ContextPack,
   type MomentResponse,
   MomentsPack,
   type MomentsResponse,
@@ -9,7 +10,8 @@ import {
 } from '@lamp/shared/schemas';
 import type { Queryable } from '../../db/client';
 import { findCurrentPack, findCurrentPackFile, findPackFiles } from '../../db/packs';
-import { NotFoundError } from '../../lib/errors';
+import { InvalidReferenceError, NotFoundError } from '../../lib/errors';
+import { toRef } from '../../lib/validate';
 
 // The read routes serve the current published version, so the API and the app always
 // agree, and a rollback (unit 8) moves them together.
@@ -58,6 +60,31 @@ export async function getMoment(db: Queryable, id: MomentId): Promise<MomentResp
       osis,
       reference: formatReference(parseOsis(osis)),
       translation: 'BSB' as const,
+    })),
+  };
+}
+
+export async function getContext(db: Queryable, input: string) {
+  const ref = toRef(input);
+  if (ref.start.verse === null) {
+    throw new InvalidReferenceError('Expected a verse reference');
+  }
+  const osis = formatOsis(ref);
+  const pack = await findCurrentPackFile(db, 'context');
+  if (!pack) throw new NotFoundError('No context pack is published');
+  const parsed = ContextPack.safeParse(JSON.parse(pack.body));
+  if (!parsed.success) throw new NotFoundError('Context pack is invalid');
+  const entry = parsed.data.contexts.find((item) => item.osis === osis);
+  if (!entry) throw new NotFoundError('No context for this reference');
+  return {
+    packVersion: pack.version,
+    osis,
+    reference: formatReference(ref),
+    about: entry.about,
+    ...(entry.didYouKnow ? { didYouKnow: entry.didYouKnow } : {}),
+    relatedVerses: entry.relatedVerses.map((related) => ({
+      osis: related,
+      reference: formatReference(parseOsis(related)),
     })),
   };
 }

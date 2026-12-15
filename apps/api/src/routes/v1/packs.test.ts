@@ -11,7 +11,14 @@ describe.skipIf(!hasTestDatabase)('GET /v1/packs/manifest', () => {
 
     expect(res.status).toBe(200);
     expect(body.version).toBe(1);
-    expect(body.files.map((f) => f.name)).toEqual(['moments', 'votd', 'helplines', 'sources']);
+    expect(body.files.map((f) => f.name)).toEqual([
+      'moments',
+      'votd',
+      'helplines',
+      'sources',
+      'notes',
+      'context',
+    ]);
     expect(body.files[0]?.url).toBe('https://blob.test/packs/1/moments.json');
   });
 

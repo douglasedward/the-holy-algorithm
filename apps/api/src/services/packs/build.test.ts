@@ -20,6 +20,8 @@ const credit = {
 const content: PackContent = {
   momentVerses: sampleMomentVerses,
   votd: sampleVotd,
+  notes: [],
+  contexts: [],
   translations: [
     { id: 'BSB', name: 'Berean Standard Bible' },
     { id: 'KJV', name: 'King James Version' },
@@ -42,7 +44,14 @@ function problems(c: PackContent): string[] {
 describe('buildPacks', () => {
   it('builds every file, in manifest order, each valid against its schema', () => {
     const files = buildPacks(content);
-    expect(files.map((f) => f.name)).toEqual(['moments', 'votd', 'helplines', 'sources']);
+    expect(files.map((f) => f.name)).toEqual([
+      'moments',
+      'votd',
+      'helplines',
+      'sources',
+      'notes',
+      'context',
+    ]);
     for (const file of files) {
       expect(file.body.endsWith('}\n')).toBe(true);
       expect(PACK_SCHEMAS[file.name as PackName].safeParse(JSON.parse(file.body)).success).toBe(
@@ -66,6 +75,41 @@ describe('buildPacks', () => {
   it('credits the dataset, without its files, in sources.json', () => {
     const sources = JSON.parse(buildPacks(content)[3]?.body ?? '');
     expect(sources.datasets).toEqual([credit]);
+  });
+
+  it('builds note and context packs from approved payloads', () => {
+    const withCopy = {
+      ...content,
+      notes: [
+        {
+          groupKey: 'PHP.4.6',
+          itemKey: 'PHP.4.6',
+          position: 1,
+          osis: 'PHP.4.6',
+          payload: { note: 'A short note.' },
+        },
+      ],
+      contexts: [
+        {
+          groupKey: 'PHP.4.6',
+          itemKey: 'PHP.4.6',
+          position: 1,
+          osis: 'PHP.4.6',
+          payload: {
+            about: 'Paul wrote to the Philippians.',
+            didYouKnow: 'Philippi was a Roman colony.',
+            relatedVerses: ['PSA.34.18'],
+          },
+        },
+      ],
+    };
+    const files = buildPacks(withCopy);
+    expect(JSON.parse(files[4]?.body ?? '')).toMatchObject({
+      notes: [{ osis: 'PHP.4.6', note: 'A short note.' }],
+    });
+    expect(JSON.parse(files[5]?.body ?? '')).toMatchObject({
+      contexts: [{ osis: 'PHP.4.6', about: 'Paul wrote to the Philippians.' }],
+    });
   });
 
   it('refuses a moment without 12 approved verses', () => {

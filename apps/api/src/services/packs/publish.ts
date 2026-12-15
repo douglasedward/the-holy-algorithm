@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { PackManifest, PackName } from '@lamp/shared/schemas';
 import { HELPLINES } from '../../content/helplines';
+import { audit } from '../../db/admin';
 import { findDatasets, findTranslations } from '../../db/bible';
 import type { Queryable } from '../../db/client';
 import {
@@ -29,6 +30,8 @@ export async function publishPacks(db: Queryable, store: PackStore): Promise<Pac
           const version = await reservePackVersion(tx);
           const momentVerses = await findApproved(tx, 'moment_verse');
           const votd = await findApproved(tx, 'votd');
+          const notes = await findApproved(tx, 'note');
+          const contexts = await findApproved(tx, 'context');
           const translations = await findTranslations(tx);
           const datasets = await findDatasets(tx);
           return {
@@ -36,6 +39,8 @@ export async function publishPacks(db: Queryable, store: PackStore): Promise<Pac
             files: buildPacks({
               momentVerses,
               votd,
+              notes,
+              contexts,
               translations,
               datasets,
               helplines: HELPLINES,
@@ -83,6 +88,17 @@ export async function publishPacks(db: Queryable, store: PackStore): Promise<Pac
   const publishedAt = await db.transaction(async (tx) => {
     await lockPublishing(tx);
     const publishedAt = await insertCurrentPackVersion(tx, version, uploaded);
+    await audit(
+      tx,
+      'publish',
+      'pack',
+      String(version),
+      JSON.stringify({
+        version,
+        publishedAt: publishedAt.toISOString(),
+        files: uploaded.map(({ name, url, sha256, bytes }) => ({ name, url, sha256, bytes })),
+      }),
+    );
     return publishedAt;
   });
   return {

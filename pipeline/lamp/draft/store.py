@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 import psycopg
+from psycopg.types.json import Jsonb
 
 from lamp.draft.errors import DraftError
 from lamp.load import MIGRATE_HINT
@@ -28,10 +29,13 @@ DRAFT_COLUMNS: tuple[str, ...] = (
     "run_id",
     "created_at",
     "reviewed_at",
+    "payload",
 )
 
 MOMENT_VERSE = "moment_verse"
 VOTD = "votd"
+NOTE = "note"
+CONTEXT = "context"
 
 
 @dataclass(frozen=True)
@@ -46,6 +50,7 @@ class DraftRow:
     model: str
     prompt_version: str
     run_id: str
+    payload: dict[str, object] | None = None
 
 
 @dataclass(frozen=True)
@@ -169,8 +174,8 @@ def replace_drafts(
         with conn.cursor() as cur:
             cur.executemany(
                 "INSERT INTO drafts (kind, group_key, item_key, position, osis, source, "
-                "rationale, model, prompt_version, run_id, created_at) "
-                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                "rationale, payload, model, prompt_version, run_id, created_at) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                 [
                     (
                         r.kind,
@@ -180,6 +185,7 @@ def replace_drafts(
                         r.osis,
                         r.source,
                         r.rationale,
+                        Jsonb(r.payload) if r.payload is not None else None,
                         r.model,
                         r.prompt_version,
                         r.run_id,

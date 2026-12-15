@@ -53,7 +53,8 @@ HELP: dict[str, str] = {
     "build-bible-db": "Build apps/mobile/assets/bible.db.",
     "pack": "Copy the current published pack version into the app's bundled pack set.",
     "all": "Run the pipeline steps in order (never embed or draft).",
-    "draft": "Draft moment lists or the verse of the day with OpenAI, as status 'draft' "
+    "draft": "Draft moment lists, verses of the day, notes or context with OpenAI, "
+    "as status 'draft' "
     "(run on purpose only; costs money).",
 }
 
@@ -168,13 +169,22 @@ def run_draft(root: Path, args: argparse.Namespace) -> None:
         raise StepError("lamp draft moments doesn't accept --month; use --moment")
     if args.kind == "votd" and args.moment is not None:
         raise StepError("lamp draft votd doesn't accept --moment; use --month")
+    if args.kind in ("notes", "context") and (args.moment is not None or args.month is not None):
+        raise StepError(f"lamp draft {args.kind} doesn't accept --moment or --month")
 
     # Imported here so the other steps never load the OpenAI SDK.
     from openai import OpenAI
 
     from lamp.draft import config
     from lamp.draft.model import OpenAIDraftModel
-    from lamp.draft.run import DraftReport, draft_moments, draft_votd, write_report
+    from lamp.draft.run import (
+        DraftReport,
+        draft_context,
+        draft_moments,
+        draft_notes,
+        draft_votd,
+        write_report,
+    )
 
     now = datetime.now(UTC)
     run_id = now.strftime("%Y%m%dT%H%M%SZ")
@@ -203,9 +213,13 @@ def run_draft(root: Path, args: argparse.Namespace) -> None:
             if args.kind == "moments":
                 moments = [m for m in MOMENTS if args.moment in (None, m.id)]
                 report = draft_moments(conn, model, data, moments, run_id=run_id, now=now)
-            else:
+            elif args.kind == "votd":
                 months = [args.month] if args.month else list(range(1, 13))
                 report = draft_votd(conn, model, data, months, run_id=run_id, now=now)
+            elif args.kind == "notes":
+                report = draft_notes(conn, model, run_id=run_id, now=now)
+            else:
+                report = draft_context(conn, model, run_id=run_id, now=now)
     except (DraftError, psycopg.Error) as error:
         report = DraftReport(
             run_id=run_id,
@@ -298,7 +312,7 @@ def build_parser() -> argparse.ArgumentParser:
     for name in COMMANDS:
         command = commands.add_parser(name, help=HELP[name], description=HELP[name])
         if name == "draft":
-            command.add_argument("kind", choices=("moments", "votd"))
+            command.add_argument("kind", choices=("moments", "votd", "notes", "context"))
             command.add_argument("--moment", choices=MOMENT_IDS, help="only this moment")
             command.add_argument(
                 "--month", type=int, choices=range(1, 13), metavar="1-12", help="only this month"

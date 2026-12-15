@@ -29,6 +29,20 @@
       "when": 1797349447503,
       "tag": "0003_pack_reservations",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797361256191,
+      "tag": "0004_admin_audit_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797361500000,
+      "tag": "0005_note_context_drafts",
+      "breakpoints": true
     }
   ]
 }

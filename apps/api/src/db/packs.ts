@@ -4,13 +4,14 @@ import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 import type { Queryable } from './client';
 import { drafts, packFiles, packReservations, packVersions } from './schema';
 
-export type DraftKind = 'moment_verse' | 'votd';
+export type DraftKind = 'moment_verse' | 'votd' | 'note' | 'context';
 
 export interface ApprovedRow {
   groupKey: string;
   itemKey: string;
   position: number;
   osis: string;
+  payload?: unknown;
 }
 
 /** The approved rows of a kind: the content. In group, then position, order. */
@@ -21,6 +22,7 @@ export function findApproved(db: Queryable, kind: DraftKind): Promise<ApprovedRo
       itemKey: drafts.itemKey,
       position: drafts.position,
       osis: drafts.osis,
+      payload: drafts.payload,
     })
     .from(drafts)
     .where(and(eq(drafts.kind, kind), eq(drafts.status, 'approved')))

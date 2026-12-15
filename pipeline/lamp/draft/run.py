@@ -25,10 +25,26 @@ from lamp.draft.candidates import (
     votd_candidates,
 )
 from lamp.draft.errors import DraftError
-from lamp.draft.model import DraftModel, MomentPicks, MonthPicks, Out, Usage
-from lamp.draft.prompts import MOMENT_LIST, VOTD_MONTH, read_prompt
+from lamp.draft.model import (
+    ContextPick,
+    DraftModel,
+    MomentPicks,
+    MonthPicks,
+    NotePick,
+    Out,
+    Usage,
+)
+from lamp.draft.prompts import (
+    CONTEXT_VERSE,
+    MOMENT_LIST,
+    NOTES_VERSE,
+    VOTD_MONTH,
+    read_prompt,
+)
 from lamp.draft.store import (
+    CONTEXT,
     MOMENT_VERSE,
+    NOTE,
     VOTD,
     DraftRow,
     Passage,
@@ -87,6 +103,10 @@ class _GroupFailed(Exception):
     def __init__(self, problems: list[str]) -> None:
         super().__init__("; ".join(problems))
         self.problems = problems
+
+
+def _pack_text_length(value: str) -> int:
+    return len(value.encode("utf-16-le", errors="surrogatepass")) // 2
 
 
 def _ask(
@@ -386,6 +406,193 @@ def draft_votd(
         used |= {r.osis for r in new_rows}
         report.written[group] = len(new_rows)
     return report
+
+
+def _approved_verses(conn: psycopg.Connection) -> list[str]:
+    rows = conn.execute(
+        "SELECT osis FROM drafts "
+        "WHERE kind IN ('moment_verse', 'votd') AND status = 'approved' "
+        "ORDER BY osis"
+    ).fetchall()
+    return sorted({osis for (osis,) in rows})
+
+
+def _draft_approved_copy(
+    conn: psycopg.Connection,
+    model: DraftModel,
+    kind: str,
+    prompt_version: str,
+    *,
+    run_id: str,
+    now: datetime,
+) -> DraftReport:
+    check_drafts_schema(conn)
+    report = DraftReport(
+        run_id=run_id, kind=kind, model=model.name, reasoning_effort=config.REASONING_EFFORT
+    )
+    approved_verses = _approved_verses(conn)
+    passages = bsb_passages(conn, approved_verses)
+    existing = existing_rows(conn, kind)
+    for osis in approved_verses:
+        rows = existing.get(osis, [])
+        if any(row.status == "approved" for row in rows):
+            report.skipped.append(osis)
+            continue
+        if osis not in passages:
+            report.failed[osis] = ["approved verse has no BSB passage"]
+            continue
+        rejected = {row.osis for row in rows if row.status == "rejected"}
+        if osis in rejected:
+            report.failed[osis] = ["rejected content cannot be drafted again"]
+            continue
+
+        if kind == NOTE:
+            payload = {
+                "osis": osis,
+                "reference": format_reference(parse_osis(osis)),
+                "text": passages[osis].text,
+                "related_approved_verses": approved_verses,
+            }
+            try:
+
+                def check_note(pick: NotePick, expected: str = osis) -> list[str]:
+                    problems: list[str] = []
+                    if pick.osis != expected:
+                        problems.append(f"wrong osis: {pick.osis}")
+                    if not pick.note.strip():
+                        problems.append("note is required")
+                    if _pack_text_length(pick.note.strip()) > 500:
+                        problems.append("note exceeds 500 UTF-16 code units")
+                    if not pick.rationale.strip():
+                        problems.append("rationale is required")
+                    return problems
+
+                note_result = _ask(
+                    model,
+                    prompt_version,
+                    payload,
+                    NotePick,
+                    check_note,
+                    osis,
+                    report,
+                )
+            except _GroupFailed as failure:
+                report.failed[osis] = failure.problems
+                continue
+            assert isinstance(note_result, NotePick)
+            row = DraftRow(
+                kind=NOTE,
+                group_key=osis,
+                item_key=osis,
+                position=1,
+                osis=osis,
+                source="holy_algorithm",
+                rationale=note_result.rationale.strip(),
+                model=model.name,
+                prompt_version=prompt_version,
+                run_id=run_id,
+                payload={"note": note_result.note.strip()},
+            )
+        else:
+            payload = {
+                "osis": osis,
+                "reference": format_reference(parse_osis(osis)),
+                "text": passages[osis].text,
+                "related_candidates": approved_verses,
+            }
+
+            def check_context(pick: ContextPick, expected: str = osis) -> list[str]:
+                problems: list[str] = []
+                if pick.osis != expected:
+                    problems.append(f"wrong osis: {pick.osis}")
+                if not pick.about.strip():
+                    problems.append("about is required")
+                if _pack_text_length(pick.about.strip()) > 2000:
+                    problems.append("about exceeds 2000 UTF-16 code units")
+                if (
+                    pick.did_you_know
+                    and pick.did_you_know.strip()
+                    and _pack_text_length(pick.did_you_know.strip()) > 2000
+                ):
+                    problems.append("did_you_know exceeds 2000 UTF-16 code units")
+                if not pick.rationale.strip():
+                    problems.append("rationale is required")
+                repeats = sorted(
+                    {
+                        related
+                        for related in pick.related_verses
+                        if pick.related_verses.count(related) > 1
+                    }
+                )
+                if repeats:
+                    problems.append(f"related verses repeat: {repeats}")
+                if any(related not in approved_verses for related in pick.related_verses):
+                    problems.append("a related verse isn't an approved verse")
+                if len(pick.related_verses) > 8:
+                    problems.append("at most 8 related verses")
+                return problems
+
+            try:
+                context_result = _ask(
+                    model,
+                    prompt_version,
+                    payload,
+                    ContextPick,
+                    check_context,
+                    osis,
+                    report,
+                )
+            except _GroupFailed as failure:
+                report.failed[osis] = failure.problems
+                continue
+            assert isinstance(context_result, ContextPick)
+            context_payload: dict[str, object] = {
+                "about": context_result.about.strip(),
+                "relatedVerses": context_result.related_verses,
+            }
+            if context_result.did_you_know and context_result.did_you_know.strip():
+                context_payload["didYouKnow"] = context_result.did_you_know.strip()
+            row = DraftRow(
+                kind=CONTEXT,
+                group_key=osis,
+                item_key=osis,
+                position=1,
+                osis=osis,
+                source="holy_algorithm",
+                rationale=context_result.rationale.strip(),
+                model=model.name,
+                prompt_version=prompt_version,
+                run_id=run_id,
+                payload=context_payload,
+            )
+
+        try:
+            replace_drafts(conn, kind, osis, [row], now)
+        except (DraftError, psycopg.Error) as error:
+            report.failed[osis] = [str(error)]
+            continue
+        report.written[osis] = 1
+    return report
+
+
+def draft_notes(
+    conn: psycopg.Connection,
+    model: DraftModel,
+    *,
+    run_id: str,
+    now: datetime,
+) -> DraftReport:
+    return _draft_approved_copy(conn, model, NOTE, NOTES_VERSE, run_id=run_id, now=now)
+
+
+def draft_context(
+    conn: psycopg.Connection,
+    model: DraftModel,
+    *,
+    run_id: str,
+    now: datetime,
+) -> DraftReport:
+    return _draft_approved_copy(conn, model, CONTEXT, CONTEXT_VERSE, run_id=run_id, now=now)
 
 
 def write_report(report: DraftReport, out_dir: Path) -> Path:

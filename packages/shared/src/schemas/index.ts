@@ -3,9 +3,11 @@
 export { ApiErrorCode, ApiErrorResponse } from './errors';
 export { MomentParam, MomentResponse, MomentsResponse } from './moments';
 export {
+  ContextPack,
   Helpline,
   HelplinesPack,
   MomentsPack,
+  NotesPack,
   PACK_FORMAT,
   PACK_SCHEMAS,
   PackManifest,

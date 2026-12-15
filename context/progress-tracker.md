@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 8: Admin tool.
+- Unit 9: AI adapter, embeddings and `/v1/match`.
 
 ## Completed
 
@@ -118,10 +118,6 @@ Update this file after every meaningful implementation change.
   - The production store awaits the first user-approved Unit 8 publish.
   See "Moments Content and Packs" in `architecture.md`.
 
-## In Progress
-
-- Unit 8: Admin tool.
-
 ## Next Up
 
 Build in this order. Each line is one unit. Phase A is the backend; it comes
@@ -158,20 +154,30 @@ first.
    - `GET /v1/packs/manifest`, `/v1/moments` and `/v1/moments/:id`, with
      `ETag` and `Cache-Control`.
    - A real `lamp draft` run, leaving drafts for review in unit 8.
-8. **Admin tool.**
-   - Login, a draft list, review and edit, approve or reject, one at a time or
-     in bulk by group.
-   - "Publish" creates a new pack version, with a diff against the current
-     one. Rollback points the manifest at an earlier version.
-   - `admin_audit_log` records every approve, reject, edit, publish and
-     rollback.
-   - The user approves the first content set here (bulk approve plus
-     spot-checks), then publishes the first production pack.
-   - Then **8b. Notes and context.** `lamp draft notes` and
-     `lamp draft context` for the approved verses only; review in the admin
-     tool; the `notes` and `context` packs; `GET /v1/context/:osis` (moved
-     from unit 7, decided 2026-12-15).
-9. **AI adapter, embeddings and `/v1/match`.**
+- Unit 8a, Admin review and publishing (2026-12-15):
+   - password and signed-session login with CSRF protection;
+   - server-rendered draft list with filters, edit, approve, reject and bulk
+     review;
+   - publish preview and diff against the current pack, new-version publish,
+     rollback and an immutable `admin_audit_log`;
+   - migration `0004_admin_audit_log`;
+   - Vitest coverage for auth, review database actions and audit records.
+- Unit 8b, Notes and context (2026-12-15):
+   - shared `notes` and `context` pack schemas and pack files;
+   - `lamp draft notes` and `lamp draft context` draft only for approved verses;
+   - note/context payload review and editing in the admin tool;
+   - `GET /v1/context/:osis`;
+   - migration `0005_note_context_drafts`;
+- Unit 8, Admin tool (2026-12-15):
+  - Login, draft review/edit, approve/reject and bulk actions, publish preview
+    and diff, publish, rollback and immutable audit logging.
+  - Notes and context drafting, review, pack files and `GET /v1/context/:osis`.
+  - Migrations `0004_admin_audit_log` and `0005_note_context_drafts`.
+  - PR review fixes cover CSRF stability, payload validation, atomic publish
+    auditing, draft concurrency, context caching, legacy manifest reads and
+    six-file pack copying with legacy-version support.
+8. **Admin tool.** Done (2026-12-15); see Completed.
+9. **AI adapter, embeddings and `/v1/match` — in progress.**
    - `apps/api/src/ai/`: the adapter interface plus the OpenAI implementation
      (direct `openai` SDK), and a fake for tests.
    - `lamp embed`: OpenAI embeddings for every verse into pgvector.

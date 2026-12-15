@@ -6,6 +6,7 @@ the candidates, and its prose never ships (decided 2026-12-15).
 
 from dataclasses import dataclass
 
+from lamp.draft.errors import DraftError
 from lamp.holy_algorithm import HolyAlgorithmData, VerseRef
 from lamp.moments import Moment
 
@@ -32,6 +33,8 @@ def moment_candidates(data: HolyAlgorithmData, moment: Moment) -> list[Candidate
     topics = {t.topic: t for t in data.topics}
     found: dict[str, Candidate] = {}
     for name in moment.topics:
+        if name not in topics:
+            raise DraftError(f"{moment.id}: missing topic {name}")
         for verse in topics[name].verses:
             _add(found, verse.ref, name)
     return list(found.values())

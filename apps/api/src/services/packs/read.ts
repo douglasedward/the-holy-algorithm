@@ -54,6 +54,10 @@ export async function getMoment(db: Queryable, id: MomentId): Promise<MomentResp
     packVersion: version,
     id: moment.id,
     label: moment.label,
-    verses: moment.verses.map((osis) => ({ osis, reference: formatReference(parseOsis(osis)) })),
+    verses: moment.verses.map((osis) => ({
+      osis,
+      reference: formatReference(parseOsis(osis)),
+      translation: 'BSB' as const,
+    })),
   };
 }

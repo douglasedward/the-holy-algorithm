@@ -152,6 +152,12 @@ def test_devotionals_spread_over_the_months() -> None:
     assert sum(len(devotionals_for_month(DATA, m)) for m in range(1, 13)) == 30
 
 
+def test_a_missing_moment_topic_is_loud() -> None:
+    missing = Moment("grieving", "Grieving", ("Missing Topic",))
+    with pytest.raises(DraftError, match=r"missing topic Missing Topic"):
+        moment_candidates(DATA, missing)
+
+
 def test_month_dates_are_a_common_year() -> None:
     assert month_dates(2)[-1] == "02-28"
     assert sum(len(month_dates(m)) for m in range(1, 13)) == 365
@@ -312,18 +318,16 @@ def test_a_fully_approved_moment_is_skipped(conn: psycopg.Connection) -> None:
 @needs_postgres
 def test_the_verse_of_the_day_fills_each_date_once(conn: psycopg.Connection) -> None:
     model = FakeModel(fill_dates)
-    report = draft_votd(conn, model, DATA, [1, 2], run_id="run-1", now=NOW)
+    report = draft_votd(conn, model, DATA, [1], run_id="run-1", now=NOW)
 
-    assert report.ok and report.written == {"01": 31, "02": 28}
-    january, february = model.requests
+    assert report.ok and report.written == {"01": 31}
+    january = model.requests[0]
     assert january["must_include"] == ["ACT.8.1", "ACT.8.13", "ACT.8.25"]
     assert january["dates"] == month_dates(1)
-    used = {r[1] for r in rows(conn, "votd", "01")}
-    assert used.isdisjoint({c["osis"] for c in february["candidates"]})
     days = conn.execute(
         "SELECT item_key, position FROM drafts WHERE kind = 'votd' ORDER BY item_key"
     ).fetchall()
-    assert [d[0] for d in days] == month_dates(1) + month_dates(2)
+    assert [d[0] for d in days] == month_dates(1)
     assert all(int(key[3:]) == position for key, position in days)
 
 

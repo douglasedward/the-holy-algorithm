@@ -203,22 +203,34 @@ def run_pack(root: Path) -> None:
     try:
         with connect(database_url()) as conn:
             pack = current_version(conn)
-    except PackError as error:
+    except (PackError, OSError) as error:
         path = root / "out" / "pack-report.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
             json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
-        raise
-    report_path = root / "out" / "pack-report.json"
-    if report_path.exists():
-        report_path.unlink()
+        raise StepError(f"pack: {error}") from error
     if pack is None:
+        report_path = root / "out" / "pack-report.json"
+        if report_path.exists():
+            report_path.unlink()
         print("pack: no pack version is published yet; the bundled pack set is unchanged.")
         return
     out = bundled_packs_dir(root)
-    write_bundled_packs(pack, out)
+    try:
+        write_bundled_packs(pack, out)
+    except OSError as error:
+        path = root / "out" / "pack-report.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps({"ok": False, "error": str(error)}, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        raise StepError(f"pack: couldn't write the bundled pack set: {error}") from error
+    report_path = root / "out" / "pack-report.json"
+    if report_path.exists():
+        report_path.unlink()
     print(f"pack: version {pack.version}, {len(pack.files)} files -> {out}")
 
 

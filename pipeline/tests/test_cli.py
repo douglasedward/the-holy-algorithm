@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,7 @@ from lamp import cli
 from lamp.bible import BibleText, Book, Chapter, SourceInfo, Verse, write_bible
 from lamp.cli import ARG_RUNNERS, COMMANDS, IMPLEMENTED, RUNNERS, STEPS, build_parser, main
 from lamp.ingest import cache_path
-from lamp.pack import PackError
+from lamp.pack import PackError, PackFile, PackVersion
 from lamp.sources import HOLY_ALGORITHM, SOURCES
 from lamp.validate import Report
 from tests.bible_fixtures import sample_texts
@@ -96,7 +97,7 @@ def test_pack_error_writes_a_machine_readable_report(
         lambda _conn: (_ for _ in ()).throw(PackError("bad pack")),
     )
 
-    with pytest.raises(PackError, match="bad pack"):
+    with pytest.raises(cli.StepError, match="bad pack"):
         cli.run_pack(tmp_path)
 
     report = json.loads((tmp_path / "out" / "pack-report.json").read_text("utf-8"))
@@ -124,6 +125,41 @@ def test_successful_pack_run_removes_a_stale_failure_report(
 
     cli.run_pack(tmp_path)
     assert not report.exists()
+
+
+def test_bundle_write_failure_is_reported(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class EmptyConnection:
+        def __enter__(self) -> "EmptyConnection":
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+    pack = PackVersion(
+        version=1,
+        published_at=datetime(2026, 12, 15, tzinfo=UTC),
+        files=[
+            PackFile("moments", "u", "0" * 64, 2, "{}"),
+        ],
+    )
+    monkeypatch.setattr(cli, "database_url", lambda: "postgresql://test")
+    monkeypatch.setattr(cli, "connect", lambda _url: EmptyConnection())
+    monkeypatch.setattr(cli, "current_version", lambda _conn: pack)
+    monkeypatch.setattr(
+        cli,
+        "write_bundled_packs",
+        lambda _pack, _out: (_ for _ in ()).throw(PermissionError("read-only")),
+    )
+
+    with pytest.raises(cli.StepError, match="read-only"):
+        cli.run_pack(tmp_path)
+
+    report = json.loads((tmp_path / "out" / "pack-report.json").read_text("utf-8"))
+    assert report["ok"] is False
+    assert "read-only" in report["error"]
 
 
 def test_all_runs_every_step_in_order(

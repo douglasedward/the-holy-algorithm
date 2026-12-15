@@ -1,5 +1,6 @@
 import { MOMENTS } from '@lamp/shared/moments';
 import { ApiErrorResponse, MomentResponse, MomentsResponse } from '@lamp/shared/schemas';
+import { Client } from 'pg';
 import { describe, expect, it } from 'vitest';
 import { app } from '../../app';
 import { PACK_CACHE_CONTROL } from '../../lib/cache';
@@ -18,6 +19,26 @@ describe('GET /v1/moments/:id with an unknown moment', () => {
 });
 
 describe.skipIf(!hasTestDatabase)('GET /v1/moments', () => {
+  it('returns typed 404 responses before a pack is published', async () => {
+    const url = process.env.API_TEST_DATABASE_URL;
+    expect(url).toBeTruthy();
+    const client = new Client({ connectionString: url });
+    await client.connect();
+    try {
+      await client.query('UPDATE pack_versions SET current = false');
+      for (const route of ['/v1/packs/manifest', '/v1/moments', '/v1/moments/anxious']) {
+        const res = await app.request(route);
+        const body = ApiErrorResponse.parse(await res.json());
+        expect(res.status).toBe(404);
+        expect(body.error.code).toBe('not_found');
+        expect(res.headers.get('Cache-Control')).toBe('no-store');
+      }
+    } finally {
+      await client.query('UPDATE pack_versions SET current = true WHERE version = 1');
+      await client.end();
+    }
+  });
+
   it('lists the moments of the current pack in chip order', async () => {
     const res = await app.request('/v1/moments');
     const body = MomentsResponse.parse(await res.json());
@@ -52,6 +73,7 @@ describe.skipIf(!hasTestDatabase)('GET /v1/moments/:id', () => {
     expect(body.verses.map((v) => v.osis)).toEqual(expected.map((r) => r.osis));
     for (const verse of body.verses) {
       expect(verse.reference).toMatch(/^[1-3]?[A-Z][a-z ]+ \d+:\d+(–\d+)?$/);
+      expect(verse.translation).toBe('BSB');
       expect(verse).not.toHaveProperty('text');
     }
   });

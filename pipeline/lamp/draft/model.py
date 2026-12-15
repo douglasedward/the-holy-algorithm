@@ -5,7 +5,7 @@ from typing import Protocol, TypeVar
 
 from openai import OpenAI, OpenAIError
 from openai.types.shared_params import Reasoning
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, ValidationError
 
 from lamp.draft import config
 from lamp.draft.errors import DraftError
@@ -93,7 +93,7 @@ class OpenAIDraftModel:
                 store=False,
                 timeout=config.TIMEOUT_SECONDS,
             )
-        except OpenAIError as error:
+        except (OpenAIError, ValidationError) as error:
             raise DraftError(f"the model request failed: {error}") from error
         parsed = response.output_parsed
         if parsed is None:

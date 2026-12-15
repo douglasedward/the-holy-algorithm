@@ -193,7 +193,11 @@ def draft_moments(
             report.skipped.append(moment.id)
             continue
         taken = rejected | {r.osis for r in approved}
-        candidates = [c for c in moment_candidates(data, moment) if c.osis not in taken]
+        try:
+            candidates = [c for c in moment_candidates(data, moment) if c.osis not in taken]
+        except DraftError as error:
+            report.failed[moment.id] = [str(error)]
+            continue
         passages = bsb_passages(conn, [c.osis for c in candidates])
         candidates = _usable(candidates, passages)
         by_osis = {c.osis: c for c in candidates}
@@ -270,10 +274,7 @@ def draft_votd(
     for month in months:
         group = f"{month:02d}"
         reserved_for_other_months = {
-            o
-            for m in range(1, 13)
-            if m != month
-            for o in devotionals_for_month(data, m)
+            o for m in range(1, 13) if m != month for o in devotionals_for_month(data, m)
         }
         rows = existing.get(group, [])
         approved = {r.item_key for r in rows if r.status == "approved"}

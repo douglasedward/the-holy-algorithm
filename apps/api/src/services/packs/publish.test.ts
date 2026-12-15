@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { getDb, type Queryable } from '../../db/client';
+import { insertCurrentPackVersion } from '../../db/packs';
 import { NotFoundError } from '../../lib/errors';
 import { memoryStore } from '../../test/memory-store';
 import { hasTestDatabase } from '../../test/sample';
@@ -79,7 +80,7 @@ describe.skipIf(!hasTestDatabase)('publishPacks', () => {
     });
   });
 
-  it('records no version when an upload fails, and the next publish takes its number', async () => {
+  it('records no version after failure and retries at a new reserved number', async () => {
     await rolledBack(async (tx) => {
       const store = memoryStore();
       store.put = async (pathname) => {
@@ -97,7 +98,20 @@ describe.skipIf(!hasTestDatabase)('publishPacks', () => {
         return `https://blob.test/${pathname}`;
       };
       const manifest = await publishPacks(tx, store);
-      expect(manifest.version).toBe(2);
+      expect(manifest.version).toBe(3);
+      expect(store.files.has('packs/2/moments.json')).toBe(true);
+      expect([...store.files.keys()].some((path) => path.startsWith('packs/3/'))).toBe(true);
+    });
+  });
+
+  it('does not let an older publication replace a newer one', async () => {
+    await rolledBack(async (tx) => {
+      await tx.execute(
+        sql`INSERT INTO pack_versions (version, published_at, current) VALUES (2, now(), true)
+            ON CONFLICT (version) DO UPDATE SET current = true`,
+      );
+      await tx.execute(sql`UPDATE pack_versions SET current = false WHERE version = 1`);
+      await expect(insertCurrentPackVersion(tx, 1, [])).rejects.toThrow('already current');
     });
   });
 

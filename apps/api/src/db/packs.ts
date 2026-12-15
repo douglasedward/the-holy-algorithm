@@ -1,6 +1,6 @@
 // Reads of the approved content and the published packs, and the publish write. The only
 // SQL the publish service and the pack routes run.
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 import type { Queryable } from './client';
 import { drafts, packFiles, packReservations, packVersions } from './schema';
 
@@ -114,6 +114,13 @@ export async function insertCurrentPackVersion(
   version: number,
   files: PackFileRow[],
 ): Promise<Date> {
+  const [higher] = await tx
+    .select({ version: packVersions.version })
+    .from(packVersions)
+    .where(gt(packVersions.version, version))
+    .orderBy(desc(packVersions.version))
+    .limit(1);
+  if (higher) throw new Error(`pack version ${higher.version} is already current`);
   await tx.update(packVersions).set({ current: false }).where(eq(packVersions.current, true));
   const [row] = await tx
     .insert(packVersions)

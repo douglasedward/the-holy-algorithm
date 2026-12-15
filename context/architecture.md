@@ -436,7 +436,10 @@ The public read routes (unit 6c, decided 2026-12-14). Handlers follow "API
   - `Cache-Control: public, max-age=86400, s-maxage=604800,
     stale-while-revalidate=86400` (a day in browsers, a week on the CDN).
   The text changes only on a deliberate re-pin, which ends with a CDN purge
-  (see "Bible Text").
+  (see "Bible Text"). Vercel's CDN acts on `s-maxage` and
+  `stale-while-revalidate` and strips them before the response leaves it, so
+  a client sees `public, max-age=86400`; `x-vercel-cache: HIT` on a repeat
+  request shows the CDN kept it. A `304` is answered from the CDN too.
 - **Logs:** one structured JSON line per request: `requestId` (generated per
   request and returned as `X-Request-Id`; a caller's own is ignored), the
   method, the route pattern, the path, the status and the latency. No IPs, no headers, no

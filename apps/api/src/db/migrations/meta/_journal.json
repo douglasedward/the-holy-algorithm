@@ -15,6 +15,20 @@
       "when": 1797298720774,
       "tag": "0001_dataset_credits",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797332448582,
+      "tag": "0002_content_and_packs",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797349447503,
+      "tag": "0003_pack_reservations",
+      "breakpoints": true
     }
   ]
 }

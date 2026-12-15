@@ -1,7 +1,8 @@
 import { zValidator } from '@hono/zod-validator';
+import { MomentId } from '@lamp/shared/moments';
 import { parseOsis, type Ref, RefError } from '@lamp/shared/refs';
 import { OsisParam, TranslationQuery } from '@lamp/shared/schemas';
-import { InvalidReferenceError, InvalidTranslationError } from './errors';
+import { InvalidMomentError, InvalidReferenceError, InvalidTranslationError } from './errors';
 
 /** `?translation=`: BSB, KJV or WEB, BSB when absent; anything else is a 400. */
 export const translationQuery = zValidator('query', TranslationQuery, (result) => {
@@ -20,4 +21,13 @@ export function toRef(osis: string): Ref {
     if (error instanceof RefError) throw new InvalidReferenceError(error.message);
     throw error;
   }
+}
+
+/** Parses a moment ID; anything but the 10 moments is a 400. */
+export function toMomentId(id: string): MomentId {
+  const result = MomentId.safeParse(id);
+  if (!result.success) {
+    throw new InvalidMomentError(`moment must be one of ${MomentId.options.join(', ')}`);
+  }
+  return result.data;
 }

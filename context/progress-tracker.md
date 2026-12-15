@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 7: Moments content and packs.
+- Unit 8: Admin tool.
 
 ## Completed
 
@@ -105,9 +105,22 @@ Update this file after every meaningful implementation change.
   and see one test 5xx reach Sentry.
   See "Data API v1" in `architecture.md`.
 
+- Unit 7, Moments content and packs (2026-12-15):
+  - Shared moments and pack schemas, migration `0002_content_and_packs`,
+    `lamp draft` and `lamp pack`, the publish service, and the manifest and
+    moment routes are implemented and tested.
+  - The real `lamp draft` run left 120 moment verses and 365
+    verse-of-the-day entries as `draft` for Unit 8 review.
+  - The dev Blob store is public. Fixture pack version 1 was published:
+    every file matched its manifest SHA-256, repeat CDN requests were cached,
+    and `lamp pack` copied the 4 files correctly. The fixture bundle was
+    removed from `apps/mobile/assets/packs/`.
+  - The production store awaits the first user-approved Unit 8 publish.
+  See "Moments Content and Packs" in `architecture.md`.
+
 ## In Progress
 
-- None. Unit 7 is next.
+- Unit 8: Admin tool.
 
 ## Next Up
 
@@ -126,17 +139,25 @@ first.
    - **6a. Pipeline: BSB whitespace errata.** Done; see Completed.
    - **6b. Pipeline: dataset credits in Postgres.** Done; see Completed.
    - **6c. Data API v1.** Done; see Completed.
-7. **Moments content and packs.**
-   - The pipeline drafts, with OpenAI, the moment lists (12 per moment, seeded
-     from Holy Algorithm topic_verses), new-reader notes, helplines, the
-     365-day verse of the day (seeded from their 30 devotionals) and ritual
-     content, all as `draft`, through `uv run lamp draft`. It costs money and
-     isn't deterministic, so `lamp all` never runs it; it's run on purpose.
-   - `lamp pack` and the publish service write immutable `/packs/{version}/*`
-     to Vercel Blob.
-   - `GET /v1/packs/manifest`.
-   - Read routes for the curated content, with `ETag` and `Cache-Control`:
-     `GET /v1/moments`, `/v1/moments/:id` and `/v1/context/:osis`.
+7. **Moments content and packs.** Done (2026-12-15). Kept as one unit (decided
+   2026-12-15). See
+   "Moments Content and Packs" in `architecture.md`.
+   - `MomentId` and `MOMENTS` in `packages/shared`, the Python twin, and the
+     shared `fixtures/moments.json`.
+   - Migration `0002`: `drafts`, `pack_versions` and `pack_files`.
+   - `uv run lamp draft moments|votd`: `gpt-6.2-sol`, structured output,
+     references only, chosen from Holy Algorithm candidates through the topic
+     map, written as `draft`. It costs money and isn't deterministic, so
+     `lamp all` never runs it.
+   - The pack format (shared zod): `moments`, `votd`, `helplines` and
+     `sources`. Helplines are hand-entered (US 988 plus the fallback).
+   - The publish service in `apps/api` (Vercel Blob plus Postgres), run with
+     `pnpm --filter @lamp/api packs:publish`, proven end to end on the dev
+     Blob store with fixture content.
+   - `lamp pack` copies the current version into the app's bundled set.
+   - `GET /v1/packs/manifest`, `/v1/moments` and `/v1/moments/:id`, with
+     `ETag` and `Cache-Control`.
+   - A real `lamp draft` run, leaving drafts for review in unit 8.
 8. **Admin tool.**
    - Login, a draft list, review and edit, approve or reject, one at a time or
      in bulk by group.
@@ -145,7 +166,11 @@ first.
    - `admin_audit_log` records every approve, reject, edit, publish and
      rollback.
    - The user approves the first content set here (bulk approve plus
-     spot-checks).
+     spot-checks), then publishes the first production pack.
+   - Then **8b. Notes and context.** `lamp draft notes` and
+     `lamp draft context` for the approved verses only; review in the admin
+     tool; the `notes` and `context` packs; `GET /v1/context/:osis` (moved
+     from unit 7, decided 2026-12-15).
 9. **AI adapter, embeddings and `/v1/match`.**
    - `apps/api/src/ai/`: the adapter interface plus the OpenAI implementation
      (direct `openai` SDK), and a fake for tests.
@@ -245,26 +270,15 @@ first.
   unless the comparison ignores case or the errata covers those rows. Decide
   in unit 11.
 
-- **Scripture quoted in Holy Algorithm prose.** The topic answers and the
-  `meaning` fields quote short Scripture fragments (for example "My grace is
-  sufficient for you"). They are the dataset's commentary, not
-  pipeline-validated verse text. When units 6–7 serve them, present them only
-  as commentary, credited and never as a verse's text, or invariant 1 is
-  bypassed. Decide the presentation before unit 7.
-
-- **Which OpenAI models.** Which chat model for classification and fit
-  scoring, and which embedding model (`text-embedding-3-small` is the likely
-  default)? Decide in unit 9 from current OpenAI docs and pricing, measured on
+- **Which OpenAI models (matching).** Which chat model for classification
+  and fit scoring, and which embedding model (`text-embedding-3-small` is the
+  likely default)? Drafting uses `gpt-6.2-sol` (decided 2026-12-15). Decide in
+  unit 9 from current OpenAI docs and pricing, measured on
   a small labeled set of sample texts.
 - **Fit-score threshold.** How many search extras (2 or 3) and the cut-off.
   Tune in unit 9 with the labeled set.
-- **Hosting details.** Vercel (Functions + Blob + CDN) with Neon through the
-  Marketplace is the plan. Confirm the project domain. The function region is
-  `iad1`, next to Neon's `aws-us-east-1` (decided 2026-12-14).
 - **Rate-limit store.** In-memory per instance is weak on serverless. An
   Upstash Redis from the Marketplace is the likely choice; decide in unit 9.
-- **Helpline table.** Which regions to cover in v1 beyond the US, and how each
-  entry's source is recorded.
 - **OpenAI data retention.** Free text goes to OpenAI for Moderation,
   classification and embedding. Check OpenAI's current API retention terms
   (default abuse-monitoring retention, and whether zero data retention is
@@ -272,6 +286,33 @@ first.
   truthfully. Decide in unit 9.
 
 ## Architecture Decisions
+
+- **Moments content and packs, decided 2026-12-15 (unit 7; see "Moments
+  Content and Packs" in `architecture.md`):**
+  - unit 7 stays one unit;
+  - Holy Algorithm data supplies references only: its topic lists and
+    devotional references pick the candidates, and are credited. Its prose
+    (answers, meanings, devotionals) never ships, so no commentary is ever
+    shown as Scripture. Lamp's notes and context are drafted fresh;
+  - staged drafting: unit 7 drafts the moment lists and the verse of the day;
+    notes and context are drafted for approved verses only, in unit 8b, which
+    also takes `GET /v1/context/:osis`;
+  - the model picks only from candidates, through a fixed topic map (each
+    moment's main topic plus one or two related ones);
+  - drafting model `gpt-6.2-sol` (about $1 a run);
+  - helplines: US only for v1 (988, call and text) plus the findahelpline.com
+    fallback, hand-entered with a source URL per entry, not drafted;
+  - one pack builder: the publish service in `apps/api`, used by a CLI script
+    now and the admin's Publish in unit 8. `lamp pack` only copies the current
+    version into the app's bundled set;
+  - the moment read routes serve the current published version, references
+    only;
+  - approved `drafts` rows are the content; there are no separate moment or
+    verse-of-the-day tables;
+  - two Blob stores: `lamp-packs-dev` (Development and Preview) and
+    `lamp-packs` (Production);
+  - the production domain is `the-holy-algorithm.vercel.app` (the
+    `-1` project was removed), with functions in `iad1`.
 
 - **Data API v1, decided 2026-12-14 (unit 6; see "Data API v1", "Dataset
   Credits" and "Bible Text" in `architecture.md`):**

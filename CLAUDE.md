@@ -35,7 +35,13 @@ invent behavior.
 - Pipeline (in `pipeline/`): `uv run ruff check`, `uv run mypy`,
   `uv run pytest` (set `TEST_DATABASE_URL` to the `lamp_test` URL to run the
   Postgres tests), `uv run lamp <step>`; steps that need `DATABASE_URL`
-  (`load`, `all`) run with `uv run --env-file .env lamp <step>`
+  (`load`, `pack`, `all`) run with `uv run --env-file .env lamp <step>`
+- Drafting (costs money, never in `all`; needs `OPENAI_API_KEY`):
+  `uv run --env-file .env lamp draft moments|votd [--moment ID | --month N]`
+- Publish a pack version from the approved content:
+  `pnpm --filter @lamp/api packs:publish` (needs `BLOB_READ_WRITE_TOKEN`; use
+  the `lamp-packs-dev` store's token unless the content is approved for
+  production)
 - Evals: `pnpm --filter api eval` (CI gate); `pnpm --filter api eval:live`
   (manual, real models)
 

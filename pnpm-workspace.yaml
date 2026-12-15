@@ -9,6 +9,7 @@ catalog:
   "@sentry/node": ^11.27.0
   "@types/node": ^26.6.12
   "@types/pg": ^8.23.1
+  "@vercel/blob": ^2.9.0
   "@vercel/functions": ^4.0.1
   drizzle-kit: ^0.31.11
   drizzle-orm: ^0.45.4

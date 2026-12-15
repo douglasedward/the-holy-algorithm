@@ -7,5 +7,6 @@ export default defineConfig({
   test: {
     globalSetup: ['./src/db/test-database.ts'],
     env: { DATABASE_URL: process.env.API_TEST_DATABASE_URL ?? '', SENTRY_DSN: '' },
+    fileParallelism: false,
   },
 });

@@ -1,12 +1,15 @@
+import json
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
 from lamp import cli
 from lamp.bible import BibleText, Book, Chapter, SourceInfo, Verse, write_bible
-from lamp.cli import COMMANDS, IMPLEMENTED, RUNNERS, STEPS, build_parser, main
+from lamp.cli import ARG_RUNNERS, COMMANDS, IMPLEMENTED, RUNNERS, STEPS, build_parser, main
 from lamp.ingest import cache_path
+from lamp.pack import PackError, PackFile, PackVersion
 from lamp.sources import HOLY_ALGORITHM, SOURCES
 from lamp.validate import Report
 from tests.bible_fixtures import sample_texts
@@ -26,7 +29,9 @@ def test_openai_commands_are_not_pipeline_steps(command: str) -> None:
     assert command not in STEPS
 
 
-@pytest.mark.parametrize("command", [c for c in COMMANDS if c not in RUNNERS])
+@pytest.mark.parametrize(
+    "command", [c for c in COMMANDS if c not in RUNNERS and c not in ARG_RUNNERS]
+)
 def test_unimplemented_commands_fail_loudly(
     command: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -40,6 +45,22 @@ def test_unknown_command_is_rejected() -> None:
     assert exc.value.code == 2
 
 
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        (["draft", "moments", "--month", "2"], "doesn't accept --month"),
+        (["draft", "votd", "--moment", "anxious"], "doesn't accept --moment"),
+    ],
+)
+def test_draft_rejects_incompatible_selectors(
+    args: list[str],
+    message: str,
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(cli.StepError, match=message):
+        cli.run_draft(tmp_path, build_parser().parse_args(args))
+
+
 def test_command_is_required() -> None:
     with pytest.raises(SystemExit) as exc:
         main([])
@@ -47,10 +68,101 @@ def test_command_is_required() -> None:
 
 
 def test_the_implemented_steps() -> None:
-    assert set(IMPLEMENTED) == {"ingest", "normalize", "validate", "load", "build-bible-db"}
+    assert set(IMPLEMENTED) == {
+        "ingest",
+        "normalize",
+        "validate",
+        "load",
+        "build-bible-db",
+        "pack",
+    }
 
 
-def test_all_runs_the_steps_in_order_and_skips_the_unbuilt_ones(
+def test_pack_error_writes_a_machine_readable_report(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class BrokenConnection:
+        def __enter__(self) -> "BrokenConnection":
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+    monkeypatch.setattr(cli, "database_url", lambda: "postgresql://test")
+    monkeypatch.setattr(cli, "connect", lambda _url: BrokenConnection())
+    monkeypatch.setattr(
+        cli,
+        "current_version",
+        lambda _conn: (_ for _ in ()).throw(PackError("bad pack")),
+    )
+
+    with pytest.raises(cli.StepError, match="bad pack"):
+        cli.run_pack(tmp_path)
+
+    report = json.loads((tmp_path / "out" / "pack-report.json").read_text("utf-8"))
+    assert report == {"ok": False, "error": "bad pack"}
+
+
+def test_successful_pack_run_removes_a_stale_failure_report(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    report = tmp_path / "out" / "pack-report.json"
+    report.parent.mkdir(parents=True)
+    report.write_text('{"ok": false}\n', encoding="utf-8")
+
+    class EmptyConnection:
+        def __enter__(self) -> "EmptyConnection":
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+    monkeypatch.setattr(cli, "database_url", lambda: "postgresql://test")
+    monkeypatch.setattr(cli, "connect", lambda _url: EmptyConnection())
+    monkeypatch.setattr(cli, "current_version", lambda _conn: None)
+
+    cli.run_pack(tmp_path)
+    assert not report.exists()
+
+
+def test_bundle_write_failure_is_reported(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class EmptyConnection:
+        def __enter__(self) -> "EmptyConnection":
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+    pack = PackVersion(
+        version=1,
+        published_at=datetime(2026, 12, 15, tzinfo=UTC),
+        files=[
+            PackFile("moments", "u", "0" * 64, 2, "{}"),
+        ],
+    )
+    monkeypatch.setattr(cli, "database_url", lambda: "postgresql://test")
+    monkeypatch.setattr(cli, "connect", lambda _url: EmptyConnection())
+    monkeypatch.setattr(cli, "current_version", lambda _conn: pack)
+    monkeypatch.setattr(
+        cli,
+        "write_bundled_packs",
+        lambda _pack, _out: (_ for _ in ()).throw(PermissionError("read-only")),
+    )
+
+    with pytest.raises(cli.StepError, match="read-only"):
+        cli.run_pack(tmp_path)
+
+    report = json.loads((tmp_path / "out" / "pack-report.json").read_text("utf-8"))
+    assert report["ok"] is False
+    assert "read-only" in report["error"]
+
+
+def test_all_runs_every_step_in_order(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     ran: list[str] = []
@@ -59,8 +171,61 @@ def test_all_runs_the_steps_in_order_and_skips_the_unbuilt_ones(
 
     assert main(["all"], root=tmp_path) == 0
 
-    assert ran == [s for s in STEPS if s in IMPLEMENTED]
-    assert "skipping pack" in capsys.readouterr().out
+    assert ran == list(STEPS)
+    assert "skipping" not in capsys.readouterr().out
+
+
+def test_draft_needs_a_kind() -> None:
+    with pytest.raises(SystemExit) as exc:
+        main(["draft"])
+    assert exc.value.code == 2
+    with pytest.raises(SystemExit):
+        main(["draft", "moments", "--moment", "sad"])
+    with pytest.raises(SystemExit):
+        main(["draft", "votd", "--month", "13"])
+
+
+def test_draft_without_a_database_url_says_how_to_set_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert main(["draft", "moments"], root=tmp_path) == 1
+    assert "DATABASE_URL isn't set" in capsys.readouterr().err
+    report = json.loads((tmp_path / "out" / "draft-report.json").read_text("utf-8"))
+    assert report["failed"]["__preflight__"][0].find("DATABASE_URL isn't set") >= 0
+
+
+def test_draft_without_an_openai_key_says_where_to_add_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    assert main(["draft", "votd"], root=tmp_path) == 1
+    assert "OPENAI_API_KEY isn't set" in capsys.readouterr().err
+
+
+def test_draft_without_the_dataset_says_to_validate_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
+    monkeypatch.setenv("OPENAI_API_KEY", "unused")
+    assert main(["draft", "moments"], root=tmp_path) == 1
+    assert "lamp validate" in capsys.readouterr().err
+
+
+def test_invalid_holy_algorithm_input_writes_a_draft_report(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
+    monkeypatch.setenv("OPENAI_API_KEY", "unused")
+    path = tmp_path / "out" / "holy_algorithm.json"
+    path.parent.mkdir(parents=True)
+    path.write_text("{bad", encoding="utf-8")
+
+    assert main(["draft", "moments"], root=tmp_path) == 1
+    report = json.loads((tmp_path / "out" / "draft-report.json").read_text("utf-8"))
+    assert "__preflight__" in report["failed"]
 
 
 def test_load_without_a_database_url_says_how_to_set_it(

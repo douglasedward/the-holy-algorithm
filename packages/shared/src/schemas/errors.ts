@@ -5,6 +5,7 @@ export const ApiErrorCode = z.enum([
   'invalid_reference',
   'not_a_verse',
   'invalid_translation',
+  'invalid_moment',
   'not_found',
   'internal',
 ]);

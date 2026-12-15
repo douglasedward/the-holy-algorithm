@@ -25,20 +25,24 @@ export async function publishPacks(db: Queryable, store: PackStore): Promise<Pac
     return reservePackVersion(tx);
   });
 
-  const files = await db.transaction(async (tx) => {
-    // Build only after the version is reserved, before any Blob upload starts.
-    const momentVerses = await findApproved(tx, 'moment_verse');
-    const votd = await findApproved(tx, 'votd');
-    const translations = await findTranslations(tx);
-    const datasets = await findDatasets(tx);
-    return buildPacks({
-      momentVerses,
-      votd,
-      translations,
-      datasets,
-      helplines: HELPLINES,
-    });
-  });
+  const files = await db.transaction(
+    async (tx) => {
+      // Build only after the version is reserved, before any Blob upload starts.
+      // One repeatable-read snapshot keeps every pack file at the same approval state.
+      const momentVerses = await findApproved(tx, 'moment_verse');
+      const votd = await findApproved(tx, 'votd');
+      const translations = await findTranslations(tx);
+      const datasets = await findDatasets(tx);
+      return buildPacks({
+        momentVerses,
+        votd,
+        translations,
+        datasets,
+        helplines: HELPLINES,
+      });
+    },
+    { isolationLevel: 'repeatable read', accessMode: 'read only' },
+  );
 
   const uploaded: Array<{
     name: PackName;

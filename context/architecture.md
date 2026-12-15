@@ -557,7 +557,8 @@ decided 2026-12-15).
   `kids` files with their own schemas.
 - **Publishing (one builder):** `apps/api/src/services/publish.ts`:
   1. takes an advisory lock and reserves a new version;
-  2. reads the approved drafts, the moments, the helplines and the credits;
+  2. reads the approved drafts, the moments, the helplines and the credits from one
+     repeatable-read snapshot;
   3. builds and validates every file;
   4. uploads them to Vercel Blob at `packs/{version}/{name}.json` (public,
      `cacheControlMaxAge` one year);

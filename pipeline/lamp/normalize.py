@@ -3,7 +3,7 @@
 import re
 from collections.abc import Iterable, Mapping, Sequence
 
-from lamp.bible import BibleText, Book, Chapter, Remap, SourceInfo, Verse
+from lamp.bible import BibleText, Book, Chapter, Erratum, Remap, SourceInfo, Verse
 from lamp.helloao import Complete, RawChapter, SubtitleBlock, TextItem, VerseBlock
 from lamp.refs import BOOKS, Point, Ref, format_osis, parse_osis
 from lamp.sources import Source, Translation
@@ -168,6 +168,44 @@ def apply_remaps(chapters: Sequence[Chapter], remaps: Iterable[tuple[str, str]])
     return [c.model_copy(update={"verses": _sorted(verses[c.osis].values())}) for c in chapters]
 
 
+def only_deletes_whitespace(published: str, fixed: str) -> bool:
+    """Whether `fixed` is `published` with some whitespace deleted, and nothing else."""
+    if fixed == published:
+        return False
+    rest = iter(fixed)
+    pending = next(rest, None)
+    for char in published:
+        if char == pending:
+            pending = next(rest, None)
+        elif not char.isspace():
+            return False
+    return pending is None
+
+
+def apply_errata(
+    chapters: Sequence[Chapter], errata: Iterable[tuple[str, str, str]]
+) -> list[Chapter]:
+    """Delete the pinned stray spaces (see Source.errata in lamp/sources.py).
+
+    Each fix may only delete whitespace, and its snippet must occur exactly once in the
+    verse's text.
+    """
+    verses = {v.osis: v for c in chapters for v in c.verses}
+    for osis, published, fixed in errata:
+        if not only_deletes_whitespace(published, fixed):
+            raise NormalizeError(f"erratum {osis}: {published!r} -> {fixed!r} isn't whitespace")
+        verse = verses.get(osis)
+        text = verse.text if verse is not None else None
+        count = text.count(published) if text is not None else 0
+        if text is None or count != 1:
+            found = "isn't in the text" if count == 0 else f"occurs {count} times"
+            raise NormalizeError(
+                f"erratum {osis}: {published!r} {found}; review the errata in lamp/sources.py"
+            )
+        verses[osis] = Verse(osis=osis, text=text.replace(published, fixed))
+    return [c.model_copy(update={"verses": [verses[v.osis] for v in c.verses]}) for c in chapters]
+
+
 def normalize_translation(source: Source, complete: Complete) -> BibleText:
     """One translation: the 66-book canon, its chapters, and its versification remaps."""
     ids = [b.id for b in complete.books]
@@ -190,7 +228,9 @@ def normalize_translation(source: Source, complete: Complete) -> BibleText:
             )
         chapters = [normalize_chapter(book.id, c.chapter) for c in raw.chapters]
         remaps = [r for r in source.remaps if parse_osis(r[0]).book == book.id]
-        books.append(Book(id=book.id, name=book.name, chapters=apply_remaps(chapters, remaps)))
+        errata = [e for e in source.errata if parse_osis(e[0]).book == book.id]
+        chapters = apply_errata(apply_remaps(chapters, remaps), errata)
+        books.append(Book(id=book.id, name=book.name, chapters=chapters))
 
     return BibleText(
         translation=source.translation,
@@ -199,6 +239,7 @@ def normalize_translation(source: Source, complete: Complete) -> BibleText:
             provider="helloao", id=source.helloao_id, url=source.url, sha256=source.sha256
         ),
         remaps=[Remap(source=s, target=t) for s, t in source.remaps],
+        errata=[Erratum(osis=o, published=p, fixed=f) for o, p, f in source.errata],
         books=books,
     )
 

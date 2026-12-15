@@ -55,11 +55,20 @@ class Remap(_Model):
     target: str
 
 
+class Erratum(_Model):
+    """A stray space deleted from a verse: the published snippet, then the fixed one."""
+
+    osis: str
+    published: str
+    fixed: str
+
+
 class BibleText(_Model):
     translation: Translation
     name: str
     source: SourceInfo
     remaps: list[Remap]
+    errata: list[Erratum]
     books: list[Book]
 
 

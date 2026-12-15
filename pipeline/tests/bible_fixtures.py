@@ -41,6 +41,7 @@ def sample_texts() -> tuple[BibleText, ...]:
                     provider="helloao", id=source.helloao_id, url=source.url, sha256=source.sha256
                 ),
                 remaps=[],
+                errata=[],
                 books=books,
             )
         )

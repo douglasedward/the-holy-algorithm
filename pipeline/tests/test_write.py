@@ -11,6 +11,7 @@ def sample() -> BibleText:
         name="Test",
         source=SourceInfo(provider="helloao", id="BSB", url="u", sha256="s"),
         remaps=[],
+        errata=[],
         books=[
             Book(
                 id="PSA",

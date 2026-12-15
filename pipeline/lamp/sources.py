@@ -24,6 +24,12 @@ class Source:
     """Verses moved to KJV versification: (the source's OSIS ID, ours)."""
     omitted: frozenset[str] = frozenset()
     """Verses this translation omits. Pinned with the file, so a change fails the run."""
+    errata: tuple[tuple[str, str, str], ...] = ()
+    """Stray spaces to delete: (verse, the published snippet, the fixed snippet).
+
+    A fix may only delete whitespace, and the snippet must occur exactly once in the
+    verse, so an upstream change fails the run instead of being patched blindly.
+    """
 
     @property
     def url(self) -> str:
@@ -66,6 +72,68 @@ SOURCES: tuple[Source, ...] = (
                 "ACT.28.29",
                 "ROM.16.24",
             }
+        ),
+        # Stray spaces inside helloao's text pieces (unit 6a, 2026-12-14). Each fix was
+        # checked against the publisher's own text (bereanbible.com/bsb.txt), which has
+        # none of them. JHN.21.7's ". . . )" is left alone: the publisher has neither
+        # the ellipsis nor the space, so it isn't a whitespace fix.
+        errata=(
+            ("GEN.37.35", "“No, ”", "“No,”"),
+            ("LEV.7.9", "Likewise ,", "Likewise,"),
+            ("NUM.24.11", "Therefore ,", "Therefore,"),
+            ("JDG.8.26", "1 ,700", "1,700"),
+            ("JDG.13.11", "am, ”", "am,”"),
+            ("1SA.8.19", "Nevertheless ,", "Nevertheless,"),
+            ("1SA.24.9", "you’ ?", "you’?"),
+            ("2SA.5.7", "Nevertheless ,", "Nevertheless,"),
+            ("2SA.23.16", "instead ,", "instead,"),
+            ("2SA.24.4", "Nevertheless ,", "Nevertheless,"),
+            ("1KI.4.15", "Solomon) ;", "Solomon);"),
+            ("1KI.14.14", "Moreover ,", "Moreover,"),
+            ("1KI.20.34", "you ,”", "you,”"),
+            ("2KI.22.10", "Moreover ,", "Moreover,"),
+            ("1CH.11.5", "Nevertheless ,", "Nevertheless,"),
+            ("1CH.11.18", "instead ,", "instead,"),
+            ("1CH.17.10", "Moreover ,", "Moreover,"),
+            ("1CH.21.4", "Nevertheless ,", "Nevertheless,"),
+            ("1CH.25.3", "Jeshaiah ,", "Jeshaiah,"),
+            ("2CH.10.9", "us’ ?”", "us’?”"),
+            ("2CH.18.6", "inquire? ”", "inquire?”"),
+            ("2CH.23.18", "Moreover ,", "Moreover,"),
+            ("2CH.32.11", "Assyria ?’", "Assyria?’"),
+            ("2CH.32.12", "sacrifices’ ?", "sacrifices’?"),
+            ("2CH.34.18", "Moreover ,", "Moreover,"),
+            ("JOB.6.23", "ruthless’ ?", "ruthless’?"),
+            ("JOB.8.18", "‘ I", "‘I"),
+            ("PSA.66.10", "You ,", "You,"),
+            ("JER.32.41", "Yes ,", "Yes,"),
+            ("JER.37.19", "land’ ?", "land’?"),
+            ("JER.48.14", "battle’ ?", "battle’?"),
+            ("EZK.14.22", "Yet ,", "Yet,"),
+            ("NAM.2.10", "Yes ,", "Yes,"),
+            ("MAT.1.23", "( which", "(which"),
+            ("MRK.3.17", "( whom", "(whom"),
+            ("MRK.7.11", "God ),", "God),"),
+            ("MRK.11.32", "men’ ...”", "men’...”"),
+            ("MRK.15.42", "Sabbath ),", "Sabbath),"),
+            ("LUK.9.33", "( He", "(He"),
+            ("LUK.19.26", "‘ I", "‘I"),
+            ("LUK.24.7", "again.’ ”", "again.’”"),
+            ("JHN.6.1", "( that", "(that"),
+            ("JHN.6.1", "Tiberias ).", "Tiberias)."),
+            ("JHN.18.40", "( Now", "(Now"),
+            ("JHN.18.40", "insurrectionist. )", "insurrectionist.)"),
+            ("JHN.19.21", "Jews.’ ”", "Jews.’”"),
+            ("JHN.20.16", "( which", "(which"),
+            ("JHN.20.16", "“Teacher” ).", "“Teacher”)."),
+            ("ACT.1.15", "( a", "(a"),
+            ("ACT.1.15", "twenty )", "twenty)"),
+            ("ACT.11.28", "( This", "(This"),
+            ("ACT.13.1", "( who", "(who"),
+            ("ACT.13.1", "tetrarch ),", "tetrarch),"),
+            ("HEB.7.11", "( for", "(for"),
+            ("HEB.7.19", "( for", "(for"),
+            ("2PE.2.8", "heard )—", "heard)—"),
         ),
     ),
     Source(

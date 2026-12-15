@@ -1,28 +1,34 @@
-"""normalize_translation, apply_remaps and align: whole translations in KJV versification.
+"""normalize_translation, apply_remaps, apply_errata and align: whole translations.
 
 Synthetic translations use placeholder words; the remap test uses WEB's real Romans.
 """
 
+from dataclasses import replace
+
 import pytest
 
-from lamp.bible import BibleText, Book, Chapter, SourceInfo, Verse
+from lamp.bible import BibleText, Book, Chapter, Erratum, SourceInfo, Verse
 from lamp.helloao import Complete
 from lamp.normalize import (
     NormalizeError,
     align,
+    apply_errata,
     apply_remaps,
     normalize_chapter,
     normalize_translation,
+    only_deletes_whitespace,
 )
-from lamp.refs import BOOKS
-from lamp.sources import SOURCES, Translation
+from lamp.refs import BOOKS, parse_osis
+from lamp.sources import SOURCES, Source, Translation
 from tests.helloao_fixtures import fixture, raw_chapter
 
 BSB = SOURCES[0]
 WEB = SOURCES[2]
 
 
-def synthetic_complete(books: list[tuple[str, int]] | None = None) -> Complete:
+def synthetic_complete(
+    books: list[tuple[str, int]] | None = None, words: str = "alpha"
+) -> Complete:
     """Every canonical book, each chapter one placeholder verse."""
     books = books if books is not None else [(b.id, b.chapters) for b in BOOKS]
     return Complete.model_validate(
@@ -36,7 +42,7 @@ def synthetic_complete(books: list[tuple[str, int]] | None = None) -> Complete:
                         {
                             "chapter": {
                                 "number": n,
-                                "content": [{"type": "verse", "number": 1, "content": ["alpha"]}],
+                                "content": [{"type": "verse", "number": 1, "content": [words]}],
                             }
                         }
                         for n in range(1, count + 1)
@@ -52,7 +58,8 @@ def synthetic_complete(books: list[tuple[str, int]] | None = None) -> Complete:
 
 
 def test_a_complete_canon_normalizes() -> None:
-    text = normalize_translation(BSB, synthetic_complete())
+    # The pinned errata name real BSB words, which the placeholder text doesn't have.
+    text = normalize_translation(replace(BSB, errata=()), synthetic_complete())
     assert text.translation == "BSB"
     assert text.name == "Berean Standard Bible"
     assert text.source == SourceInfo(provider="helloao", id="BSB", url=BSB.url, sha256=BSB.sha256)
@@ -112,6 +119,75 @@ def test_a_remap_from_a_missing_verse_fails() -> None:
         apply_remaps(chapters, (("ROM.14.24", "ROM.16.25"),))
 
 
+# --- Whitespace errata ----------------------------------------------------------------
+
+
+def one_verse(text: str) -> list[Chapter]:
+    return [Chapter(osis="GEN.1", verses=[Verse(osis="GEN.1.1", text=text)])]
+
+
+def test_an_erratum_deletes_the_stray_space_in_its_verse() -> None:
+    fixed = apply_errata(one_verse("alpha , beta"), (("GEN.1.1", "alpha ,", "alpha,"),))
+    assert fixed[0].verses == [Verse(osis="GEN.1.1", text="alpha, beta")]
+
+
+def test_an_erratum_that_changes_more_than_whitespace_fails() -> None:
+    with pytest.raises(NormalizeError, match=r"GEN\.1\.1.*whitespace"):
+        apply_errata(one_verse("alpha , beta"), (("GEN.1.1", "alpha ,", "alpha;"),))
+
+
+def test_an_erratum_that_no_longer_matches_the_text_fails() -> None:
+    with pytest.raises(NormalizeError, match=r"GEN\.1\.1.*lamp/sources\.py"):
+        apply_errata(one_verse("alpha, beta"), (("GEN.1.1", "alpha ,", "alpha,"),))
+
+
+def test_an_erratum_that_matches_twice_fails() -> None:
+    with pytest.raises(NormalizeError, match=r"GEN\.1\.1.*2 times"):
+        apply_errata(one_verse("a , b , c"), (("GEN.1.1", " ,", ","),))
+
+
+def test_an_erratum_on_a_verse_without_text_fails() -> None:
+    chapters = [Chapter(osis="GEN.1", verses=[Verse(osis="GEN.1.1", omitted=True)])]
+    with pytest.raises(NormalizeError, match=r"GEN\.1\.1"):
+        apply_errata(chapters, (("GEN.1.1", "alpha ,", "alpha,"),))
+
+
+@pytest.mark.parametrize(
+    ("published", "fixed", "ok"),
+    [
+        ("Likewise ,", "Likewise,", True),
+        ("“No, ” he", "“No,” he", True),
+        ("( which", "(which", True),
+        ("a  b", "a b", True),
+        ("a ,", "a ,", False),  # no change
+        ("a ,", "a;", False),  # a different mark
+        ("a ,", "a", False),  # a mark deleted
+        ("a,", "a ,", False),  # a space added
+    ],
+)
+def test_only_deletes_whitespace(published: str, fixed: str, ok: bool) -> None:
+    assert only_deletes_whitespace(published, fixed) is ok
+
+
+def test_normalize_applies_and_records_the_errata() -> None:
+    source = replace(BSB, errata=(("GEN.1.1", "alpha ,", "alpha,"),))
+    text = normalize_translation(source, synthetic_complete(words="alpha , beta"))
+
+    assert text.books[0].chapters[0].verses[0].text == "alpha, beta"
+    assert text.books[1].chapters[0].verses[0].text == "alpha , beta"
+    assert text.errata == [Erratum(osis="GEN.1.1", published="alpha ,", fixed="alpha,")]
+
+
+@pytest.mark.parametrize("source", SOURCES, ids=lambda s: s.translation)
+def test_the_pinned_errata_are_whitespace_only_fixes_to_single_verses(source: Source) -> None:
+    errata = source.errata
+    assert len({(osis, published) for osis, published, _ in errata}) == len(errata)
+    for osis, published, fixed in errata:
+        ref = parse_osis(osis)
+        assert ref.start == ref.end and ref.start.verse is not None, osis
+        assert only_deletes_whitespace(published, fixed), (osis, published, fixed)
+
+
 # --- Alignment across translations ----------------------------------------------------
 
 
@@ -129,6 +205,7 @@ def bible(
         name=translation,
         source=SourceInfo(provider="helloao", id=translation, url="u", sha256="s"),
         remaps=[],
+        errata=[],
         books=[Book(id="PSA", name="Psalm", chapters=[chapter])],
     )
 

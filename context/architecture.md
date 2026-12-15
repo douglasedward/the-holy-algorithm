@@ -228,22 +228,27 @@ How the pipeline turns helloao's text into verses (unit 3, decided 2026-12-14).
   - Spacing inside a source piece is kept as published, except for the pinned
     whitespace errata below.
   - Descriptive text outside the Psalms stays verse text (Zechariah 12:1 BSB).
-- **Whitespace errata (decided 2026-12-14, unit 6a):** helloao's BSB has about
-  30 stray spaces inside verse pieces (`Likewise ,`, `“No, ” he said`). They're
-  fixed by a pinned per-verse errata list in `pipeline/lamp/sources.py`, next to
-  the omitted verses:
-  - each entry names the verse, the published text and the fixed text;
+- **Whitespace errata (decided 2026-12-14, unit 6a):** helloao's BSB has 56
+  stray spaces in 51 verses, inside its text pieces (`Likewise ,`,
+  `“No, ” he said`, `( which`, `you’ ?`). The publisher's own text
+  (bereanbible.com/bsb.txt) has none of them. They're fixed by a pinned
+  errata list on the BSB source in `pipeline/lamp/sources.py`, next to the
+  omitted verses:
+  - each entry names the verse, a published snippet and the fixed snippet;
   - the pipeline checks that the fix only deletes whitespace, so no word,
     letter or punctuation mark can change;
-  - an entry whose published text no longer matches the source fails the run,
-    like the other pins;
+  - the snippet must occur exactly once in the verse, so an entry that no
+    longer matches the source fails the run, like the other pins;
   - the applied fixes are recorded in the output's `errata`, like `remaps`;
-  - BSB's own spaced ellipsis (`. . .`) is correct and stays.
+  - BSB's own spaced ellipsis (`. . .`) is correct and stays. John 21:7's
+    `. . . )` is left alone: the publisher has neither the ellipsis nor the
+    space, so it isn't a whitespace fix (see the open question on the BSB
+    edition in `progress-tracker.md`).
   The same typos are reported upstream to helloao.
 - **Output:** `pipeline/out/bible/{BSB,KJV,WEB}.json`: books → chapters
   (`osis`, `superscription`) → verses (`osis`, `text` or `omitted`), plus
-  the source, its checksum and the remaps. The same pinned input always gives
-  the same bytes.
+  the source, its checksum, the remaps and the errata. The same pinned input
+  always gives the same bytes.
 - **Re-pinning the text** (a new upstream file or an erratum change): re-run
   `lamp all`, then purge the Vercel CDN cache for `/v1/*`. The text routes
   allow the CDN to keep a response for up to a week (see "Data API v1").

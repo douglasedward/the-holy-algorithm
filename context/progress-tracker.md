@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 6: Data API v1, starting with 6a (BSB whitespace errata).
+- Unit 6: Data API v1, next 6b (dataset credits in Postgres).
 
 ## Completed
 
@@ -64,9 +64,19 @@ Update this file after every meaningful implementation change.
     omitted.
   See "Bible Tables" in `architecture.md`.
 
+- Unit 6a, BSB whitespace errata (2026-12-14):
+  - 56 stray spaces in 51 BSB verses, pinned on the BSB source in
+    `sources.py`. Each fix may only delete whitespace and must match its verse
+    exactly once, and each was checked against the publisher's own text;
+  - `out/bible/*.json` records the applied `errata`;
+  - `lamp all` is clean and byte-reproducible. The load updated exactly the 51
+    verses, locally and on Neon, and `bible.db` was rebuilt.
+  Still to do: report the typos upstream to helloao (the user).
+  See "Bible Text" in `architecture.md`.
+
 ## In Progress
 
-- None. Unit 6a is next.
+- None. Unit 6b is next.
 
 ## Next Up
 
@@ -82,10 +92,7 @@ first.
 5. **Pipeline: load and build.** Done; see Completed.
 6. **Data API v1.** Three units, in order (split 2026-12-14, per the split
    rules):
-   - **6a. Pipeline: BSB whitespace errata.** The pinned per-verse list in
-     `sources.py`, the whitespace-only check, `errata` in the output, a
-     rebuilt `bible.db` and a reload (see "Bible Text" in `architecture.md`).
-     Then the user reports the typos upstream to helloao.
+   - **6a. Pipeline: BSB whitespace errata.** Done; see Completed.
    - **6b. Pipeline: dataset credits in Postgres.** A migration for
      `datasets` and `dataset_files`, and `lamp load` writes the Holy Algorithm
      credit (see "Dataset Credits").
@@ -197,6 +204,20 @@ first.
   footnotes and trims each piece, so spacing at those joins is inferred (see
   "Bible Text" in `architecture.md`). Dashes are the risky case. Check the
   BSB/KJV/WEB gold rows for whitespace-only mismatches in unit 11.
+- **helloao's BSB vs the publisher's BSB.** Compared on 2026-12-14 with
+  bereanbible.com/bsb.txt, after the 6a errata. 29,707 verses match exactly;
+  116 more differ only because their Psalm title moved out of verse 1, and the
+  16 omitted verses agree. The rest differ:
+  - 1,248 verses space their em dashes (`day — yes`) where the publisher
+    doesn't (`day—yes`), in helloao's own text pieces;
+  - 15 verses differ in more than whitespace: `vvv` in GEN.35.18, brackets in
+    EXO.38.28 and JDG.16.14 (`[of silver]`), `. . .` in NUM.26 (10 verses) and
+    JHN.21.7, and HAB.3.19 lacks its closing "For the choirmaster. With
+    stringed instruments."
+  Options: switch BSB to the publisher's file (pinned, with titles split from
+  verse 1 and checked against helloao's), or patch helloao further. KJV and
+  WEB haven't been compared with their publishers. Decide in unit 11, with the
+  Accuracy Set's gold rows in hand.
 - **KJV "LORD" in the Accuracy Set gold.** Its KJV gold prints "Lord" where
   the KJV has "LORD". Once unit 3 keeps the distinction, exact match fails
   unless the comparison ignores case or the errata covers those rows. Decide

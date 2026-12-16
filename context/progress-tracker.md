@@ -8,11 +8,11 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 15: Packs on device.
+- Unit 16: Today and feed.
 
 ## In Progress
 
-- Unit 15: Packs on device.
+- Unit 16: Today and feed.
 
 ## Completed
 
@@ -172,6 +172,14 @@ Update this file after every meaningful implementation change.
     BSB/KJV/WEB switch, superscriptions and omitted verses.
   - Database setup and reads stay in `src/data/`; chapter and verse references
     use the shared OSIS formatters.
+- Unit 15, Packs on device (2026-12-16):
+  - `src/data/packs.ts` loads and validates cached pack payloads, syncs the
+    manifest, verifies download byte sizes and SHA-256 hashes, validates every
+    pack with the shared zod schemas, and swaps a fully staged set atomically;
+  - `src/data/api.ts` provides a typed API JSON fetch boundary;
+  - the app starts pack sync after fonts load, retaining the cached set on
+    network or validation failure;
+  - focused pack tests and the full mobile Jest suite pass.
 
 ## Next Up
 
@@ -281,8 +289,9 @@ first.
 14. **Bible tab.** Done (2026-12-16); see Completed.
     - `src/data/bible.ts`, then B-01 Books (Old/New, search), B-02 Chapters,
       B-03 Reader with the BSB/KJV/WEB switch.
-15. **Packs on device.** `src/data/packs.ts`: a bundled pack set, manifest sync,
-    zod validation and an atomic swap.
+15. **Packs on device.** Done (2026-12-16); see Completed.
+    - `src/data/packs.ts`: a cached pack set, manifest sync, zod validation,
+      SHA-256 verification and an atomic swap.
 16. **Today and feed.** T-01 Today (chips, the verse-of-the-day card, the input
     with its privacy note), T-03 moment feed, T-04 new-reader note.
 17. **User data and verse actions.**
@@ -313,6 +322,10 @@ first.
 
 ## Open Questions
 
+- **Unit 15 bundled pack set.** No approved pack bundle is present in
+  `apps/mobile/assets/packs/` yet. Unit 15's cached sync is implemented, but
+  the first-install fallback must be supplied from an approved published pack
+  and copied by `lamp pack` only after Unit 8 content approval.
 - **Accuracy Set coverage vs the full BSB edition comparison.** The active eval
   compares all its BSB/KJV rows against normalized pipeline text; 17
   source-gold discrepancies are handled only by `apps/api/eval/errata.json`.

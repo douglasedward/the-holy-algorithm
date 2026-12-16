@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 13: Mobile scaffold.
+- Unit 14: Bible tab.
 
 ## Completed
 
@@ -147,6 +147,14 @@ Update this file after every meaningful implementation change.
   - external Vercel uptime/error-rate provisioning and `SENTRY_DSN` confirmation
     remain deployment actions.
 
+- Unit 13, Mobile scaffold (2026-12-16):
+  - Expo SDK 58, Expo Router, strict TypeScript and jest-expo in
+    `apps/mobile`;
+  - `src/theme` contains the light, dark and kids token sets, typed
+    ThemeProvider, type scale and Newsreader fonts;
+  - base `Text`, `Button`, `MomentChip` and `Icon` components;
+  - the Today, Bible and Saved tab shell is wired under `src/app/(tabs)`.
+
 ## Next Up
 
 Build in this order. Each line is one unit. Phase A is the backend; it comes
@@ -263,7 +271,7 @@ first.
 
 ### Phase B: iPhone app
 
-13. **Mobile scaffold.**
+13. **Mobile scaffold.** Done (2026-12-16); see Completed.
     - `apps/mobile`: Expo, TypeScript strict, Expo Router, `src/` layout,
       jest-expo.
     - `src/theme` with the light, dark and kids tokens, the type scale,

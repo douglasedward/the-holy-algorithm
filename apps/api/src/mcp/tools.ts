@@ -112,6 +112,31 @@ export function normalizeSaying(text: string): string {
     .replace(/\s+/g, ' ');
 }
 
+export function findSayingMatch(
+  verses: readonly { osis: string; text: string }[],
+  saying: string,
+): { osis: string; text: string } | undefined {
+  const normalizedSaying = normalizeSaying(saying);
+  if (normalizedSaying === '') return undefined;
+
+  for (let start = 0; start < verses.length; start += 1) {
+    const originalTexts: string[] = [];
+    for (let end = start; end < verses.length; end += 1) {
+      const verse = verses[end];
+      if (!verse) continue;
+      originalTexts.push(verse.text);
+      const normalizedPassage = normalizeSaying(originalTexts.join(' '));
+      if (` ${normalizedPassage} `.includes(` ${normalizedSaying} `)) {
+        return {
+          osis: verses[start]?.osis ?? verse.osis,
+          text: originalTexts.join(' '),
+        };
+      }
+    }
+  }
+  return undefined;
+}
+
 export function createMcpServer(): McpServer {
   const server = new McpServer({
     name: 'Lamp',
@@ -268,22 +293,12 @@ export function createMcpServer(): McpServer {
         }
         const ref = resolveReference(supplied);
         const passage = await getPassage(getDb(), ref, translation);
-        const normalizedSaying = normalizeSaying(saying);
-        let matched: { osis: string; text: string } | undefined;
-        if (normalizedSaying !== '') {
-          for (const chapter of passage.chapters) {
-            for (const verse of chapter.verses) {
-              if (
-                'text' in verse &&
-                ` ${normalizeSaying(verse.text)} `.includes(` ${normalizedSaying} `)
-              ) {
-                matched = { osis: verse.osis, text: verse.text };
-                break;
-              }
-            }
-            if (matched) break;
-          }
-        }
+        const verses = passage.chapters.flatMap((chapter) =>
+          chapter.verses
+            .filter((verse): verse is { osis: string; text: string } => 'text' in verse)
+            .map((verse) => ({ osis: verse.osis, text: verse.text })),
+        );
+        const matched = findSayingMatch(verses, saying);
         return toolPayload({
           verified: matched !== undefined,
           status: matched ? 'exact_match' : 'not_found',

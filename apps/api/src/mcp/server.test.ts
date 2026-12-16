@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { app } from '../app';
 import { NotFoundError } from '../lib/errors';
-import { normalizeSaying, toolError } from './tools';
+import { findSayingMatch, normalizeSaying, toolError } from './tools';
 
 async function mcpRequest(body: Record<string, unknown>) {
   return app.request('/mcp', {
@@ -48,6 +48,21 @@ describe('public MCP endpoint', () => {
   });
 
   describe('MCP tool safeguards', () => {
+    it('matches a saying across adjacent verses', () => {
+      expect(
+        findSayingMatch(
+          [
+            { osis: 'PSA.34.18', text: 'The LORD is near' },
+            { osis: 'PSA.34.19', text: 'to the brokenhearted.' },
+          ],
+          'near to the brokenhearted',
+        ),
+      ).toEqual({
+        osis: 'PSA.34.18',
+        text: 'The LORD is near to the brokenhearted.',
+      });
+    });
+
     it('matches sayings only at normalized word or phrase boundaries', () => {
       const verse = normalizeSaying('Put your trust in God.');
       expect(` ${verse} `.includes(` ${normalizeSaying('trust')} `)).toBe(true);

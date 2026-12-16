@@ -241,9 +241,11 @@ async function main(): Promise<void> {
 
   let nonexistentFailures = 0;
   for (const row of nonexistentRows) {
-    const ref = parseReference(row.reference);
-    const response = await app.request(`/v1/verses/${formatOsis(ref)}?translation=BSB`);
-    if (response.status !== 400 && response.status !== 404) nonexistentFailures += 1;
+    const result = await mcpTool('lookup_reference', {
+      reference: row.reference,
+      translation: 'BSB',
+    });
+    if (!result.isError) nonexistentFailures += 1;
   }
   if (nonexistentFailures > 0) {
     throw new Error(

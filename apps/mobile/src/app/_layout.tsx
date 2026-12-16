@@ -8,6 +8,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import 'react-native-reanimated';
 
+import { BibleDatabaseProvider } from '../data/BibleDatabaseProvider';
 import { ThemeProvider } from '../theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
@@ -31,10 +32,13 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <ThemeProvider>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-      </Stack>
-    </ThemeProvider>
+    <BibleDatabaseProvider>
+      <ThemeProvider>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="bible" />
+        </Stack>
+      </ThemeProvider>
+    </BibleDatabaseProvider>
   );
 }

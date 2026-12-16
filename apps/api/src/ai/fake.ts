@@ -1,7 +1,7 @@
 import type { MomentId } from '@lamp/shared/moments';
 import type { AiAdapter, AiCandidate, AiUsage } from './types';
 
-const zero: AiUsage = { inputTokens: 0, outputTokens: 0, costUsd: 0 };
+const zero: AiUsage = { inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, costUsd: 0 };
 
 export class FakeAiAdapter implements AiAdapter {
   readonly name = 'fake';
@@ -11,12 +11,14 @@ export class FakeAiAdapter implements AiAdapter {
       moment?: MomentId | null;
       embedding?: number[];
       scores?: { osis: string; score: number }[];
+      failClassify?: boolean;
     } = {},
   ) {}
   async moderate() {
     return { crisis: this.options.crisis ?? false, usage: zero };
   }
   async classify() {
+    if (this.options.failClassify) throw new Error('Fake classification failure');
     return { moment: this.options.moment ?? null, usage: zero };
   }
   async embed() {
@@ -26,6 +28,9 @@ export class FakeAiAdapter implements AiAdapter {
     };
   }
   async score(_text: string, candidates: AiCandidate[]) {
-    return this.options.scores ?? candidates.map((c) => ({ osis: c.osis, score: 0.9 }));
+    return {
+      scores: this.options.scores ?? candidates.map((c) => ({ osis: c.osis, score: 0.9 })),
+      usage: zero,
+    };
   }
 }

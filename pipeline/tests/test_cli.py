@@ -2,12 +2,15 @@ import json
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest.mock import MagicMock
 
+import psycopg
 import pytest
 
 from lamp import cli
 from lamp.bible import BibleText, Book, Chapter, SourceInfo, Verse, write_bible
 from lamp.cli import ARG_RUNNERS, COMMANDS, IMPLEMENTED, RUNNERS, STEPS, build_parser, main
+from lamp.embed import EmbedError
 from lamp.ingest import cache_path
 from lamp.pack import PackError, PackFile, PackVersion
 from lamp.sources import HOLY_ALGORITHM, SOURCES
@@ -242,6 +245,69 @@ def test_load_without_the_text_says_to_normalize_first(
     monkeypatch.setenv("DATABASE_URL", "postgresql://unused")
     assert main(["load"], root=tmp_path) == 1
     assert "lamp normalize" in capsys.readouterr().err
+
+
+def test_embed_without_an_openai_key_replaces_a_stale_success_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    report = tmp_path / "out" / "embed-report.json"
+    report.parent.mkdir(parents=True)
+    report.write_text('{"ok": true}\n', encoding="utf-8")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+
+    with pytest.raises(cli.StepError, match="OPENAI_API_KEY"):
+        cli.run_embed(tmp_path)
+
+    result = json.loads(report.read_text("utf-8"))
+    assert result["ok"] is False
+    assert "OPENAI_API_KEY" in result["error"]
+
+
+def test_embed_database_failure_replaces_a_stale_success_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    report = tmp_path / "out" / "embed-report.json"
+    report.parent.mkdir(parents=True)
+    report.write_text('{"ok": true}\n', encoding="utf-8")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setattr(cli, "read_texts", lambda _root: sample_texts())
+    monkeypatch.setattr(cli, "database_url", lambda: "postgresql://test")
+    monkeypatch.setattr(
+        "lamp.cli.psycopg.connect",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(psycopg.OperationalError("offline")),
+    )
+
+    with pytest.raises(cli.StepError, match="Postgres write failed"):
+        cli.run_embed(tmp_path)
+
+    result = json.loads(report.read_text("utf-8"))
+    assert result["ok"] is False
+    assert result["error"] == "Postgres embedding write failed."
+
+
+def test_embed_api_failure_replaces_a_stale_success_report(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    report = tmp_path / "out" / "embed-report.json"
+    report.parent.mkdir(parents=True)
+    report.write_text('{"ok": true}\n', encoding="utf-8")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setattr(cli, "read_texts", lambda _root: sample_texts())
+    monkeypatch.setattr(cli, "database_url", lambda: "postgresql://test")
+    monkeypatch.setattr("lamp.cli.psycopg.connect", lambda *_args, **_kwargs: MagicMock())
+
+    def fail_embedding(*_args: object) -> None:
+        raise EmbedError("OpenAI embedding request failed", input_tokens=27)
+
+    monkeypatch.setattr("lamp.embed.embed_bsbs", fail_embedding)
+
+    with pytest.raises(cli.StepError, match="OpenAI embedding request failed"):
+        cli.run_embed(tmp_path)
+
+    result = json.loads(report.read_text("utf-8"))
+    assert result["ok"] is False
+    assert result["error"] == "OpenAI embedding request failed"
+    assert result["input_tokens"] == 27
 
 
 def test_build_bible_db_without_the_text_says_to_normalize_first(

@@ -1,11 +1,19 @@
 import type { MomentId } from '@lamp/shared/moments';
 import { and, asc, eq, sql } from 'drizzle-orm';
-import type { Queryable } from './client';
-import { drafts } from './schema';
+import type { AiUsage } from '../ai/types';
+import type { Db, Queryable } from './client';
+import { countersDaily, drafts } from './schema';
+
+const AI_BUDGET_LOCK_ID = 1_280_398_672;
 
 export interface CandidateRow {
   osis: string;
   text: string;
+}
+
+export interface AiBudgetReservation {
+  date: string;
+  microUsd: number;
 }
 
 export async function findCuratedMoment(
@@ -49,12 +57,100 @@ export async function searchCandidates(
     );
 }
 
-export async function aiCostCentsToday(db: Queryable): Promise<number> {
-  const date = new Date().toISOString().slice(0, 10);
-  const result = await db.execute(sql`
-      SELECT COALESCE(SUM(count), 0) AS cents
-      FROM counters_daily
-      WHERE date = ${date} AND metric = 'ai_cost_cents'
-    `);
-  return Number(result.rows[0]?.cents ?? 0);
+export async function reserveAiBudget(
+  db: Db,
+  step: string,
+  limitMicroUsd: number,
+  requestedDate?: string,
+): Promise<AiBudgetReservation | null> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(${AI_BUDGET_LOCK_ID}, 1)`);
+    const date = requestedDate ?? utcDate();
+    const result = await tx.execute(sql`
+        SELECT
+          COALESCE(SUM(count) FILTER (WHERE metric = 'ai_cost_micro_usd'), 0) AS spent,
+          COALESCE(SUM(count) FILTER (WHERE metric = 'ai_budget_reserved_micro_usd'), 0) AS reserved
+        FROM counters_daily
+        WHERE date = ${date}
+          AND metric IN ('ai_cost_micro_usd', 'ai_budget_reserved_micro_usd')
+      `);
+    const row = result.rows[0];
+    const available = limitMicroUsd - Number(row?.spent ?? 0) - Number(row?.reserved ?? 0);
+    if (available <= 0) return null;
+
+    await tx
+      .insert(countersDaily)
+      .values({
+        date,
+        metric: 'ai_budget_reserved_micro_usd',
+        key: step,
+        count: available,
+      })
+      .onConflictDoUpdate({
+        target: [countersDaily.date, countersDaily.metric, countersDaily.key],
+        set: { count: sql`${countersDaily.count} + excluded.count` },
+      });
+    return { date, microUsd: available };
+  });
+}
+
+async function incrementAiUsage(
+  db: Queryable,
+  step: string,
+  usage: AiUsage,
+  date: string,
+): Promise<void> {
+  const costMicroUsd = Math.ceil(usage.costUsd * 1_000_000);
+  const counters = [
+    { metric: 'ai_calls', count: 1 },
+    { metric: 'ai_input_tokens', count: usage.inputTokens },
+    { metric: 'ai_output_tokens', count: usage.outputTokens },
+    { metric: 'ai_cost_micro_usd', count: costMicroUsd },
+  ].filter((counter) => counter.count > 0);
+
+  for (const counter of counters) {
+    await db
+      .insert(countersDaily)
+      .values({ date, metric: counter.metric, key: step, count: counter.count })
+      .onConflictDoUpdate({
+        target: [countersDaily.date, countersDaily.metric, countersDaily.key],
+        set: { count: sql`${countersDaily.count} + excluded.count` },
+      });
+  }
+}
+
+export async function recordAiUsage(db: Db, step: string, usage: AiUsage): Promise<void> {
+  const date = utcDate();
+  await db.transaction((tx) => incrementAiUsage(tx, step, usage, date));
+}
+
+export async function settleReservedAiUsage(
+  db: Db,
+  step: string,
+  reservation: AiBudgetReservation,
+  usage: AiUsage,
+): Promise<void> {
+  const { date, microUsd } = reservation;
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(${AI_BUDGET_LOCK_ID}, 1)`);
+    const reservation = await tx
+      .update(countersDaily)
+      .set({ count: sql`${countersDaily.count} - ${microUsd}` })
+      .where(
+        and(
+          eq(countersDaily.date, date),
+          eq(countersDaily.metric, 'ai_budget_reserved_micro_usd'),
+          eq(countersDaily.key, step),
+        ),
+      )
+      .returning({ count: countersDaily.count });
+    if (reservation.length === 0) {
+      throw new Error('AI budget reservation is missing');
+    }
+    await incrementAiUsage(tx, step, usage, date);
+  });
+}
+
+function utcDate(): string {
+  return new Date().toISOString().slice(0, 10);
 }

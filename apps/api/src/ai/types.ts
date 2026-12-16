@@ -7,8 +7,19 @@ export interface AiCandidate {
 
 export interface AiUsage {
   inputTokens: number;
+  cachedInputTokens: number;
   outputTokens: number;
   costUsd: number;
+}
+
+export class AiResponseError extends Error {
+  constructor(
+    message: string,
+    readonly usage: AiUsage,
+  ) {
+    super(message);
+    this.name = 'AiResponseError';
+  }
 }
 
 export interface AiAdapter {
@@ -16,5 +27,8 @@ export interface AiAdapter {
   moderate(text: string): Promise<{ crisis: boolean; usage: AiUsage }>;
   classify(text: string): Promise<{ moment: MomentId | null; usage: AiUsage }>;
   embed(text: string): Promise<{ embedding: number[]; usage: AiUsage }>;
-  score(text: string, candidates: AiCandidate[]): Promise<{ osis: string; score: number }[]>;
+  score(
+    text: string,
+    candidates: AiCandidate[],
+  ): Promise<{ scores: { osis: string; score: number }[]; usage: AiUsage }>;
 }

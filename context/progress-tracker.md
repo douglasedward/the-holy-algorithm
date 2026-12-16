@@ -185,6 +185,10 @@ first.
   - hybrid `POST /v1/match`, with Moderation, classification, vector search,
     fit scoring, curated-list merge and crisis-first Psalm 34:18 fallback;
   - a 30-request-per-minute per-instance limit and typed `429` errors.
+  - Review hardening: estimated per-call cost and prompt metadata, fail-closed
+    daily budget, full curated-list retention, word-boundary keyword fallback,
+    per-step budget checks, and atomic embedding replacement with failure
+    reports that retain token usage.
 8. **Admin tool.** Done (2026-12-15); see Completed.
 9. **AI adapter, embeddings and `/v1/match`.** Done (2026-12-15); see Completed.
    - `apps/api/src/ai/`: the adapter interface plus the OpenAI implementation

@@ -10,7 +10,9 @@ describe('free-text fallbacks', () => {
 
   it('finds moments from the server-side keyword fallback', () => {
     expect(findMomentByKeywords('I am anxious about tomorrow')).toBe('anxious');
+    expect(findMomentByKeywords('I am worrying about tomorrow')).toBe('anxious');
     expect(findMomentByKeywords('I am celebrating good news')).toBe('joyful');
+    expect(findMomentByKeywords('I feel encouraged')).toBe('hopeful');
     expect(findMomentByKeywords('ordinary words')).toBeNull();
   });
 });

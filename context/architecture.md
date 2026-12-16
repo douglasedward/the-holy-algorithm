@@ -656,19 +656,32 @@ cross-instance Redis decision remains serverless infrastructure work.
      (it sees only OSIS ID plus text, and answers by ID); keep the best 2–3 that
      pass a threshold and aren't already in the list;
    - insert them after the first curated verse (positions 2–4);
+   - retain all 12 curated verses, so a response may contain up to 15 references;
    - drop any ref not among the candidates.
    With `none` as the moment, use the best search results only if enough pass
-   the threshold, otherwise `no_match`. If search or scoring fails, return the
-   curated list alone.
+   the threshold, otherwise `no_match`. If classification fails, return
+   `no_match`; a successfully classified `none` may use search-only results. If
+   search or scoring fails after a moment is classified, return the curated
+   list alone.
 
-   **Budget cutoff:** once the day's AI spend (a running total in
-   `counters_daily`) reaches the daily budget, `/v1/match` makes no paid model
-   calls (classification, embedding, scoring) until the next UTC day. It picks
-   the moment from the per-moment keyword list in `packages/shared`, or returns
-   `no_match`. Moderation is free and still runs, so crisis detection is
-   unchanged.
+   **Budget cutoff:** once the day's estimated AI spend (a running total in
+   `counters_daily`, in micro-USD) reaches the daily budget, `/v1/match` makes
+   no paid model calls (classification, embedding, scoring) until the next UTC
+   day. The default is USD 10; `AI_DAILY_BUDGET_USD` can override it. A zero,
+   blank, invalid, or negative limit, or a failed spend query, blocks paid calls
+   and uses the per-moment keyword list in `packages/shared`, or returns
+   `no_match`. The budget is checked before each paid step; if it is reached
+   during a request, the remaining paid steps stop and the keyword fallback is
+   used. Admission uses a transaction-scoped Postgres advisory lock and
+   reserves the remaining budget before each call, preventing concurrent
+   workers from admitting against the same balance. A reservation is replaced
+   by actual usage after a response; when usage is unknown or accounting fails,
+   the reservation remains until the next UTC day, failing closed. Moderation
+   is free and still runs, so crisis detection is unchanged.
 4. Respond with `{ status: 'ok'|'no_match', crisis, moment?, references: OsisRef[] }`.
-   No verse text. Log tokens and cost per step, never the text.
+   No verse text. Each AI call logs its model, prompt version, token counts and
+   estimated cost; daily aggregate counters store calls, tokens and micro-USD
+   cost without user text or identifiers.
 5. The app renders the text from `bible.db`. If `crisis` is true, the feed
    leads with the support card for the device region, then Psalm 34:18. The app
    runs the same keyword list on the device first, before it sends the text. On

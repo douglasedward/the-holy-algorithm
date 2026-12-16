@@ -40,7 +40,7 @@ export const MOMENTS: readonly Moment[] = [
 export const MOMENT_LIST_SIZE = 12;
 
 export const MOMENT_KEYWORDS: Readonly<Record<MomentId, readonly string[]>> = {
-  anxious: ['anxious', 'anxiety', 'worried', 'worry', 'panic'],
+  anxious: ['anxious', 'anxiety', 'worried', 'worry', 'worrying', 'panic'],
   grateful: ['grateful', 'thankful', 'blessed', 'gratitude'],
   lonely: ['lonely', 'alone', 'isolated', 'abandoned'],
   tired: ['tired', 'exhausted', 'weary', 'burned out'],
@@ -52,10 +52,19 @@ export const MOMENT_KEYWORDS: Readonly<Record<MomentId, readonly string[]>> = {
   joyful: ['joyful', 'joy', 'happy', 'celebrating'],
 };
 
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function containsKeyword(text: string, keyword: string): boolean {
+  const phrase = keyword.split(/\s+/).map(escapeRegex).join('\\s+');
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${phrase}(?:$|[^\\p{L}\\p{N}])`, 'u').test(text);
+}
+
 export function findMomentByKeywords(text: string): MomentId | null {
   const normalized = text.toLocaleLowerCase();
   for (const moment of MOMENTS) {
-    if (MOMENT_KEYWORDS[moment.id].some((keyword) => normalized.includes(keyword))) {
+    if (MOMENT_KEYWORDS[moment.id].some((keyword) => containsKeyword(normalized, keyword))) {
       return moment.id;
     }
   }

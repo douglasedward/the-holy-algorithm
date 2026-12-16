@@ -8,8 +8,16 @@ export interface AiCandidate {
 export interface AiUsage {
   inputTokens: number;
   cachedInputTokens: number;
+  cacheWriteTokens: number;
   outputTokens: number;
   costUsd: number;
+}
+
+export class AiUsageUnavailableError extends Error {
+  constructor() {
+    super('AI response usage is missing or invalid');
+    this.name = 'AiUsageUnavailableError';
+  }
 }
 
 export class AiResponseError extends Error {
@@ -19,6 +27,16 @@ export class AiResponseError extends Error {
   ) {
     super(message);
     this.name = 'AiResponseError';
+  }
+}
+
+export class AiIncompleteResponseError extends AiResponseError {
+  constructor(
+    readonly reason: string,
+    usage: AiUsage,
+  ) {
+    super(`AI response is incomplete: ${reason}`, usage);
+    this.name = 'AiIncompleteResponseError';
   }
 }
 

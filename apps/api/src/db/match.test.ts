@@ -13,24 +13,32 @@ describe.skipIf(!hasTestDatabase)('AI budget reservations', () => {
     const usage: AiUsage = {
       inputTokens: 10,
       cachedInputTokens: 2,
+      cacheWriteTokens: 1,
       outputTokens: 3,
-      costUsd: 0.25,
+      costUsd: 0.1,
     };
     await db.delete(countersDaily).where(eq(countersDaily.date, date));
 
     try {
-      const reservation = await reserveAiBudget(db, 'test-classify', 1_000_000, date);
-      expect(reservation).toEqual({ date, microUsd: 1_000_000 });
+      const reservation = await reserveAiBudget(db, 'test-classify', 300_000, 1_000_000, date);
+      expect(reservation).toEqual({ date, microUsd: 300_000 });
       if (reservation === null) throw new Error('Expected budget reservation');
-      await expect(reserveAiBudget(db, 'test-embed', 1_000_000, date)).resolves.toBeNull();
+      const concurrent = await Promise.all([
+        reserveAiBudget(db, 'test-embed', 300_000, 1_000_000, date),
+        reserveAiBudget(db, 'test-score', 300_000, 1_000_000, date),
+      ]);
+      expect(concurrent).toEqual([
+        { date, microUsd: 300_000 },
+        { date, microUsd: 300_000 },
+      ]);
+      await expect(
+        reserveAiBudget(db, 'test-denied', 500_000, 1_000_000, date),
+      ).resolves.toBeNull();
 
       await settleReservedAiUsage(db, 'test-classify', reservation, usage);
-      const concurrent = await Promise.all([
-        reserveAiBudget(db, 'test-embed', 1_000_000, date),
-        reserveAiBudget(db, 'test-score', 1_000_000, date),
-      ]);
-      expect(concurrent.filter(Boolean)).toHaveLength(1);
-      expect(concurrent.find(Boolean)).toEqual({ date, microUsd: 750_000 });
+      await expect(
+        reserveAiBudget(db, 'test-after-settlement', 300_000, 1_000_000, date),
+      ).resolves.toEqual({ date, microUsd: 300_000 });
 
       const totals = await db.execute(sql`
         SELECT
@@ -40,8 +48,8 @@ describe.skipIf(!hasTestDatabase)('AI budget reservations', () => {
         WHERE date = ${date}
           AND metric IN ('ai_cost_micro_usd', 'ai_budget_reserved_micro_usd')
       `);
-      expect(Number(totals.rows[0]?.spent)).toBe(250_000);
-      expect(Number(totals.rows[0]?.reserved)).toBe(750_000);
+      expect(Number(totals.rows[0]?.spent)).toBe(100_000);
+      expect(Number(totals.rows[0]?.reserved)).toBe(900_000);
     } finally {
       await db.delete(countersDaily).where(eq(countersDaily.date, date));
     }

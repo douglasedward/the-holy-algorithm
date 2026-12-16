@@ -60,9 +60,13 @@ export async function searchCandidates(
 export async function reserveAiBudget(
   db: Db,
   step: string,
+  reservationMicroUsd: number,
   limitMicroUsd: number,
   requestedDate?: string,
 ): Promise<AiBudgetReservation | null> {
+  if (!Number.isSafeInteger(reservationMicroUsd) || reservationMicroUsd <= 0) {
+    throw new Error('AI budget reservation must be a positive integer');
+  }
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(${AI_BUDGET_LOCK_ID}, 1)`);
     const date = requestedDate ?? utcDate();
@@ -76,7 +80,7 @@ export async function reserveAiBudget(
       `);
     const row = result.rows[0];
     const available = limitMicroUsd - Number(row?.spent ?? 0) - Number(row?.reserved ?? 0);
-    if (available <= 0) return null;
+    if (available < reservationMicroUsd) return null;
 
     await tx
       .insert(countersDaily)
@@ -84,13 +88,13 @@ export async function reserveAiBudget(
         date,
         metric: 'ai_budget_reserved_micro_usd',
         key: step,
-        count: available,
+        count: reservationMicroUsd,
       })
       .onConflictDoUpdate({
         target: [countersDaily.date, countersDaily.metric, countersDaily.key],
         set: { count: sql`${countersDaily.count} + excluded.count` },
       });
-    return { date, microUsd: available };
+    return { date, microUsd: reservationMicroUsd };
   });
 }
 
@@ -104,6 +108,8 @@ async function incrementAiUsage(
   const counters = [
     { metric: 'ai_calls', count: 1 },
     { metric: 'ai_input_tokens', count: usage.inputTokens },
+    { metric: 'ai_cached_input_tokens', count: usage.cachedInputTokens },
+    { metric: 'ai_cache_write_tokens', count: usage.cacheWriteTokens },
     { metric: 'ai_output_tokens', count: usage.outputTokens },
     { metric: 'ai_cost_micro_usd', count: costMicroUsd },
   ].filter((counter) => counter.count > 0);

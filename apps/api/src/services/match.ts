@@ -3,9 +3,13 @@ import type { MomentId } from '@lamp/shared/moments';
 import { findMomentByKeywords, MOMENT_LIST_SIZE } from '@lamp/shared/moments';
 import { formatReference, parseOsis } from '@lamp/shared/refs';
 import type { MatchResponse, Translation } from '@lamp/shared/schemas';
-import { AI_PROMPT_VERSIONS, AI_STEP_MODELS } from '../ai/openai';
+import {
+  AI_PROMPT_VERSIONS,
+  AI_STEP_MODELS,
+  estimateAiCallReservationMicroUsd,
+} from '../ai/openai';
 import type { AiAdapter, AiCandidate, AiUsage } from '../ai/types';
-import { AiResponseError } from '../ai/types';
+import { AiIncompleteResponseError, AiResponseError } from '../ai/types';
 import type { Db } from '../db/client';
 import type { AiBudgetReservation } from '../db/match';
 import {
@@ -86,19 +90,21 @@ async function callAi<T extends { usage: AiUsage }>(
   db: Db,
   adapter: AiAdapter,
   step: AiStep,
+  reservationMicroUsd: number | null,
   operation: () => Promise<T>,
 ): Promise<T> {
   const model = adapter.name === 'openai' ? AI_STEP_MODELS[step] : adapter.name;
   const promptVersion = AI_PROMPT_VERSIONS[step];
   let reservation: AiBudgetReservation | null = null;
   if (step !== 'moderate') {
+    if (reservationMicroUsd === null) throw new Error('Paid AI calls require a budget reservation');
     const limit = dailyBudgetMicroUsd();
     if (limit === null) {
       log({ level: 'error', msg: 'AI budget invalid; using keyword fallback' });
       throw new PaidCallBlocked();
     }
     try {
-      reservation = await reserveAiBudget(db, step, limit);
+      reservation = await reserveAiBudget(db, step, reservationMicroUsd, limit);
     } catch (error) {
       log({
         level: 'error',
@@ -146,9 +152,13 @@ async function callAi<T extends { usage: AiUsage }>(
       model,
       promptVersion,
       error: error instanceof Error ? error.name : 'UnknownError',
+      ...(error instanceof AiIncompleteResponseError && {
+        incompleteReason: error.reason,
+      }),
       ...(failedUsage && {
         inputTokens: failedUsage.inputTokens,
         cachedInputTokens: failedUsage.cachedInputTokens,
+        cacheWriteTokens: failedUsage.cacheWriteTokens,
         outputTokens: failedUsage.outputTokens,
         costUsd: failedUsage.costUsd,
       }),
@@ -165,6 +175,7 @@ async function callAi<T extends { usage: AiUsage }>(
     promptVersion,
     inputTokens: usage.inputTokens,
     cachedInputTokens: usage.cachedInputTokens,
+    cacheWriteTokens: usage.cacheWriteTokens,
     outputTokens: usage.outputTokens,
     costUsd: usage.costUsd,
   });
@@ -222,10 +233,22 @@ async function scoredCandidates(
   text: string,
   excluded: ReadonlySet<string> = new Set(),
 ): Promise<AiCandidate[]> {
-  const embedded = await callAi(db, adapter, 'embed', () => adapter.embed(text));
+  const embedded = await callAi(
+    db,
+    adapter,
+    'embed',
+    estimateAiCallReservationMicroUsd('embed', text),
+    () => adapter.embed(text),
+  );
   const candidates = await searchCandidates(db, embedded.embedding);
   if (candidates.length === 0) return [];
-  const scored = await callAi(db, adapter, 'score', () => adapter.score(text, candidates));
+  const scored = await callAi(
+    db,
+    adapter,
+    'score',
+    estimateAiCallReservationMicroUsd('score', text, candidates),
+    () => adapter.score(text, candidates),
+  );
   return selectScoredCandidates(scored.scores, candidates, excluded);
 }
 
@@ -239,7 +262,9 @@ export async function matchSituation(
 
   if (!keywordCrisis) {
     try {
-      const moderated = await callAi(db, adapter, 'moderate', () => adapter.moderate(input.text));
+      const moderated = await callAi(db, adapter, 'moderate', null, () =>
+        adapter.moderate(input.text),
+      );
       crisis ||= moderated.crisis;
     } catch {
       // Moderation is a secondary check; the shared keyword result remains authoritative.
@@ -257,7 +282,13 @@ export async function matchSituation(
 
   let moment: MomentId | null;
   try {
-    const classified = await callAi(db, adapter, 'classify', () => adapter.classify(input.text));
+    const classified = await callAi(
+      db,
+      adapter,
+      'classify',
+      estimateAiCallReservationMicroUsd('classify', input.text),
+      () => adapter.classify(input.text),
+    );
     moment = classified.moment;
   } catch (error) {
     if (error instanceof PaidCallBlocked) return keywordFallback(db, input);
@@ -313,10 +344,21 @@ export async function matchSituation(
   }
 
   const merged = mergeCuratedAndExtras(curated, extras);
+  let references: MatchResponse['references'];
+  try {
+    references = matchReferences(merged, input.translation);
+  } catch (error) {
+    log({
+      level: 'error',
+      msg: 'curated moment contains an invalid reference',
+      error: error instanceof Error ? error.name : 'UnknownError',
+    });
+    return noMatch(false);
+  }
   return {
     status: merged.length ? 'ok' : 'no_match',
     crisis: false,
     moment,
-    references: matchReferences(merged, input.translation),
+    references,
   };
 }

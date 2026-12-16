@@ -9,7 +9,8 @@ vi.mock('../db/match', () => ({
 }));
 
 import { FakeAiAdapter } from '../ai/fake';
-import { AiResponseError } from '../ai/types';
+import { estimateAiCallReservationMicroUsd } from '../ai/openai';
+import { AiResponseError, AiUsageUnavailableError } from '../ai/types';
 import type { Db } from '../db/client';
 import {
   findCuratedMoment,
@@ -34,8 +35,8 @@ describe('matchSituation', () => {
     vi.resetAllMocks();
     vi.mocked(findCuratedMoment).mockResolvedValue(curated);
     vi.mocked(recordAiUsage).mockResolvedValue();
-    vi.mocked(reserveAiBudget).mockImplementation(async (_db, _step, limit) =>
-      limit > 0 ? { date: '2026-12-16', microUsd: limit } : null,
+    vi.mocked(reserveAiBudget).mockImplementation(async (_db, _step, reservation, limit) =>
+      limit >= reservation ? { date: '2026-12-16', microUsd: reservation } : null,
     );
     vi.mocked(searchCandidates).mockResolvedValue([]);
     vi.mocked(settleReservedAiUsage).mockResolvedValue();
@@ -169,10 +170,21 @@ describe('matchSituation', () => {
     expect(searchCandidates).not.toHaveBeenCalled();
   });
 
+  it('returns no_match when an approved curated reference cannot be formatted', async () => {
+    vi.mocked(findCuratedMoment).mockResolvedValue([{ osis: 'ZZZ.1.1' }]);
+    const result = await matchSituation({} as Db, new FakeAiAdapter({ moment: 'anxious' }), {
+      text: 'I feel anxious',
+      translation: 'BSB',
+    });
+
+    expect(result).toEqual({ status: 'no_match', crisis: false, references: [] });
+  });
+
   it('records usage when a paid AI response cannot be parsed', async () => {
     const usage = {
       inputTokens: 10,
       cachedInputTokens: 2,
+      cacheWriteTokens: 1,
       outputTokens: 3,
       costUsd: 0.00004,
     };
@@ -187,9 +199,25 @@ describe('matchSituation', () => {
     expect(settleReservedAiUsage).toHaveBeenCalledWith(
       expect.anything(),
       'classify',
-      { date: '2026-12-16', microUsd: 10_000_000 },
+      {
+        date: '2026-12-16',
+        microUsd: estimateAiCallReservationMicroUsd('classify', 'Things feel difficult'),
+      },
       usage,
     );
+  });
+
+  it('retains the reservation when a successful provider response omits usage', async () => {
+    const fake = new FakeAiAdapter();
+    vi.spyOn(fake, 'classify').mockRejectedValue(new AiUsageUnavailableError());
+    const result = await matchSituation({} as Db, fake, {
+      text: 'Things feel difficult',
+      translation: 'BSB',
+    });
+
+    expect(result).toEqual({ status: 'no_match', crisis: false, references: [] });
+    expect(reserveAiBudget).toHaveBeenCalledTimes(1);
+    expect(settleReservedAiUsage).not.toHaveBeenCalled();
   });
 
   it('blocks future steps when paid usage cannot be persisted', async () => {

@@ -187,8 +187,9 @@ first.
   - a 30-request-per-minute per-instance limit and typed `429` errors.
   - Review hardening: estimated per-call cost and prompt metadata, fail-closed
     daily budget, full curated-list retention, word-boundary keyword fallback,
-    per-step budget checks, and atomic embedding replacement with failure
-    reports that retain token usage.
+    per-step bounded budget reservations, cache-write accounting, capped model
+    output with retries disabled for paid calls, and atomic embedding
+    replacement with failure reports that retain token usage.
 8. **Admin tool.** Done (2026-12-15); see Completed.
 9. **AI adapter, embeddings and `/v1/match`.** Done (2026-12-15); see Completed.
    - `apps/api/src/ai/`: the adapter interface plus the OpenAI implementation
@@ -198,8 +199,8 @@ first.
      vector search, fit scoring, merge into the curated list (see
      `architecture.md`).
    - Rate limit; per-step token and cost logging; a daily budget alarm and a
-     hard cutoff (keyword moment fallback, a per-moment keyword list in
-     `packages/shared`).
+     hard cutoff with bounded concurrent reservations (keyword moment fallback,
+     a per-moment keyword list in `packages/shared`).
 10. **MCP server.**
     - `/mcp`, public and read-only: `find_verses_for_moment`,
       `find_verses_for_situation`, `get_passage`, `lookup_reference`,

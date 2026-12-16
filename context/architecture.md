@@ -673,15 +673,24 @@ cross-instance Redis decision remains serverless infrastructure work.
    `no_match`. The budget is checked before each paid step; if it is reached
    during a request, the remaining paid steps stop and the keyword fallback is
    used. Admission uses a transaction-scoped Postgres advisory lock and
-   reserves the remaining budget before each call, preventing concurrent
-   workers from admitting against the same balance. A reservation is replaced
-   by actual usage after a response; when usage is unknown or accounting fails,
-   the reservation remains until the next UTC day, failing closed. Moderation
-   is free and still runs, so crisis detection is unchanged.
+   reserves a conservative per-call maximum, based on the request input bound,
+   model pricing and enforced output-token cap. Concurrent calls may proceed
+   when their combined reservations fit within the remaining budget; they no
+   longer reserve the entire remainder. Automatic SDK retries are disabled on
+   paid calls so one reservation bounds one provider attempt. A reservation is
+   replaced by actual usage after a response. Missing or invalid usage, or
+   accounting failure, leaves the reservation until the next UTC day, failing
+   closed. Chat cost accounting distinguishes ordinary input, cached input,
+   cache-write input and output tokens. Classification and scoring use low
+   reasoning effort and a 25,000-token output cap, including reasoning tokens.
+   Incomplete responses log their reason and settle against reported usage
+   before the normal fallback. Moderation is free and still runs, so crisis
+   detection is unchanged.
 4. Respond with `{ status: 'ok'|'no_match', crisis, moment?, references: OsisRef[] }`.
    No verse text. Each AI call logs its model, prompt version, token counts and
-   estimated cost; daily aggregate counters store calls, tokens and micro-USD
-   cost without user text or identifiers.
+   estimated cost; daily aggregate counters store calls, input, cached-input,
+   cache-write and output tokens, and micro-USD cost without user text or
+   identifiers.
 5. The app renders the text from `bible.db`. If `crisis` is true, the feed
    leads with the support card for the device region, then Psalm 34:18. The app
    runs the same keyword list on the device first, before it sends the text. On

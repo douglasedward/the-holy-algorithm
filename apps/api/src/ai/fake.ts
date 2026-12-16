@@ -1,7 +1,13 @@
 import type { MomentId } from '@lamp/shared/moments';
 import type { AiAdapter, AiCandidate, AiUsage } from './types';
 
-const zero: AiUsage = { inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, costUsd: 0 };
+const zero: AiUsage = {
+  inputTokens: 0,
+  cachedInputTokens: 0,
+  cacheWriteTokens: 0,
+  outputTokens: 0,
+  costUsd: 0,
+};
 
 export class FakeAiAdapter implements AiAdapter {
   readonly name = 'fake';

@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 9: AI adapter, embeddings and `/v1/match`.
+- Unit 10: MCP server.
 
 ## Completed
 
@@ -176,8 +176,22 @@ first.
   - PR review fixes cover CSRF stability, payload validation, atomic publish
     auditing, draft concurrency, context caching, legacy manifest reads and
     six-file pack copying with legacy-version support.
+- Unit 9, AI adapter, embeddings and `/v1/match` (2026-12-15):
+  - shared crisis keywords and server-side moment keyword fallback;
+  - the AI adapter interface, OpenAI implementation and fake adapter;
+  - migration `0006` for 1,536-dimension pgvector verse embeddings and
+    server-side daily counters;
+  - `lamp embed` for the BSB verse index;
+  - hybrid `POST /v1/match`, with Moderation, classification, vector search,
+    fit scoring, curated-list merge and crisis-first Psalm 34:18 fallback;
+  - a 30-request-per-minute per-instance limit and typed `429` errors.
+  - Review hardening: estimated per-call cost and prompt metadata, fail-closed
+    daily budget, full curated-list retention, word-boundary keyword fallback,
+    per-step bounded budget reservations, cache-write accounting, capped model
+    output with retries disabled for paid calls, and atomic embedding
+    replacement with failure reports that retain token usage.
 8. **Admin tool.** Done (2026-12-15); see Completed.
-9. **AI adapter, embeddings and `/v1/match` — in progress.**
+9. **AI adapter, embeddings and `/v1/match`.** Done (2026-12-15); see Completed.
    - `apps/api/src/ai/`: the adapter interface plus the OpenAI implementation
      (direct `openai` SDK), and a fake for tests.
    - `lamp embed`: OpenAI embeddings for every verse into pgvector.
@@ -185,8 +199,8 @@ first.
      vector search, fit scoring, merge into the curated list (see
      `architecture.md`).
    - Rate limit; per-step token and cost logging; a daily budget alarm and a
-     hard cutoff (keyword moment fallback, a per-moment keyword list in
-     `packages/shared`).
+     hard cutoff with bounded concurrent reservations (keyword moment fallback,
+     a per-moment keyword list in `packages/shared`).
 10. **MCP server.**
     - `/mcp`, public and read-only: `find_verses_for_moment`,
       `find_verses_for_situation`, `get_passage`, `lookup_reference`,
@@ -276,15 +290,6 @@ first.
   unless the comparison ignores case or the errata covers those rows. Decide
   in unit 11.
 
-- **Which OpenAI models (matching).** Which chat model for classification
-  and fit scoring, and which embedding model (`text-embedding-3-small` is the
-  likely default)? Drafting uses `gpt-6.2-sol` (decided 2026-12-15). Decide in
-  unit 9 from current OpenAI docs and pricing, measured on
-  a small labeled set of sample texts.
-- **Fit-score threshold.** How many search extras (2 or 3) and the cut-off.
-  Tune in unit 9 with the labeled set.
-- **Rate-limit store.** In-memory per instance is weak on serverless. An
-  Upstash Redis from the Marketplace is the likely choice; decide in unit 9.
 - **OpenAI data retention.** Free text goes to OpenAI for Moderation,
   classification and embedding. Check OpenAI's current API retention terms
   (default abuse-monitoring retention, and whether zero data retention is

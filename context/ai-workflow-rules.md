@@ -101,5 +101,8 @@ these:
    - `pnpm turbo typecheck lint test`;
    - `uv run ruff check`, `uv run pytest` (pipeline);
    - `pnpm --filter api eval`, once the eval exists.
-5. Commit messages follow the user's global rule: no AI or tool attribution
-   lines.
+5. Commit messages use conventional format and contain no trailers of any kind,
+   including `Co-authored-by`, `Signed-off-by`, or AI/tool attribution lines.
+   Verify the exact message before committing, then inspect
+   `git show -s --format=%B HEAD` before pushing to confirm no trailer was
+   added.

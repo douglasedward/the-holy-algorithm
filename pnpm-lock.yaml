@@ -42,6 +42,9 @@ catalogs:
     hono:
       specifier: ^5.0.3
       version: 5.0.3
+    openai:
+      specifier: ^7.74.1
+      version: 7.74.1
     pg:
       specifier: ^8.23.1
       version: 8.23.1
@@ -95,6 +98,9 @@ importers:
       hono:
         specifier: 'catalog:'
         version: 5.0.3
+      openai:
+        specifier: 'catalog:'
+        version: 7.74.1(undici@6.29.2)(zod@4.6.7)
       pg:
         specifier: 'catalog:'
         version: 8.23.1
@@ -1515,6 +1521,33 @@ packages:
     resolution: {integrity: sha512-kbpaSSGJTWdAY5KPVeMOKXSrPtr8C8C7wodJbcsd51jRnmD+GZu8Y0VoU6Dm5Z4vWr0Ig/1NKuWRKf7j5aaYSg==}
     engines: {node: '>=6'}
 
+  openai@7.74.1:
+    resolution: {integrity: sha512-2XXU2YPPmhc9MxX6C9qmQa7WjhbTRjh3Ix1j70Etcng51iwXu3G85NT5xLgfQq+vugkn4MZd66T0kUA8cgdxFA==}
+    engines: {node: '>=22.0.0'}
+    peerDependencies:
+      '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
+      '@smithy/hash-node': '>=4.3.0 <5'
+      '@smithy/signature-v4': '>=5.4.0 <6'
+      google-auth-library: '>=9.15.1 <12'
+      undici: '>=5 <9'
+      ws: ^8.21.0
+      zod: ^3.25 || ^4.0
+    peerDependenciesMeta:
+      '@aws-sdk/credential-provider-node':
+        optional: true
+      '@smithy/hash-node':
+        optional: true
+      '@smithy/signature-v4':
+        optional: true
+      google-auth-library:
+        optional: true
+      undici:
+        optional: true
+      ws:
+        optional: true
+      zod:
+        optional: true
+
   os-paths@4.4.0:
     resolution: {integrity: sha512-wrAwOeXp1RRMFfQY8Sy7VaGVmPocaLwSFOYCGKSyo8qmJ+/yaafCl5BCA1IQZWqFSRBrKDYFeR9d/VyQzfH/jg==}
     engines: {node: '>= 6.0'}
@@ -2652,6 +2685,11 @@ snapshots:
   onetime@5.1.2:
     dependencies:
       mimic-fn: 2.1.0
+
+  openai@7.74.1(undici@6.29.2)(zod@4.6.7):
+    optionalDependencies:
+      undici: 6.29.2
+      zod: 4.6.7
 
   os-paths@4.4.0: {}
 

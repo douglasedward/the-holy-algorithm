@@ -22,6 +22,7 @@
     "@vercel/functions": "catalog:",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
+    "openai": "catalog:",
     "pg": "catalog:",
     "zod": "catalog:"
   },

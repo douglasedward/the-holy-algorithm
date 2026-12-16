@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { etag } from 'hono/etag';
 import { context } from './context';
+import { match } from './match';
 import { moments } from './moments';
 import { packs } from './packs';
 import { passages } from './passages';
@@ -18,4 +19,5 @@ export const v1 = new Hono()
   .route('/', sources)
   .route('/', packs)
   .route('/', moments);
+v1.route('/match', match);
 v1.route('/', context);

@@ -246,6 +246,68 @@ def run_draft(root: Path, args: argparse.Namespace) -> None:
         raise StepError(f"{len(report.failed)} groups failed and wrote nothing: {failed}")
 
 
+def run_embed(root: Path) -> None:
+    from openai import OpenAI, OpenAIError
+
+    from lamp.embed import MODEL, EmbedError, embed_bsbs
+
+    path = root / "out" / "embed-report.json"
+
+    def write_report(*, ok: bool, error: str | None = None, rows: int = 0, tokens: int = 0) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        report: dict[str, int | str | bool] = {
+            "ok": ok,
+            "model": MODEL,
+            "rows": rows,
+            "input_tokens": tokens,
+        }
+        if error is not None:
+            report["error"] = error
+        path.write_text(json.dumps(report, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    try:
+        if not os.environ.get("OPENAI_API_KEY"):
+            raise StepError("OPENAI_API_KEY isn't set: add it to .env (see .env.example).")
+        texts = read_texts(root)
+        bsb = next((text for text in texts if text.translation == "BSB"), None)
+        if bsb is None:
+            raise StepError("BSB text isn't available: run `uv run lamp normalize` first.")
+        verses = [
+            (verse.osis, verse.text)
+            for book in bsb.books
+            for chapter in book.chapters
+            for verse in chapter.verses
+            if not verse.omitted and verse.text is not None
+        ]
+        with psycopg.connect(database_url(), connect_timeout=15) as conn:
+            result = embed_bsbs(conn, OpenAI(timeout=60), verses)
+    except StepError as error:
+        write_report(ok=False, error=str(error))
+        raise
+    except (OSError, ValidationError) as error:
+        write_report(ok=False, error="Normalized Bible text could not be read.")
+        raise StepError(f"embed: normalized Bible text could not be read; see {path}") from error
+    except EmbedError as error:
+        write_report(
+            ok=False,
+            error=str(error),
+            tokens=error.input_tokens,
+        )
+        raise StepError(f"embed: {error}; see {path}") from error
+    except OpenAIError as error:
+        write_report(ok=False, error="OpenAI client initialization failed.")
+        raise StepError(f"embed: OpenAI client failed; see {path}") from error
+    except psycopg.Error as error:
+        write_report(ok=False, error="Postgres embedding write failed.")
+        raise StepError(f"embed: Postgres write failed; see {path}") from error
+
+    write_report(ok=True, rows=result.rows, tokens=result.input_tokens)
+    print(
+        f"embed: {result.rows} BSB verses, {result.input_tokens:,} tokens in, "
+        f"model {MODEL} -> {path}"
+    )
+
+
 def run_pack(root: Path) -> None:
     try:
         with connect(database_url()) as conn:
@@ -300,7 +362,7 @@ IMPLEMENTED: dict[str, Callable[[Path], None]] = {
 }
 
 # Commands with their own runner that aren't steps.
-RUNNERS: dict[str, Callable[[Path], None]] = {**IMPLEMENTED, "all": run_all}
+RUNNERS: dict[str, Callable[[Path], None]] = {**IMPLEMENTED, "all": run_all, "embed": run_embed}
 
 # Commands that take arguments of their own.
 ARG_RUNNERS: dict[str, Callable[[Path, argparse.Namespace], None]] = {"draft": run_draft}

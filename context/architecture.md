@@ -65,7 +65,7 @@ and records the version in Postgres.
 | API | Hono (TypeScript) on Vercel Functions (Fluid compute, region `iad1`, next to Neon's `aws-us-east-1`); locally `@hono/node-server` run by `tsx` (dev only) | Data API, `/v1/match`, MCP server, admin pages. `src/app.ts` builds the app (its default export); `pnpm --filter @lamp/api build` bundles it with esbuild into `dist/app.js`, inlining `@lamp/shared` and leaving npm packages external, and Vercel deploys that bundle from the `dist` output directory (decided 2026-12-14: Vercel compiles TypeScript file by file, which leaves extensionless ESM imports and `.ts` package exports that Node can't load). `src/server.ts` is the local dev server |
 | CDN and blobs | Vercel CDN; Vercel Blob for pack files | Immutable versioned packs; cache headers on API reads |
 | AI | OpenAI API, official `openai` SDK called directly (no gateway), behind a small adapter in `apps/api/src/ai/` | Classify free text into a moment; score search-found verses for fit; draft content in the pipeline (Python `openai` SDK) |
-| Embeddings | OpenAI embeddings (for example `text-embedding-3-small`; confirm in unit 9) | Verse vectors for retrieval, built by the pipeline, query embedded per request |
+| Embeddings | OpenAI `text-embedding-3-small` (1,536 dimensions) | Verse vectors for retrieval, built by `lamp embed`, queried per `/v1/match` request |
 | Crisis detection | A shared keyword list first (device and server), then the OpenAI Moderation API (free; self-harm categories) as a second check | Decides whether the support card shows. The matching model never decides crisis |
 | MCP | `@modelcontextprotocol/sdk` over Streamable HTTP, mounted in the Hono app | Verse tools for AI assistants |
 | Observability | Structured JSON logs (Vercel log drain), Sentry (API: `@sentry/node` with no default integrations, no tracing and no request data, fed only by the API's error handler; app later), uptime and error-rate alerts | Errors, latency, cost, alerts |
@@ -632,6 +632,13 @@ decided 2026-12-15).
 
 ## Free-text Matching (`POST /v1/match`)
 
+Unit 9 implementation uses `gpt-6.2-sol` for moment classification and fit
+scoring, and `text-embedding-3-small` at 1,536 dimensions for verse retrieval.
+The verse search keeps the top 30 candidates, accepts fit scores of `0.7` or
+higher, and merges at most 3 extras after the first curated verse. The public
+route is limited to 30 requests per minute per server instance; the final
+cross-instance Redis decision remains serverless infrastructure work.
+
 1. Validate `{ text (1–500 chars), translation: 'BSB'|'KJV'|'WEB', region? }`.
 2. **Crisis, keywords first:** the shared crisis keyword list runs on `text`
    before anything else. A hit sets `crisis: true` at once, without waiting for
@@ -649,19 +656,41 @@ decided 2026-12-15).
      (it sees only OSIS ID plus text, and answers by ID); keep the best 2–3 that
      pass a threshold and aren't already in the list;
    - insert them after the first curated verse (positions 2–4);
+   - retain all 12 curated verses, so a response may contain up to 15 references;
    - drop any ref not among the candidates.
    With `none` as the moment, use the best search results only if enough pass
-   the threshold, otherwise `no_match`. If search or scoring fails, return the
-   curated list alone.
+   the threshold, otherwise `no_match`. If classification fails, return
+   `no_match`; a successfully classified `none` may use search-only results. If
+   search or scoring fails after a moment is classified, return the curated
+   list alone.
 
-   **Budget cutoff:** once the day's AI spend (a running total in
-   `counters_daily`) reaches the daily budget, `/v1/match` makes no paid model
-   calls (classification, embedding, scoring) until the next UTC day. It picks
-   the moment from the per-moment keyword list in `packages/shared`, or returns
-   `no_match`. Moderation is free and still runs, so crisis detection is
-   unchanged.
+   **Budget cutoff:** once the day's estimated AI spend (a running total in
+   `counters_daily`, in micro-USD) reaches the daily budget, `/v1/match` makes
+   no paid model calls (classification, embedding, scoring) until the next UTC
+   day. The default is USD 10; `AI_DAILY_BUDGET_USD` can override it. A zero,
+   blank, invalid, or negative limit, or a failed spend query, blocks paid calls
+   and uses the per-moment keyword list in `packages/shared`, or returns
+   `no_match`. The budget is checked before each paid step; if it is reached
+   during a request, the remaining paid steps stop and the keyword fallback is
+   used. Admission uses a transaction-scoped Postgres advisory lock and
+   reserves a conservative per-call maximum, based on the request input bound,
+   model pricing and enforced output-token cap. Concurrent calls may proceed
+   when their combined reservations fit within the remaining budget; they no
+   longer reserve the entire remainder. Automatic SDK retries are disabled on
+   paid calls so one reservation bounds one provider attempt. A reservation is
+   replaced by actual usage after a response. Missing or invalid usage, or
+   accounting failure, leaves the reservation until the next UTC day, failing
+   closed. Chat cost accounting distinguishes ordinary input, cached input,
+   cache-write input and output tokens. Classification and scoring use low
+   reasoning effort and a 25,000-token output cap, including reasoning tokens.
+   Incomplete responses log their reason and settle against reported usage
+   before the normal fallback. Moderation is free and still runs, so crisis
+   detection is unchanged.
 4. Respond with `{ status: 'ok'|'no_match', crisis, moment?, references: OsisRef[] }`.
-   No verse text. Log tokens and cost per step, never the text.
+   No verse text. Each AI call logs its model, prompt version, token counts and
+   estimated cost; daily aggregate counters store calls, input, cached-input,
+   cache-write and output tokens, and micro-USD cost without user text or
+   identifiers.
 5. The app renders the text from `bible.db`. If `crisis` is true, the feed
    leads with the support card for the device region, then Psalm 34:18. The app
    runs the same keyword list on the device first, before it sends the text. On

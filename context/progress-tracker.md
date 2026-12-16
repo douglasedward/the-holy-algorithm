@@ -209,7 +209,11 @@ first.
       100-verse passage truncation. Protocol tests cover initialization,
       tool listing, `check_saying` and CORS.
 11. **Evals in CI.**
-    - Import the Holy Algorithm Bible Accuracy Set into `apps/api/eval/`.
+    - Implemented eval runner foundation and added the CI gate. The Accuracy Set
+      originals and separate errata fixture await explicit permission to add under
+      `apps/api/eval/` (protected fixtures).
+    - Lamp's intended ASV handling is to skip and report the 100 ASV quote rows,
+      because Lamp supports BSB, KJV and WEB only.
     - Its expected answers include Psalm superscriptions in 11 rows (8
       `quote_verse`, 3 `locate_verse`), so correct quotes fail exact match.
       Keep the imported originals untouched and add a separate errata file

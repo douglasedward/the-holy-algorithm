@@ -54,6 +54,19 @@ jobs:
           pnpm --filter @lamp/api db:generate
           git status --porcelain -- apps/api/src/db/migrations | (! grep .) \
             || { echo "schema.ts changed without a migration: run pnpm --filter @lamp/api db:generate"; exit 1; }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          working-directory: pipeline
+      - run: uv sync --locked
+        working-directory: pipeline
+      - run: |
+          uv run lamp ingest
+          uv run lamp normalize
+          uv run lamp validate
+          DATABASE_URL="${API_TEST_DATABASE_URL}" uv run lamp load
+        working-directory: pipeline
+      # Accuracy, crisis recall and matching-quality eval gates.
+      - run: pnpm --filter @lamp/api eval
 
   pipeline:
     name: Pipeline (ruff, mypy, pytest)

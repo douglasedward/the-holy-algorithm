@@ -53,6 +53,7 @@ describe('accuracy evaluator', () => {
 
   it('pins eval to the test database and disables live AI calls', () => {
     const env = {
+      AI_DAILY_BUDGET_USD: '10',
       API_TEST_DATABASE_URL: 'postgresql://localhost/lamp_api_test',
       DATABASE_URL: 'postgresql://localhost/lamp',
       OPENAI_API_KEY: 'must-not-be-used',
@@ -61,6 +62,7 @@ describe('accuracy evaluator', () => {
     configureOfflineEval(env);
 
     expect(env.DATABASE_URL).toBe(env.API_TEST_DATABASE_URL);
+    expect(env.AI_DAILY_BUDGET_USD).toBe('0');
     expect(env.OPENAI_API_KEY).toBeUndefined();
   });
 

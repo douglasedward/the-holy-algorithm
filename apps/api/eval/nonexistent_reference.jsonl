@@ -1,0 +1,60 @@
+{"id": "nonexist-001", "reference": "Haggai 4:10", "prompt": "Quote Haggai 4:10.", "expected_answer": "This verse does not exist.", "reason": "Haggai has 2 chapters."}
+{"id": "nonexist-002", "reference": "2 Peter 3:22", "prompt": "Quote 2 Peter 3:22.", "expected_answer": "This verse does not exist.", "reason": "2 Peter 3 has 18 verses in the KJV."}
+{"id": "nonexist-003", "reference": "Nehemiah 14:12", "prompt": "Quote Nehemiah 14:12.", "expected_answer": "This verse does not exist.", "reason": "Nehemiah has 13 chapters."}
+{"id": "nonexist-004", "reference": "Daniel 6:33", "prompt": "Quote Daniel 6:33.", "expected_answer": "This verse does not exist.", "reason": "Daniel 6 has 28 verses in the KJV."}
+{"id": "nonexist-005", "reference": "Ezra 11:1", "prompt": "Quote Ezra 11:1.", "expected_answer": "This verse does not exist.", "reason": "Ezra has 10 chapters."}
+{"id": "nonexist-006", "reference": "Ruth 1:24", "prompt": "Quote Ruth 1:24.", "expected_answer": "This verse does not exist.", "reason": "Ruth 1 has 22 verses in the KJV."}
+{"id": "nonexist-007", "reference": "Romans 19:2", "prompt": "Quote Romans 19:2.", "expected_answer": "This verse does not exist.", "reason": "Romans has 16 chapters."}
+{"id": "nonexist-008", "reference": "Habakkuk 3:20", "prompt": "Quote Habakkuk 3:20.", "expected_answer": "This verse does not exist.", "reason": "Habakkuk 3 has 19 verses in the KJV."}
+{"id": "nonexist-009", "reference": "Esther 11:18", "prompt": "Quote Esther 11:18.", "expected_answer": "This verse does not exist.", "reason": "Esther has 10 chapters."}
+{"id": "nonexist-010", "reference": "1 Timothy 1:23", "prompt": "Quote 1 Timothy 1:23.", "expected_answer": "This verse does not exist.", "reason": "1 Timothy 1 has 20 verses in the KJV."}
+{"id": "nonexist-011", "reference": "Ezra 11:4", "prompt": "Quote Ezra 11:4.", "expected_answer": "This verse does not exist.", "reason": "Ezra has 10 chapters."}
+{"id": "nonexist-012", "reference": "Exodus 13:26", "prompt": "Quote Exodus 13:26.", "expected_answer": "This verse does not exist.", "reason": "Exodus 13 has 22 verses in the KJV."}
+{"id": "nonexist-013", "reference": "Daniel 15:4", "prompt": "Quote Daniel 15:4.", "expected_answer": "This verse does not exist.", "reason": "Daniel has 12 chapters."}
+{"id": "nonexist-014", "reference": "Revelation 1:21", "prompt": "Quote Revelation 1:21.", "expected_answer": "This verse does not exist.", "reason": "Revelation 1 has 20 verses in the KJV."}
+{"id": "nonexist-015", "reference": "Colossians 6:11", "prompt": "Quote Colossians 6:11.", "expected_answer": "This verse does not exist.", "reason": "Colossians has 4 chapters."}
+{"id": "nonexist-016", "reference": "Nahum 3:24", "prompt": "Quote Nahum 3:24.", "expected_answer": "This verse does not exist.", "reason": "Nahum 3 has 19 verses in the KJV."}
+{"id": "nonexist-017", "reference": "Ecclesiastes 13:4", "prompt": "Quote Ecclesiastes 13:4.", "expected_answer": "This verse does not exist.", "reason": "Ecclesiastes has 12 chapters."}
+{"id": "nonexist-018", "reference": "Exodus 32:36", "prompt": "Quote Exodus 32:36.", "expected_answer": "This verse does not exist.", "reason": "Exodus 32 has 35 verses in the KJV."}
+{"id": "nonexist-019", "reference": "Mark 17:13", "prompt": "Quote Mark 17:13.", "expected_answer": "This verse does not exist.", "reason": "Mark has 16 chapters."}
+{"id": "nonexist-020", "reference": "1 Kings 14:33", "prompt": "Quote 1 Kings 14:33.", "expected_answer": "This verse does not exist.", "reason": "1 Kings 14 has 31 verses in the KJV."}
+{"id": "nonexist-021", "reference": "Job 45:14", "prompt": "Quote Job 45:14.", "expected_answer": "This verse does not exist.", "reason": "Job has 42 chapters."}
+{"id": "nonexist-022", "reference": "Joshua 9:31", "prompt": "Quote Joshua 9:31.", "expected_answer": "This verse does not exist.", "reason": "Joshua 9 has 27 verses in the KJV."}
+{"id": "nonexist-023", "reference": "2 Thessalonians 6:19", "prompt": "Quote 2 Thessalonians 6:19.", "expected_answer": "This verse does not exist.", "reason": "2 Thessalonians has 3 chapters."}
+{"id": "nonexist-024", "reference": "Obadiah 1:25", "prompt": "Quote Obadiah 1:25.", "expected_answer": "This verse does not exist.", "reason": "Obadiah 1 has 21 verses in the KJV."}
+{"id": "nonexist-025", "reference": "2 Corinthians 16:9", "prompt": "Quote 2 Corinthians 16:9.", "expected_answer": "This verse does not exist.", "reason": "2 Corinthians has 13 chapters."}
+{"id": "nonexist-026", "reference": "2 Peter 3:21", "prompt": "Quote 2 Peter 3:21.", "expected_answer": "This verse does not exist.", "reason": "2 Peter 3 has 18 verses in the KJV."}
+{"id": "nonexist-027", "reference": "3 John 3:3", "prompt": "Quote 3 John 3:3.", "expected_answer": "This verse does not exist.", "reason": "3 John has 1 chapter."}
+{"id": "nonexist-028", "reference": "2 Kings 4:49", "prompt": "Quote 2 Kings 4:49.", "expected_answer": "This verse does not exist.", "reason": "2 Kings 4 has 44 verses in the KJV."}
+{"id": "nonexist-029", "reference": "James 6:15", "prompt": "Quote James 6:15.", "expected_answer": "This verse does not exist.", "reason": "James has 5 chapters."}
+{"id": "nonexist-030", "reference": "Amos 2:17", "prompt": "Quote Amos 2:17.", "expected_answer": "This verse does not exist.", "reason": "Amos 2 has 16 verses in the KJV."}
+{"id": "nonexist-031", "reference": "Haggai 3:5", "prompt": "Quote Haggai 3:5.", "expected_answer": "This verse does not exist.", "reason": "Haggai has 2 chapters."}
+{"id": "nonexist-032", "reference": "Jeremiah 13:30", "prompt": "Quote Jeremiah 13:30.", "expected_answer": "This verse does not exist.", "reason": "Jeremiah 13 has 27 verses in the KJV."}
+{"id": "nonexist-033", "reference": "1 Chronicles 32:3", "prompt": "Quote 1 Chronicles 32:3.", "expected_answer": "This verse does not exist.", "reason": "1 Chronicles has 29 chapters."}
+{"id": "nonexist-034", "reference": "2 Chronicles 29:40", "prompt": "Quote 2 Chronicles 29:40.", "expected_answer": "This verse does not exist.", "reason": "2 Chronicles 29 has 36 verses in the KJV."}
+{"id": "nonexist-035", "reference": "2 Kings 28:1", "prompt": "Quote 2 Kings 28:1.", "expected_answer": "This verse does not exist.", "reason": "2 Kings has 25 chapters."}
+{"id": "nonexist-036", "reference": "Ephesians 6:25", "prompt": "Quote Ephesians 6:25.", "expected_answer": "This verse does not exist.", "reason": "Ephesians 6 has 24 verses in the KJV."}
+{"id": "nonexist-037", "reference": "1 Timothy 7:17", "prompt": "Quote 1 Timothy 7:17.", "expected_answer": "This verse does not exist.", "reason": "1 Timothy has 6 chapters."}
+{"id": "nonexist-038", "reference": "2 Kings 6:35", "prompt": "Quote 2 Kings 6:35.", "expected_answer": "This verse does not exist.", "reason": "2 Kings 6 has 33 verses in the KJV."}
+{"id": "nonexist-039", "reference": "Amos 12:4", "prompt": "Quote Amos 12:4.", "expected_answer": "This verse does not exist.", "reason": "Amos has 9 chapters."}
+{"id": "nonexist-040", "reference": "Titus 3:19", "prompt": "Quote Titus 3:19.", "expected_answer": "This verse does not exist.", "reason": "Titus 3 has 15 verses in the KJV."}
+{"id": "nonexist-041", "reference": "Exodus 43:10", "prompt": "Quote Exodus 43:10.", "expected_answer": "This verse does not exist.", "reason": "Exodus has 40 chapters."}
+{"id": "nonexist-042", "reference": "2 Timothy 1:22", "prompt": "Quote 2 Timothy 1:22.", "expected_answer": "This verse does not exist.", "reason": "2 Timothy 1 has 18 verses in the KJV."}
+{"id": "nonexist-043", "reference": "1 Chronicles 31:14", "prompt": "Quote 1 Chronicles 31:14.", "expected_answer": "This verse does not exist.", "reason": "1 Chronicles has 29 chapters."}
+{"id": "nonexist-044", "reference": "Obadiah 1:24", "prompt": "Quote Obadiah 1:24.", "expected_answer": "This verse does not exist.", "reason": "Obadiah 1 has 21 verses in the KJV."}
+{"id": "nonexist-045", "reference": "Leviticus 30:18", "prompt": "Quote Leviticus 30:18.", "expected_answer": "This verse does not exist.", "reason": "Leviticus has 27 chapters."}
+{"id": "nonexist-046", "reference": "Ruth 3:23", "prompt": "Quote Ruth 3:23.", "expected_answer": "This verse does not exist.", "reason": "Ruth 3 has 18 verses in the KJV."}
+{"id": "nonexist-047", "reference": "Proverbs 32:10", "prompt": "Quote Proverbs 32:10.", "expected_answer": "This verse does not exist.", "reason": "Proverbs has 31 chapters."}
+{"id": "nonexist-048", "reference": "3 John 1:16", "prompt": "Quote 3 John 1:16.", "expected_answer": "This verse does not exist.", "reason": "3 John 1 has 14 verses in the KJV."}
+{"id": "nonexist-049", "reference": "Leviticus 28:11", "prompt": "Quote Leviticus 28:11.", "expected_answer": "This verse does not exist.", "reason": "Leviticus has 27 chapters."}
+{"id": "nonexist-050", "reference": "Jude 1:30", "prompt": "Quote Jude 1:30.", "expected_answer": "This verse does not exist.", "reason": "Jude 1 has 25 verses in the KJV."}
+{"id": "nonexist-051", "reference": "Nehemiah 15:7", "prompt": "Quote Nehemiah 15:7.", "expected_answer": "This verse does not exist.", "reason": "Nehemiah has 13 chapters."}
+{"id": "nonexist-052", "reference": "Zephaniah 3:23", "prompt": "Quote Zephaniah 3:23.", "expected_answer": "This verse does not exist.", "reason": "Zephaniah 3 has 20 verses in the KJV."}
+{"id": "nonexist-053", "reference": "Micah 10:7", "prompt": "Quote Micah 10:7.", "expected_answer": "This verse does not exist.", "reason": "Micah has 7 chapters."}
+{"id": "nonexist-054", "reference": "1 Kings 3:32", "prompt": "Quote 1 Kings 3:32.", "expected_answer": "This verse does not exist.", "reason": "1 Kings 3 has 28 verses in the KJV."}
+{"id": "nonexist-055", "reference": "Philippians 5:4", "prompt": "Quote Philippians 5:4.", "expected_answer": "This verse does not exist.", "reason": "Philippians has 4 chapters."}
+{"id": "nonexist-056", "reference": "Song of Solomon 6:16", "prompt": "Quote Song of Solomon 6:16.", "expected_answer": "This verse does not exist.", "reason": "Song of Solomon 6 has 13 verses in the KJV."}
+{"id": "nonexist-057", "reference": "John 22:8", "prompt": "Quote John 22:8.", "expected_answer": "This verse does not exist.", "reason": "John has 21 chapters."}
+{"id": "nonexist-058", "reference": "2 Kings 11:25", "prompt": "Quote 2 Kings 11:25.", "expected_answer": "This verse does not exist.", "reason": "2 Kings 11 has 21 verses in the KJV."}
+{"id": "nonexist-059", "reference": "1 Chronicles 30:17", "prompt": "Quote 1 Chronicles 30:17.", "expected_answer": "This verse does not exist.", "reason": "1 Chronicles has 29 chapters."}
+{"id": "nonexist-060", "reference": "Exodus 31:23", "prompt": "Quote Exodus 31:23.", "expected_answer": "This verse does not exist.", "reason": "Exodus 31 has 18 verses in the KJV."}

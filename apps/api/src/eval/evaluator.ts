@@ -35,6 +35,7 @@ export function assertCompleteDataset(
 
 export function configureOfflineEval(env: {
   API_TEST_DATABASE_URL?: string;
+  AI_DAILY_BUDGET_USD?: string;
   DATABASE_URL?: string;
   OPENAI_API_KEY?: string;
 }): void {
@@ -42,6 +43,7 @@ export function configureOfflineEval(env: {
     throw new Error('API_TEST_DATABASE_URL is required; eval refuses to use DATABASE_URL');
   }
   env.DATABASE_URL = env.API_TEST_DATABASE_URL;
+  env.AI_DAILY_BUDGET_USD = '0';
   delete env.OPENAI_API_KEY;
 }
 

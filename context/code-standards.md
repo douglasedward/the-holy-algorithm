@@ -238,9 +238,10 @@
     (the shared keyword fallback with fake AI calls); blocks deploys on any
     miss;
   - matching quality report: labeled sample texts with expected moments;
-    reported, not blocking.
+    reported, not blocking, using the zero-budget keyword fallback in CI.
   - CI requires `API_TEST_DATABASE_URL`; the runner refuses `DATABASE_URL`
-    fallback and removes `OPENAI_API_KEY`. It defers until all reviewed
+    fallback, removes `OPENAI_API_KEY` and sets `AI_DAILY_BUDGET_USD=0`. It
+    defers until all reviewed
     fixtures and `eval-manifest.json` are present.
 - **Mobile (jest-expo + React Native Testing Library):**
   - pure logic: the `verse.xl` / `verse.lg` choice at 120 characters, the crisis

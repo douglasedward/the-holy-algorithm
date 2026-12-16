@@ -119,16 +119,28 @@ export function findSayingMatch(
   const normalizedSaying = normalizeSaying(saying);
   if (normalizedSaying === '') return undefined;
 
-  for (let start = 0; start < verses.length; start += 1) {
-    const originalTexts: string[] = [];
-    for (let end = start; end < verses.length; end += 1) {
-      const verse = verses[end];
-      if (!verse) continue;
-      originalTexts.push(verse.text);
+  const bounded = verses.slice(0, MCP_VERSE_LIMIT);
+  for (let length = 1; length <= bounded.length; length += 1) {
+    for (let start = 0; start <= bounded.length - length; start += 1) {
+      const end = start + length - 1;
+      const window = bounded.slice(start, end + 1);
+      const originalTexts = window.map((verse) => verse.text);
       const normalizedPassage = normalizeSaying(originalTexts.join(' '));
+      const verse = window.at(-1);
+      if (!verse) continue;
       if (` ${normalizedPassage} `.includes(` ${normalizedSaying} `)) {
+        const startRef = parseOsis(window[0]?.osis ?? verse.osis);
+        const endRef = parseOsis(verse.osis);
+        const osis =
+          length === 1
+            ? verse.osis
+            : formatOsis({
+                book: startRef.book,
+                start: startRef.start,
+                end: endRef.end,
+              });
         return {
-          osis: verses[start]?.osis ?? verse.osis,
+          osis,
           text: originalTexts.join(' '),
         };
       }
@@ -293,11 +305,13 @@ export function createMcpServer(): McpServer {
         }
         const ref = resolveReference(supplied);
         const passage = await getPassage(getDb(), ref, translation);
-        const verses = passage.chapters.flatMap((chapter) =>
-          chapter.verses
-            .filter((verse): verse is { osis: string; text: string } => 'text' in verse)
-            .map((verse) => ({ osis: verse.osis, text: verse.text })),
-        );
+        const verses = passage.chapters
+          .flatMap((chapter) =>
+            chapter.verses
+              .filter((verse): verse is { osis: string; text: string } => 'text' in verse)
+              .map((verse) => ({ osis: verse.osis, text: verse.text })),
+          )
+          .slice(0, MCP_VERSE_LIMIT);
         const matched = findSayingMatch(verses, saying);
         return toolPayload({
           verified: matched !== undefined,

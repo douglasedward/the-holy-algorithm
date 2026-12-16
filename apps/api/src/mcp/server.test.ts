@@ -58,8 +58,21 @@ describe('public MCP endpoint', () => {
           'near to the brokenhearted',
         ),
       ).toEqual({
-        osis: 'PSA.34.18',
+        osis: 'PSA.34.18-PSA.34.19',
         text: 'The LORD is near to the brokenhearted.',
+      });
+
+      expect(
+        findSayingMatch(
+          [
+            { osis: 'PSA.34.18', text: 'The LORD is near' },
+            { osis: 'PSA.34.19', text: 'to the brokenhearted.' },
+          ],
+          'brokenhearted',
+        ),
+      ).toEqual({
+        osis: 'PSA.34.19',
+        text: 'to the brokenhearted.',
       });
     });
 

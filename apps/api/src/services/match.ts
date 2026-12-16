@@ -117,6 +117,21 @@ async function callAi<T extends { usage: AiUsage }>(
       log({ level: 'warn', msg: 'AI daily budget reached; using keyword fallback' });
       throw new PaidCallBlocked();
     }
+    if (
+      reservation.limitMicroUsd &&
+      reservation.limitMicroUsd > 0 &&
+      (reservation.spentMicroUsd ?? 0) + (reservation.reservedMicroUsd ?? reservation.microUsd) >=
+        reservation.limitMicroUsd * 0.8
+    ) {
+      log({
+        level: 'warn',
+        msg: 'AI daily budget at 80 percent',
+        step,
+        spentMicroUsd: reservation.spentMicroUsd ?? 0,
+        reservedMicroUsd: reservation.reservedMicroUsd ?? reservation.microUsd,
+        limitMicroUsd: reservation.limitMicroUsd,
+      });
+    }
   }
   let response: T;
   try {

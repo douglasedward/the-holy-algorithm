@@ -226,14 +226,22 @@
   - `/v1/match` with a fake AI adapter: Moderation flags, a failed search
     (curated list still returned), invalid model output and invented
     references (both must be dropped), and the budget cutoff.
-- **Evals (`pnpm --filter api eval`, in CI):**
+- **Evals (`pnpm --filter @lamp/api eval`, in CI):**
   - accuracy gate: the Holy Algorithm Bible Accuracy Set against the API and
-    MCP tools; blocks deploys on any misquote or invented reference;
+    MCP tools; it validates exact source row counts, normalized quote and
+    misread text, nonexistent references, lookup accuracy and saying
+    verification. It blocks deploys on any misquote or invented reference.
+    ASV rows are reported and skipped because Lamp supports BSB, KJV and WEB.
+    Imported originals stay unchanged; separately approved corrections live in
+    `apps/api/eval/errata.json`.
   - crisis recall gate: crisis phrasings that must always set `crisis: true`
-    (keyword list and merge logic with the fake adapter; Moderation itself in
-    `eval:live`); blocks deploys on any miss;
+    (the shared keyword fallback with fake AI calls); blocks deploys on any
+    miss;
   - matching quality report: labeled sample texts with expected moments;
     reported, not blocking.
+  - CI requires `API_TEST_DATABASE_URL`; the runner refuses `DATABASE_URL`
+    fallback and removes `OPENAI_API_KEY`. It defers until all reviewed
+    fixtures and `eval-manifest.json` are present.
 - **Mobile (jest-expo + React Native Testing Library):**
   - pure logic: the `verse.xl` / `verse.lg` choice at 120 characters, the crisis
     keyword fallback, the days-this-month count, pack validation;

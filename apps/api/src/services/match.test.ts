@@ -44,6 +44,7 @@ describe('matchSituation', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.restoreAllMocks();
   });
 
   it('puts Psalm 34:18 first for crisis keyword text without paid model calls', async () => {
@@ -116,6 +117,25 @@ describe('matchSituation', () => {
     expect(result.moment).toBe('anxious');
     expect(result.references).toHaveLength(12);
     expect(embed).not.toHaveBeenCalled();
+  });
+
+  it('logs an 80 percent AI budget warning during reservation', async () => {
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.mocked(reserveAiBudget).mockResolvedValue({
+      date: '2026-12-16',
+      microUsd: 100_000,
+      spentMicroUsd: 800_000,
+      reservedMicroUsd: 100_000,
+      limitMicroUsd: 1_000_000,
+    });
+    const fake = new FakeAiAdapter({ moment: 'anxious' });
+
+    await matchSituation({} as Db, fake, {
+      text: 'I feel anxious about tomorrow',
+      translation: 'BSB',
+    });
+
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining('AI daily budget at 80 percent'));
   });
 
   it('does not score after embedding reaches the budget', async () => {

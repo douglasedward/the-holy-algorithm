@@ -14,6 +14,44 @@ export interface CandidateRow {
 export interface AiBudgetReservation {
   date: string;
   microUsd: number;
+  spentMicroUsd?: number;
+  reservedMicroUsd?: number;
+  limitMicroUsd?: number;
+}
+
+export interface AiCostDashboardRow {
+  calls: number;
+  inputTokens: number;
+  cachedInputTokens: number;
+  cacheWriteTokens: number;
+  outputTokens: number;
+  costMicroUsd: number;
+  reservedMicroUsd: number;
+}
+
+export async function getAiCostDashboard(db: Db, day: string): Promise<AiCostDashboardRow> {
+  const result = await db.execute(sql`
+    SELECT
+      COALESCE(SUM(count) FILTER (WHERE metric = 'ai_calls'), 0)::double precision AS calls,
+      COALESCE(SUM(count) FILTER (WHERE metric = 'ai_input_tokens'), 0)::double precision AS input_tokens,
+      COALESCE(SUM(count) FILTER (WHERE metric = 'ai_cached_input_tokens'), 0)::double precision AS cached_input_tokens,
+      COALESCE(SUM(count) FILTER (WHERE metric = 'ai_cache_write_tokens'), 0)::double precision AS cache_write_tokens,
+      COALESCE(SUM(count) FILTER (WHERE metric = 'ai_output_tokens'), 0)::double precision AS output_tokens,
+      COALESCE(SUM(count) FILTER (WHERE metric = 'ai_cost_micro_usd'), 0)::double precision AS cost_micro_usd,
+      COALESCE(SUM(count) FILTER (WHERE metric = 'ai_budget_reserved_micro_usd'), 0)::double precision AS reserved_micro_usd
+    FROM counters_daily
+    WHERE date = ${day}
+  `);
+  const row = result.rows[0] as Record<string, unknown> | undefined;
+  return {
+    calls: Number(row?.calls ?? 0),
+    inputTokens: Number(row?.input_tokens ?? 0),
+    cachedInputTokens: Number(row?.cached_input_tokens ?? 0),
+    cacheWriteTokens: Number(row?.cache_write_tokens ?? 0),
+    outputTokens: Number(row?.output_tokens ?? 0),
+    costMicroUsd: Number(row?.cost_micro_usd ?? 0),
+    reservedMicroUsd: Number(row?.reserved_micro_usd ?? 0),
+  };
 }
 
 export async function findCuratedMoment(
@@ -94,7 +132,15 @@ export async function reserveAiBudget(
         target: [countersDaily.date, countersDaily.metric, countersDaily.key],
         set: { count: sql`${countersDaily.count} + excluded.count` },
       });
-    return { date, microUsd: reservationMicroUsd };
+    const spent = Number(row?.spent ?? 0);
+    const reserved = Number(row?.reserved ?? 0);
+    return {
+      date,
+      microUsd: reservationMicroUsd,
+      spentMicroUsd: spent,
+      reservedMicroUsd: reserved + reservationMicroUsd,
+      limitMicroUsd,
+    };
   });
 }
 

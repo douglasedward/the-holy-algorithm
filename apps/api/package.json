@@ -17,6 +17,7 @@
   "dependencies": {
     "@hono/zod-validator": "catalog:",
     "@lamp/shared": "workspace:*",
+    "@modelcontextprotocol/sdk": "catalog:",
     "@sentry/node": "catalog:",
     "@vercel/blob": "catalog:",
     "@vercel/functions": "catalog:",

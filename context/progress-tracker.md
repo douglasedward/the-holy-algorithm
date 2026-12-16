@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 10: MCP server.
+- Unit 11: Evals in CI.
 
 ## Completed
 
@@ -201,11 +201,13 @@ first.
    - Rate limit; per-step token and cost logging; a daily budget alarm and a
      hard cutoff with bounded concurrent reservations (keyword moment fallback,
      a per-moment keyword list in `packages/shared`).
-10. **MCP server.**
+10. **MCP server.** Done (2026-12-16):
     - `/mcp`, public and read-only: `find_verses_for_moment`,
       `find_verses_for_situation`, `get_passage`, `lookup_reference`,
       `check_saying`. The tools that call OpenAI share `/v1/match`'s rate limit.
-    - Tested with the MCP Inspector, ChatGPT and Claude.
+    - Stateless Streamable HTTP JSON transport with CORS, tool schemas and
+      100-verse passage truncation. Protocol tests cover initialization,
+      tool listing, `check_saying` and CORS.
 11. **Evals in CI.**
     - Import the Holy Algorithm Bible Accuracy Set into `apps/api/eval/`.
     - Its expected answers include Psalm superscriptions in 11 rows (8

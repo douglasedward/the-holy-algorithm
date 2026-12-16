@@ -614,6 +614,29 @@ decided 2026-12-15).
     published to production) is pipeline output, written by a fixture script
     like the Bible sample.
 
+## MCP Server
+
+Unit 10 serves the public read-only MCP surface at `/mcp` with the
+`@modelcontextprotocol/sdk` Streamable HTTP transport. The route is stateless:
+clients receive JSON responses and do not need a server-managed session.
+
+- `find_verses_for_moment` resolves Lamp's reviewed pack list and returns exact
+  verse text in the requested translation.
+- `find_verses_for_situation` calls the same `matchSituation` service and
+  database as `/v1/match`; it shares the 30-request-per-minute server-instance
+  limit and crisis-first behavior.
+- `get_passage` accepts a canonical OSIS ID and returns exact text, with a
+  100-verse MCP result cap and an explicit `truncated` flag.
+- `lookup_reference` accepts a human or canonical reference and returns the
+  same labeled passage shape.
+- `check_saying` compares supplied saying text against the exact text of a
+  supplied human or OSIS reference. It does not accept an exact match without
+  a reference.
+
+MCP tools read from Postgres or the existing matching services only. They
+never invent verse text or bypass OSIS/reference validation. Tool calls never
+log user text or store IPs.
+
 ## Auth and Access Model
 
 - **App users:** no accounts, no auth, no IDs. The device owner is the only
@@ -621,9 +644,10 @@ decided 2026-12-15).
 - **Public API and MCP:** anonymous and read-only, apart from `/v1/match`. The
   MCP server is public on purpose, so anyone (including a reviewer) can connect
   it to ChatGPT or Claude.
-  - Rate-limited per IP (store decided in unit 9); IPs are never stored or
-    logged. MCP tools that call OpenAI share `/v1/match`'s limit.
-  - Input capped at 500 characters.
+  - Matching MCP calls share `/v1/match`'s 30-request-per-minute
+    server-instance limit. Other MCP tools do not use that limiter. IPs are
+    never stored or logged.
+  - Free-text and `check_saying` input are capped at 500 characters.
 - **Admin:** one admin account. Its hashed password lives in an env var. A
   signed, HTTP-only session cookie with a short TTL guards `/admin` and the
   publish action. CSRF tokens on forms.

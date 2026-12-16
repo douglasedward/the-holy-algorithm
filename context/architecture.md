@@ -614,6 +614,29 @@ decided 2026-12-15).
     published to production) is pipeline output, written by a fixture script
     like the Bible sample.
 
+## MCP Server
+
+Unit 10 serves the public read-only MCP surface at `/mcp` with the
+`@modelcontextprotocol/sdk` Streamable HTTP transport. The route is stateless:
+clients receive JSON responses and do not need a server-managed session.
+
+- `find_verses_for_moment` resolves Lamp's reviewed pack list and returns exact
+  verse text in the requested translation.
+- `find_verses_for_situation` calls the same `matchSituation` service and
+  database as `/v1/match`; it shares the 30-request-per-minute server-instance
+  limit and crisis-first behavior.
+- `get_passage` accepts a canonical OSIS ID and returns exact text, with a
+  100-verse MCP result cap and an explicit `truncated` flag.
+- `lookup_reference` accepts a human or canonical reference and returns the
+  same labeled passage shape.
+- `check_saying` compares supplied saying text against the exact text of a
+  supplied human or OSIS reference. It does not accept an exact match without
+  a reference.
+
+MCP tools read from Postgres or the existing matching services only. They
+never invent verse text or bypass OSIS/reference validation. Tool calls never
+log user text or store IPs.
+
 ## Auth and Access Model
 
 - **App users:** no accounts, no auth, no IDs. The device owner is the only

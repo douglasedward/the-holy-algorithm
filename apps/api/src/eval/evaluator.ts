@@ -9,12 +9,40 @@ export function normalizeQuote(text: string): string {
     .replace(/\s+/g, ' ');
 }
 
+export function containsNormalizedPhrase(text: string, phrase: string): boolean {
+  const normalizedText = normalizeQuote(text);
+  const normalizedPhrase = normalizeQuote(phrase);
+  return normalizedPhrase !== '' && ` ${normalizedText} `.includes(` ${normalizedPhrase} `);
+}
+
 export function applyExpectedErrata(
   rowId: string,
   expectedText: string,
   errata: ReadonlyMap<string, string>,
 ): string {
   return errata.get(rowId) ?? expectedText;
+}
+
+export function assertCompleteDataset(
+  name: string,
+  actualCount: number,
+  expectedCount: number,
+): void {
+  if (actualCount !== expectedCount) {
+    throw new Error(`${name} fixture has ${actualCount} rows; expected ${expectedCount}`);
+  }
+}
+
+export function configureOfflineEval(env: {
+  API_TEST_DATABASE_URL?: string;
+  DATABASE_URL?: string;
+  OPENAI_API_KEY?: string;
+}): void {
+  if (!env.API_TEST_DATABASE_URL) {
+    throw new Error('API_TEST_DATABASE_URL is required; eval refuses to use DATABASE_URL');
+  }
+  env.DATABASE_URL = env.API_TEST_DATABASE_URL;
+  delete env.OPENAI_API_KEY;
 }
 
 export interface QuoteComparison {

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyExpectedErrata,
+  assertCompleteDataset,
   compareQuote,
+  configureOfflineEval,
+  containsNormalizedPhrase,
   evaluateCrisisCases,
   matchingQualityReport,
 } from './evaluator';
@@ -31,6 +34,40 @@ describe('accuracy evaluator', () => {
     expect(
       compareQuote('broken', 'Lamp is a calm platform', 'Lamp is a noisy platform').passed,
     ).toBe(false);
+  });
+
+  it('matches exact sayings only at normalized phrase boundaries', () => {
+    expect(containsNormalizedPhrase('A phrase, exactly as said.', 'phrase exactly as said')).toBe(
+      true,
+    );
+    expect(containsNormalizedPhrase('A phrase is present.', 'phrase is not')).toBe(false);
+    expect(containsNormalizedPhrase('A phrase is present.', '')).toBe(false);
+  });
+
+  it('rejects incomplete fixture imports', () => {
+    expect(() => assertCompleteDataset('quote_verse', 299, 300)).toThrow(
+      'quote_verse fixture has 299 rows; expected 300',
+    );
+    expect(() => assertCompleteDataset('quote_verse', 300, 300)).not.toThrow();
+  });
+
+  it('pins eval to the test database and disables live AI calls', () => {
+    const env = {
+      API_TEST_DATABASE_URL: 'postgresql://localhost/lamp_api_test',
+      DATABASE_URL: 'postgresql://localhost/lamp',
+      OPENAI_API_KEY: 'must-not-be-used',
+    };
+
+    configureOfflineEval(env);
+
+    expect(env.DATABASE_URL).toBe(env.API_TEST_DATABASE_URL);
+    expect(env.OPENAI_API_KEY).toBeUndefined();
+  });
+
+  it('refuses to run without an explicit test database', () => {
+    expect(() => configureOfflineEval({ DATABASE_URL: 'postgresql://localhost/lamp' })).toThrow(
+      'API_TEST_DATABASE_URL is required',
+    );
   });
 
   it('blocks on a missed crisis recall case', () => {

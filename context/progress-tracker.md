@@ -4,11 +4,15 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Phase A (data platform).
+- Phase B (iPhone app).
 
 ## Current Goal
 
-- Unit 14: Bible tab.
+- Unit 15: Packs on device.
+
+## In Progress
+
+- Unit 15: Packs on device.
 
 ## Completed
 
@@ -123,10 +127,14 @@ Update this file after every meaningful implementation change.
     including misread rows, nonexistent-reference handling, MCP saying
     verification, crisis recall and matching quality;
   - it requires `API_TEST_DATABASE_URL`, redirects the database URL to that
-    test database and disables live OpenAI calls;
-  - CI defers the blocking gate until every reviewed fixture is present;
-    when present, it loads the test database and runs
-    `pnpm --filter @lamp/api eval`;
+    test database, disables live OpenAI calls and sets a zero AI budget so
+    matching uses the deterministic keyword fallback;
+  - the published Holy Algorithm Bible Accuracy Set v1.0 is imported unchanged
+    (522 rows) under CC BY 4.0, with its source revision and SHA-256 hashes
+    recorded in `apps/api/eval/README.md`;
+  - 17 separate comparison errata correct source-gold differences against
+    pipeline output without changing the imported rows;
+  - CI's blocking gate is active and runs `pnpm --filter @lamp/api eval`;
   - ASV quote rows are skipped and reported because Lamp supports BSB, KJV and
     WEB only;
   - Psalm superscriptions and inferred-source spacing are handled by a
@@ -135,6 +143,9 @@ Update this file after every meaningful implementation change.
     non-blocking report;
   - unit tests cover normalized exact matching, errata, complete fixture
     counts, offline database pinning, crisis recall and the matching report.
+  - Verified: 200 supported quote rows passed (100 ASV rows skipped), all
+    locate, nonexistent-reference, saying and misread checks passed, 19 crisis
+    cases passed, and the 10-case matching report scored 10/10.
 
 - Unit 12, Observability pass (2026-12-16):
   - the existing structured request logs, 5xx Sentry reporting and aggregate
@@ -154,6 +165,13 @@ Update this file after every meaningful implementation change.
     ThemeProvider, type scale and Newsreader fonts;
   - base `Text`, `Button`, `MomentChip` and `Icon` components;
   - the Today, Bible and Saved tab shell is wired under `src/app/(tabs)`.
+- Unit 14, Bible tab (2026-12-16):
+  - `src/data/bible.ts` uses the bundled `bible.db` through Expo SQLite;
+  - the Bible tab lists Old and New Testament books with search;
+  - book routes show chapter grids and chapter routes read verses with a
+    BSB/KJV/WEB switch, superscriptions and omitted verses.
+  - Database setup and reads stay in `src/data/`; chapter and verse references
+    use the shared OSIS formatters.
 
 ## Next Up
 
@@ -246,24 +264,6 @@ first.
       100-verse passage truncation. Protocol tests cover initialization,
       tool listing, `check_saying` and CORS.
 11. **Evals in CI.** Done (2026-12-16); see Completed.
-    - Eval runner checks exact source row counts, quote text (including quotes in
-      misread rows), lookup/nonexistent-reference accuracy, MCP saying
-      verification, crisis recall and matching quality. It forces the fake AI
-      adapter and requires `API_TEST_DATABASE_URL`.
-    - CI defers the blocking gate until all required reviewed fixtures exist;
-      the Accuracy Set originals and separate errata fixture remain pending
-      permission to add under the protected `apps/api/eval/` directory.
-    - `eval-manifest.json` pins the case counts for the crisis and matching
-      fixtures once those approved fixtures are imported. The open-ended
-      misread interpretation text is not automatically scored.
-    - ASV handling skips and reports its 100 quote rows because Lamp supports
-      BSB, KJV and WEB only.
-    - Its expected answers include Psalm superscriptions in 11 rows (8
-      `quote_verse`, 3 `locate_verse`), so correct quotes fail exact match.
-      Keep the imported originals untouched and add a separate errata file
-      that the runner applies, then offer the fix upstream.
-    - `pnpm --filter api eval`; it blocks deploys.
-    - A deliberately broken quote must fail it.
     - Crisis recall gate (blocking) and the matching quality report
       (non-blocking), from the labeled set built in unit 9.
 12. **Observability pass.**
@@ -278,8 +278,9 @@ first.
       `ThemeProvider`, and Newsreader.
     - Base components: `Text`, `Button`, `MomentChip`, `Icon`.
     - Tab shell (Today, Bible, Saved).
-14. **Bible tab.** `src/data/bible.ts`, then B-01 Books (Old/New, search), B-02
-    Chapters, B-03 Reader with the BSB/KJV/WEB switch.
+14. **Bible tab.** Done (2026-12-16); see Completed.
+    - `src/data/bible.ts`, then B-01 Books (Old/New, search), B-02 Chapters,
+      B-03 Reader with the BSB/KJV/WEB switch.
 15. **Packs on device.** `src/data/packs.ts`: a bundled pack set, manifest sync,
     zod validation and an atomic swap.
 16. **Today and feed.** T-01 Today (chips, the verse-of-the-day card, the input
@@ -312,10 +313,10 @@ first.
 
 ## Open Questions
 
-- **Inferred spacing vs the Accuracy Set gold.** helloao splits text at
-  footnotes and trims each piece, so spacing at those joins is inferred (see
-  "Bible Text" in `architecture.md`). Dashes are the risky case. Check the
-  BSB/KJV/WEB gold rows for whitespace-only mismatches in unit 11.
+- **Accuracy Set coverage vs the full BSB edition comparison.** The active eval
+  compares all its BSB/KJV rows against normalized pipeline text; 17
+  source-gold discrepancies are handled only by `apps/api/eval/errata.json`.
+  This does not resolve the broader BSB-vs-publisher differences below.
 - **helloao's BSB vs the publisher's BSB.** Compared on 2026-12-14 with
   bereanbible.com/bsb.txt, after the 6a errata. 29,707 verses match exactly;
   116 more differ only because their Psalm title moved out of verse 1, and the
@@ -330,11 +331,6 @@ first.
   verse 1 and checked against helloao's), or patch helloao further. KJV and
   WEB haven't been compared with their publishers. Decide in unit 11, with the
   Accuracy Set's gold rows in hand.
-- **KJV "LORD" in the Accuracy Set gold.** Its KJV gold prints "Lord" where
-  the KJV has "LORD". Once unit 3 keeps the distinction, exact match fails
-  unless the comparison ignores case or the errata covers those rows. Decide
-  in unit 11.
-
 - **OpenAI data retention.** Free text goes to OpenAI for Moderation,
   classification and embedding. Check OpenAI's current API retention terms
   (default abuse-monitoring retention, and whether zero data retention is

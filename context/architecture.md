@@ -694,7 +694,12 @@ cross-instance Redis decision remains serverless infrastructure work.
    day. The default is USD 10; `AI_DAILY_BUDGET_USD` can override it. A zero,
    blank, invalid, or negative limit, or a failed spend query, blocks paid calls
    and uses the per-moment keyword list in `packages/shared`, or returns
-   `no_match`. The budget is checked before each paid step; if it is reached
+   `no_match`. At 80% of the configured limit, the API emits a structured
+   warning log before continuing paid calls. The hard cutoff remains at 100%.
+   Operators can inspect one UTC day's aggregate calls, tokens, cost and
+   reservations with
+   `pnpm --filter @lamp/api costs:dashboard [YYYY-MM-DD]`.
+   The budget is checked before each paid step; if it is reached
    during a request, the remaining paid steps stop and the keyword fallback is
    used. Admission uses a transaction-scoped Postgres advisory lock and
    reserves a conservative per-call maximum, based on the request input bound,

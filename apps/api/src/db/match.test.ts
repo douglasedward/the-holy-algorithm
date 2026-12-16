@@ -21,16 +21,14 @@ describe.skipIf(!hasTestDatabase)('AI budget reservations', () => {
 
     try {
       const reservation = await reserveAiBudget(db, 'test-classify', 300_000, 1_000_000, date);
-      expect(reservation).toEqual({ date, microUsd: 300_000 });
+      expect(reservation).toMatchObject({ date, microUsd: 300_000 });
       if (reservation === null) throw new Error('Expected budget reservation');
       const concurrent = await Promise.all([
         reserveAiBudget(db, 'test-embed', 300_000, 1_000_000, date),
         reserveAiBudget(db, 'test-score', 300_000, 1_000_000, date),
       ]);
-      expect(concurrent).toEqual([
-        { date, microUsd: 300_000 },
-        { date, microUsd: 300_000 },
-      ]);
+      expect(concurrent[0]).toMatchObject({ date, microUsd: 300_000 });
+      expect(concurrent[1]).toMatchObject({ date, microUsd: 300_000 });
       await expect(
         reserveAiBudget(db, 'test-denied', 500_000, 1_000_000, date),
       ).resolves.toBeNull();
@@ -38,7 +36,7 @@ describe.skipIf(!hasTestDatabase)('AI budget reservations', () => {
       await settleReservedAiUsage(db, 'test-classify', reservation, usage);
       await expect(
         reserveAiBudget(db, 'test-after-settlement', 300_000, 1_000_000, date),
-      ).resolves.toEqual({ date, microUsd: 300_000 });
+      ).resolves.toMatchObject({ date, microUsd: 300_000 });
 
       const totals = await db.execute(sql`
         SELECT

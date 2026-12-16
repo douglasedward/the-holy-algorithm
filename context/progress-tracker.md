@@ -8,7 +8,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 11: Evals in CI.
+- Unit 13: Mobile scaffold.
 
 ## Completed
 
@@ -118,6 +118,35 @@ Update this file after every meaningful implementation change.
   - The production store awaits the first user-approved Unit 8 publish.
   See "Moments Content and Packs" in `architecture.md`.
 
+- Unit 11, Evals in CI (2026-12-16):
+  - the eval runner checks exact source row counts, normalized quote text,
+    including misread rows, nonexistent-reference handling, MCP saying
+    verification, crisis recall and matching quality;
+  - it requires `API_TEST_DATABASE_URL`, redirects the database URL to that
+    test database and disables live OpenAI calls;
+  - CI defers the blocking gate until every reviewed fixture is present;
+    when present, it loads the test database and runs
+    `pnpm --filter @lamp/api eval`;
+  - ASV quote rows are skipped and reported because Lamp supports BSB, KJV and
+    WEB only;
+  - Psalm superscriptions and inferred-source spacing are handled by a
+    separate `errata.json`; imported originals remain unchanged;
+  - the crisis recall gate blocks deploys, and matching quality is a
+    non-blocking report;
+  - unit tests cover normalized exact matching, errata, complete fixture
+    counts, offline database pinning, crisis recall and the matching report.
+
+- Unit 12, Observability pass (2026-12-16):
+  - the existing structured request logs, 5xx Sentry reporting and aggregate
+    `counters_daily` metrics are documented as the runtime observability surface;
+  - paid AI reservations now log an 80% daily-budget warning and retain the
+    existing hard cutoff at 100%;
+  - `pnpm --filter @lamp/api costs:dashboard [YYYY-MM-DD]` reports one UTC day's
+    calls, tokens, cost and reservations;
+  - `README.md` documents the uptime probe and operational alert targets;
+  - external Vercel uptime/error-rate provisioning and `SENTRY_DSN` confirmation
+    remain deployment actions.
+
 ## Next Up
 
 Build in this order. Each line is one unit. Phase A is the backend; it comes
@@ -208,7 +237,7 @@ first.
     - Stateless Streamable HTTP JSON transport with CORS, tool schemas and
       100-verse passage truncation. Protocol tests cover initialization,
       tool listing, `check_saying` and CORS.
-11. **Evals in CI.**
+11. **Evals in CI.** Done (2026-12-16); see Completed.
     - Eval runner checks exact source row counts, quote text (including quotes in
       misread rows), lookup/nonexistent-reference accuracy, MCP saying
       verification, crisis recall and matching quality. It forces the fake AI
@@ -216,8 +245,8 @@ first.
     - CI defers the blocking gate until all required reviewed fixtures exist;
       the Accuracy Set originals and separate errata fixture remain pending
       permission to add under the protected `apps/api/eval/` directory.
-    - `eval-manifest.json` will pin the case counts for the crisis and matching
-      fixtures when those approved fixtures are imported. The open-ended
+    - `eval-manifest.json` pins the case counts for the crisis and matching
+      fixtures once those approved fixtures are imported. The open-ended
       misread interpretation text is not automatically scored.
     - ASV handling skips and reports its 100 quote rows because Lamp supports
       BSB, KJV and WEB only.
@@ -230,9 +259,7 @@ first.
     - Crisis recall gate (blocking) and the matching quality report
       (non-blocking), from the labeled set built in unit 9.
 12. **Observability pass.**
-    - Uptime and error-rate alerts, the cost dashboard query, `counters_daily`
-      (aggregates only).
-    - A short `README` "How it runs" section.
+    - Done (2026-12-16); see Completed.
 
 ### Phase B: iPhone app
 
@@ -277,9 +304,6 @@ first.
 
 ## Open Questions
 
-- **ASV rows in the Accuracy Set.** 100 of its 300 `quote_verse` rows are ASV,
-  which Lamp doesn't ingest. Skip and report them, or add ASV to the pipeline?
-  Decide before unit 11.
 - **Inferred spacing vs the Accuracy Set gold.** helloao splits text at
   footnotes and trims each piece, so spacing at those joins is inferred (see
   "Bible Text" in `architecture.md`). Dashes are the risky case. Check the
@@ -310,6 +334,18 @@ first.
   truthfully. Decide in unit 9.
 
 ## Architecture Decisions
+
+- **Evals in CI, decided 2026-12-16 (unit 11):**
+  - the gate is blocking only when all reviewed accuracy fixtures and
+    `eval-manifest.json` are present; otherwise CI defers it with a notice;
+  - ASV quote rows are intentionally skipped and reported, because Lamp ingests
+    only BSB, KJV and WEB;
+  - imported Accuracy Set originals are immutable; comparison-only corrections
+    live in the separate `errata.json` fixture;
+  - quote and misread comparisons normalize Unicode, case and punctuation
+    boundaries, while saying verification checks exact normalized phrases;
+  - crisis recall uses the shared offline keyword fallback and blocks deploys;
+    matching quality is reported without blocking.
 
 - **Moments content and packs, decided 2026-12-15 (unit 7; see "Moments
   Content and Packs" in `architecture.md`):**

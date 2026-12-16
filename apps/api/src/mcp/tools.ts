@@ -1,6 +1,13 @@
 import { containsCrisisKeyword } from '@lamp/shared';
 import { MomentId } from '@lamp/shared/moments';
-import { formatOsis, parseOsis, parseReference, type Ref, RefError } from '@lamp/shared/refs';
+import {
+  formatOsis,
+  formatReference,
+  parseOsis,
+  parseReference,
+  type Ref,
+  RefError,
+} from '@lamp/shared/refs';
 import { Translation } from '@lamp/shared/schemas';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
@@ -24,7 +31,7 @@ function toolPayload(payload: unknown) {
   };
 }
 
-function toolError(error: unknown) {
+export function toolError(error: unknown) {
   const code =
     error instanceof ApiError
       ? error.code
@@ -32,11 +39,42 @@ function toolError(error: unknown) {
         ? 'invalid_reference'
         : 'internal';
   const message =
-    error instanceof Error ? error.message : 'The MCP tool could not complete the request';
+    error instanceof ApiError || error instanceof RefError
+      ? error.message
+      : 'The MCP tool could not complete the request';
   return {
     isError: true,
     content: [{ type: 'text' as const, text: JSON.stringify({ error: { code, message } }) }],
   };
+}
+
+async function enrichReference(osis: string, translation: z.infer<typeof Translation>) {
+  const ref = parseOsis(osis);
+  if (
+    ref.start.verse !== null &&
+    ref.start.chapter === ref.end.chapter &&
+    ref.start.verse === ref.end.verse
+  ) {
+    return [await getVerse(getDb(), ref, translation)];
+  }
+  const passage = await getPassage(getDb(), ref, translation);
+  return passage.chapters.flatMap((chapter) =>
+    chapter.verses.map((verse) =>
+      'text' in verse
+        ? {
+            osis: verse.osis,
+            reference: formatReference(parseOsis(verse.osis)),
+            translation,
+            text: verse.text,
+          }
+        : {
+            osis: verse.osis,
+            reference: formatReference(parseOsis(verse.osis)),
+            translation,
+            omitted: true,
+          },
+    ),
+  );
 }
 
 async function passagePayload(osis: string, translation: z.infer<typeof Translation>) {
@@ -65,7 +103,7 @@ function resolveReference(input: string): Ref {
   }
 }
 
-function normalizeSaying(text: string): string {
+export function normalizeSaying(text: string): string {
   return text
     .normalize('NFKC')
     .toLocaleLowerCase()
@@ -94,9 +132,17 @@ export function createMcpServer(): McpServer {
     async ({ moment, translation }) => {
       try {
         const result = await getMoment(getDb(), moment);
-        const verses = [];
+        const verses: unknown[] = [];
+        let truncated = false;
         for (const verse of result.verses) {
-          verses.push(await getVerse(getDb(), parseOsis(verse.osis), translation));
+          const enriched = await enrichReference(verse.osis, translation);
+          const remaining = MCP_VERSE_LIMIT - verses.length;
+          if (enriched.length > remaining) truncated = true;
+          verses.push(...enriched.slice(0, remaining));
+          if (verses.length >= MCP_VERSE_LIMIT) {
+            truncated ||= result.verses.at(-1)?.osis !== verse.osis;
+            break;
+          }
         }
         return toolPayload({
           packVersion: result.packVersion,
@@ -104,7 +150,7 @@ export function createMcpServer(): McpServer {
           label: result.label,
           translation,
           verses,
-          truncated: verses.length < result.verses.length,
+          truncated,
         });
       } catch (error) {
         return toolError(error);
@@ -130,11 +176,23 @@ export function createMcpServer(): McpServer {
         if (!containsCrisisKeyword(text)) checkMatchRateLimit('server');
         const adapter = process.env.OPENAI_API_KEY ? new OpenAiAdapter() : new FakeAiAdapter();
         const result = await matchSituation(getDb(), adapter, { text, translation });
-        const verses = [];
+        const verses: unknown[] = [];
+        let truncated = false;
         for (const reference of result.references) {
-          verses.push(await getVerse(getDb(), parseOsis(reference.osis), translation));
+          try {
+            const enriched = await enrichReference(reference.osis, translation);
+            const remaining = MCP_VERSE_LIMIT - verses.length;
+            if (enriched.length > remaining) truncated = true;
+            verses.push(...enriched.slice(0, remaining));
+            if (verses.length >= MCP_VERSE_LIMIT) {
+              truncated ||= result.references.at(-1)?.osis !== reference.osis;
+              break;
+            }
+          } catch {
+            // Preserve the crisis/match decision even if one text lookup fails.
+          }
         }
-        return toolPayload({ ...result, region, verses });
+        return toolPayload({ ...result, region, verses, truncated });
       } catch (error) {
         return toolError(error);
       }
@@ -189,7 +247,7 @@ export function createMcpServer(): McpServer {
       title: 'Check an attributed Bible saying',
       description: 'Checks a saying against the exact text of a supplied Bible reference.',
       inputSchema: {
-        saying: z.string().trim().min(1).max(2000),
+        saying: z.string().trim().min(1).max(500),
         reference: z.string().optional(),
         osis: z.string().optional(),
         translation: translationSchema,
@@ -215,7 +273,10 @@ export function createMcpServer(): McpServer {
         if (normalizedSaying !== '') {
           for (const chapter of passage.chapters) {
             for (const verse of chapter.verses) {
-              if ('text' in verse && normalizeSaying(verse.text).includes(normalizedSaying)) {
+              if (
+                'text' in verse &&
+                ` ${normalizeSaying(verse.text)} `.includes(` ${normalizedSaying} `)
+              ) {
                 matched = { osis: verse.osis, text: verse.text };
                 break;
               }

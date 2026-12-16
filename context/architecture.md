@@ -644,9 +644,10 @@ log user text or store IPs.
 - **Public API and MCP:** anonymous and read-only, apart from `/v1/match`. The
   MCP server is public on purpose, so anyone (including a reviewer) can connect
   it to ChatGPT or Claude.
-  - Rate-limited per IP (store decided in unit 9); IPs are never stored or
-    logged. MCP tools that call OpenAI share `/v1/match`'s limit.
-  - Input capped at 500 characters.
+  - Matching MCP calls share `/v1/match`'s 30-request-per-minute
+    server-instance limit. Other MCP tools do not use that limiter. IPs are
+    never stored or logged.
+  - Free-text and `check_saying` input are capped at 500 characters.
 - **Admin:** one admin account. Its hashed password lives in an env var. A
   signed, HTTP-only session cookie with a short TTL guards `/admin` and the
   publish action. CSRF tokens on forms.

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { app } from '../app';
+import { NotFoundError } from '../lib/errors';
+import { normalizeSaying, toolError } from './tools';
 
 async function mcpRequest(body: Record<string, unknown>) {
   return app.request('/mcp', {
@@ -42,6 +44,35 @@ describe('public MCP endpoint', () => {
       result: {
         serverInfo: { name: 'Lamp', version: '1.0.0' },
       },
+    });
+  });
+
+  describe('MCP tool safeguards', () => {
+    it('matches sayings only at normalized word or phrase boundaries', () => {
+      const verse = normalizeSaying('Put your trust in God.');
+      expect(` ${verse} `.includes(` ${normalizeSaying('trust')} `)).toBe(true);
+      expect(` ${verse} `.includes(` ${normalizeSaying('rust')} `)).toBe(false);
+
+      expect(
+        ` ${normalizeSaying('Put your trust in God.')} `.includes(
+          ` ${normalizeSaying('your trust')} `,
+        ),
+      ).toBe(true);
+    });
+
+    it('redacts unexpected tool errors but preserves typed API errors', () => {
+      const unexpected = toolError(new Error('database password and internal host'));
+      expect(JSON.parse(unexpected.content[0]?.text ?? '{}')).toEqual({
+        error: {
+          code: 'internal',
+          message: 'The MCP tool could not complete the request',
+        },
+      });
+
+      const typed = toolError(new NotFoundError('No context for this reference'));
+      expect(JSON.parse(typed.content[0]?.text ?? '{}')).toEqual({
+        error: { code: 'not_found', message: 'No context for this reference' },
+      });
     });
   });
 

@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { BibleDatabaseProvider } from '../data/BibleDatabaseProvider';
+import { syncPacks } from '../data/packs';
 import { ThemeProvider } from '../theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
@@ -26,6 +27,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded) {
       void SplashScreen.hideAsync();
+      void syncPacks();
     }
   }, [loaded]);
 

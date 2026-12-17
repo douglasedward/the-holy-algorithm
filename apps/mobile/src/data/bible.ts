@@ -206,3 +206,14 @@ export function useBiblePassage(
   const db = useSQLiteContext();
   return useMemo(() => (osis ? getPassage(db, translation, osis) : null), [db, translation, osis]);
 }
+
+export function useBiblePassages(
+  translation: Translation,
+  osisIds: readonly string[],
+): BiblePassage[] {
+  const db = useSQLiteContext();
+  return useMemo(
+    () => osisIds.map((osis) => getPassage(db, translation, osis)),
+    [db, osisIds, translation],
+  );
+}

@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react-native';
 
-import { getPassage } from '../../../data/bible';
+import { useBiblePassages } from '../../../data/bible';
 import { getSampleBibleVerse } from '../../../testing/bibleFixture';
 import { ThemeProvider } from '../../../theme/ThemeProvider';
 import { MomentFeedScreen } from '../MomentFeedScreen';
@@ -14,7 +14,7 @@ jest.mock('expo-sqlite', () => ({
 }));
 
 jest.mock('../../../data/bible', () => ({
-  getPassage: jest.fn(),
+  useBiblePassages: jest.fn(),
 }));
 
 jest.mock('../../../data/PacksProvider', () => ({
@@ -38,19 +38,21 @@ describe('MomentFeedScreen', () => {
   const sampleVerse = getSampleBibleVerse('PSA.34.18');
 
   beforeEach(() => {
-    jest.mocked(getPassage).mockReturnValue({
-      osis: sampleVerse.osis,
-      reference: 'Psalm 34:18',
-      verses: [
-        {
-          osis: sampleVerse.osis,
-          reference: 'Psalm 34:18',
-          verse: sampleVerse.verse,
-          text: sampleVerse.text,
-          omitted: sampleVerse.omitted,
-        },
-      ],
-    });
+    jest.mocked(useBiblePassages).mockReturnValue([
+      {
+        osis: sampleVerse.osis,
+        reference: 'Psalm 34:18',
+        verses: [
+          {
+            osis: sampleVerse.osis,
+            reference: 'Psalm 34:18',
+            verse: sampleVerse.verse,
+            text: sampleVerse.text,
+            omitted: sampleVerse.omitted,
+          },
+        ],
+      },
+    ]);
   });
 
   it('renders Bible text and its matching reviewed new-reader note', async () => {

@@ -213,10 +213,8 @@ const styles = StyleSheet.create({
   },
   wordmark: {
     alignItems: 'center',
+    flex: 1,
     flexDirection: 'row',
-    left: 0,
-    position: 'absolute',
-    right: 0,
     justifyContent: 'center',
   },
   wordmarkText: {

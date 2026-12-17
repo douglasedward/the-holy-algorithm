@@ -1,6 +1,5 @@
 import { MOMENTS, type MomentId } from '@lamp/shared';
 import { router } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
 import { useMemo, useState } from 'react';
 import {
   FlatList,
@@ -16,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Text';
-import { getPassage } from '../../data/bible';
+import { useBiblePassages } from '../../data/bible';
 import { usePacks } from '../../data/PacksProvider';
 import { useTheme } from '../../theme/useTheme';
 
@@ -34,10 +33,10 @@ type MomentFeedScreenProps = {
 export function MomentFeedScreen({ momentId }: MomentFeedScreenProps) {
   const { colors, sizes, space } = useTheme();
   const { height } = useWindowDimensions();
-  const db = useSQLiteContext();
   const { packs, loading, syncStatus, refresh } = usePacks();
   const moment = MOMENTS.find((entry) => entry.id === momentId);
   const packMoment = packs.moments?.moments.find((entry) => entry.id === momentId);
+  const passages = useBiblePassages('BSB', packMoment?.verses ?? []);
   const [pageHeight, setPageHeight] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [hasSwiped, setHasSwiped] = useState(false);
@@ -45,8 +44,9 @@ export function MomentFeedScreen({ momentId }: MomentFeedScreenProps) {
   const items = useMemo<FeedItem[]>(() => {
     if (!packMoment) return [];
 
-    return packMoment.verses.flatMap((osis) => {
-      const passage = getPassage(db, 'BSB', osis);
+    return packMoment.verses.flatMap((osis, index) => {
+      const passage = passages[index];
+      if (!passage) return [];
       const text = passage.verses
         .filter((verse) => !verse.omitted && verse.text)
         .map((verse) => verse.text)
@@ -63,7 +63,7 @@ export function MomentFeedScreen({ momentId }: MomentFeedScreenProps) {
         },
       ];
     });
-  }, [db, packMoment, packs.notes]);
+  }, [packMoment, packs.notes, passages]);
 
   const onScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (pageHeight <= 0) return;

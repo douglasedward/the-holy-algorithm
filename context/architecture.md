@@ -215,6 +215,11 @@ How the pipeline turns helloao's text into verses (unit 3, decided 2026-12-14).
   `complete.json`, pinned by its SHA-256 in `pipeline/lamp/sources.py`.
   helloao's own `sha256` field isn't the hash of that file. An upstream change
   fails `lamp ingest` until the new file is reviewed and the pin updated.
+- **WEB source re-pin (2026-12-17):** the reviewed `ENGWEBP` file is pinned to
+  SHA-256 `33b5a7f837ed4fe2fa56f2f0579225b884c25d1483a1a43cacf6bdf64b9d5ba7`.
+  Compared with the prior pin, normalization changes 48 verse records; the
+  31,102-verse key set and four omitted verses are unchanged. The regenerated
+  `apps/mobile/assets/bible.db` carries this same source hash.
 - **Versification:** all three translations are keyed in KJV versification,
   31,102 verse keys each.
   - A verse a translation lacks is an explicit omitted record (no text), never

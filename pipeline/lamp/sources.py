@@ -146,7 +146,7 @@ SOURCES: tuple[Source, ...] = (
         translation="WEB",
         helloao_id="ENGWEBP",
         name="World English Bible",
-        sha256="43577d2d64ad722c04c0b5591e12cf5193c64a5b6dc13a28089ff797a16140d6",
+        sha256="33b5a7f837ed4fe2fa56f2f0579225b884c25d1483a1a43cacf6bdf64b9d5ba7",
         remaps=(
             ("ROM.14.24", "ROM.16.25"),
             ("ROM.14.25", "ROM.16.26"),

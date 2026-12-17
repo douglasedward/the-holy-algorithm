@@ -180,6 +180,11 @@ Update this file after every meaningful implementation change.
   - the app starts pack sync after fonts load, retaining the cached set on
     network or validation failure;
   - focused pack tests and the full mobile Jest suite pass.
+- WEB source re-pin (2026-12-17): reviewed the updated helloao `ENGWEBP` file;
+  48 normalized verse records changed with no key or omitted-verse changes.
+  The new SHA-256 is pinned, all references validate, and `bible.db` was
+  regenerated to keep on-device and server text aligned. See "Bible Text" in
+  `architecture.md`.
 
 ## Next Up
 

@@ -24,7 +24,7 @@ export function MomentChip({ label, selected = false, onPress }: MomentChipProps
           borderRadius: radius.pill,
           paddingHorizontal: space[20],
           backgroundColor: selected ? colors.accent : colors.surface,
-          borderWidth: 1,
+          borderWidth: space[4] / 4,
           borderColor: selected ? colors.accent : colors.border,
           opacity: pressed ? 0.82 : 1,
         },

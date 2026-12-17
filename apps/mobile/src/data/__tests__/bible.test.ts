@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
-
-import { getChapter, listBooks } from '../bible';
+import { getSampleBibleChapter, getSampleBibleVerse } from '../../testing/bibleFixture';
+import { getChapter, getPassage, listBooks } from '../bible';
 
 describe('Bible data', () => {
   it('filters and lists books within a testament', () => {
@@ -15,29 +15,25 @@ describe('Bible data', () => {
   });
 
   it('maps chapter references, superscriptions, and verse references', () => {
+    const chapter = getSampleBibleChapter('PSA.34');
+    const verses = ['PSA.34.18', 'PSA.34.19'].map((osis) => {
+      const verse = getSampleBibleVerse(osis);
+      return {
+        osis: verse.osis,
+        verse: verse.verse,
+        text: verse.text,
+        omitted: Number(verse.omitted),
+      };
+    });
     const db = {
       getFirstSync: jest.fn(() => ({
-        osis: 'PSA.34',
-        book_id: 'PSA',
-        chapter: 34,
-        verse_count: 22,
-        superscription:
-          'Of David, when he pretended to be insane before Abimelech, so that the king drove him away.',
+        osis: chapter.osis,
+        book_id: chapter.book_id,
+        chapter: chapter.chapter,
+        verse_count: chapter.verse_count,
+        superscription: chapter.superscription,
       })),
-      getAllSync: jest.fn(() => [
-        {
-          osis: 'PSA.34.18',
-          verse: 18,
-          text: 'The LORD is near to the brokenhearted; He saves the contrite in spirit.',
-          omitted: 0,
-        },
-        {
-          osis: 'PSA.34.19',
-          verse: 19,
-          text: 'Many are the afflictions of the righteous, but the LORD delivers him from them all.',
-          omitted: 0,
-        },
-      ]),
+      getAllSync: jest.fn(() => verses),
     } as unknown as SQLiteDatabase;
 
     expect(getChapter(db, 'BSB', 'PSA', 34)).toEqual({
@@ -45,22 +41,21 @@ describe('Bible data', () => {
       reference: 'Psalm 34',
       bookId: 'PSA',
       chapter: 34,
-      verseCount: 22,
-      superscription:
-        'Of David, when he pretended to be insane before Abimelech, so that the king drove him away.',
+      verseCount: chapter.verse_count,
+      superscription: chapter.superscription,
       verses: [
         {
           osis: 'PSA.34.18',
           reference: 'Psalm 34:18',
           verse: 18,
-          text: 'The LORD is near to the brokenhearted; He saves the contrite in spirit.',
+          text: getSampleBibleVerse('PSA.34.18').text,
           omitted: false,
         },
         {
           osis: 'PSA.34.19',
           reference: 'Psalm 34:19',
           verse: 19,
-          text: 'Many are the afflictions of the righteous, but the LORD delivers him from them all.',
+          text: getSampleBibleVerse('PSA.34.19').text,
           omitted: false,
         },
       ],
@@ -88,5 +83,60 @@ describe('Bible data', () => {
         omitted: true,
       },
     ]);
+  });
+
+  it('reads a verse range from the selected translation in canonical order', () => {
+    const rows = ['PSA.34.22', 'PSA.35.1'].map((osis) => {
+      const verse = getSampleBibleVerse(osis);
+      return {
+        osis: verse.osis,
+        chapter: verse.chapter,
+        verse: verse.verse,
+        text: verse.text,
+        omitted: Number(verse.omitted),
+      };
+    });
+    const db = {
+      getAllSync: jest.fn(() => rows),
+    } as unknown as SQLiteDatabase;
+
+    expect(getPassage(db, 'BSB', 'PSA.34.22-PSA.35.1')).toEqual({
+      osis: 'PSA.34.22-PSA.35.1',
+      reference: 'Psalm 34:22–35:1',
+      verses: [
+        {
+          osis: 'PSA.34.22',
+          reference: 'Psalm 34:22',
+          verse: 22,
+          text: getSampleBibleVerse('PSA.34.22').text,
+          omitted: false,
+        },
+        {
+          osis: 'PSA.35.1',
+          reference: 'Psalm 35:1',
+          verse: 1,
+          text: getSampleBibleVerse('PSA.35.1').text,
+          omitted: false,
+        },
+      ],
+    });
+    expect(db.getAllSync).toHaveBeenCalledWith(
+      expect.stringContaining('ORDER BY chapter, verse'),
+      'BSB',
+      'PSA',
+      34,
+      34,
+      22,
+      35,
+      35,
+      1,
+    );
+  });
+
+  it('rejects a chapter reference when reading a passage from a verse pack', () => {
+    const db = { getAllSync: jest.fn() } as unknown as SQLiteDatabase;
+
+    expect(() => getPassage(db, 'BSB', 'PHP.4')).toThrow('Expected a verse or verse range');
+    expect(db.getAllSync).not.toHaveBeenCalled();
   });
 });

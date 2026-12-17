@@ -32,6 +32,12 @@ export type BibleChapter = {
   verses: BibleVerse[];
 };
 
+export type BiblePassage = {
+  osis: string;
+  reference: string;
+  verses: BibleVerse[];
+};
+
 type BookRow = {
   id: string;
   position: number;
@@ -51,6 +57,7 @@ type ChapterRow = {
 type VerseRow = {
   osis: string;
   verse: number;
+  chapter?: number;
   text: string | null;
   omitted: number;
 };
@@ -130,6 +137,46 @@ export function getChapter(
   };
 }
 
+export function getPassage(
+  db: SQLiteDatabase,
+  translation: Translation,
+  osis: string,
+): BiblePassage {
+  const ref = parseOsis(osis);
+  if (ref.start.verse === null || ref.end.verse === null) {
+    throw new Error('Expected a verse or verse range');
+  }
+
+  const rows = db.getAllSync<VerseRow>(
+    `SELECT osis, chapter, verse, text, omitted
+     FROM verses
+     WHERE translation_id = ? AND book_id = ?
+       AND (chapter > ? OR (chapter = ? AND verse >= ?))
+       AND (chapter < ? OR (chapter = ? AND verse <= ?))
+     ORDER BY chapter, verse`,
+    translation,
+    ref.book,
+    ref.start.chapter,
+    ref.start.chapter,
+    ref.start.verse,
+    ref.end.chapter,
+    ref.end.chapter,
+    ref.end.verse,
+  );
+
+  return {
+    osis,
+    reference: formatReference(ref),
+    verses: rows.map((verse) => ({
+      osis: verse.osis,
+      reference: formatReference(parseOsis(verse.osis)),
+      verse: verse.verse,
+      text: verse.text,
+      omitted: verse.omitted === 1,
+    })),
+  };
+}
+
 export function useBibleBooks(testament: Testament, search = ''): BibleBook[] {
   const db = useSQLiteContext();
   return useMemo(() => listBooks(db, testament, search), [db, testament, search]);
@@ -150,4 +197,12 @@ export function useBibleChapter(
     () => getChapter(db, translation, bookId, chapterNumber),
     [db, translation, bookId, chapterNumber],
   );
+}
+
+export function useBiblePassage(
+  translation: Translation,
+  osis: string | null,
+): BiblePassage | null {
+  const db = useSQLiteContext();
+  return useMemo(() => (osis ? getPassage(db, translation, osis) : null), [db, translation, osis]);
 }

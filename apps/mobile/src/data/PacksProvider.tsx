@@ -8,7 +8,7 @@ import {
 } from '@lamp/shared/schemas';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
-import { type PackSyncStatus, readCachedPack, syncPacks } from './packs';
+import { getCachedPackManifest, type PackSyncStatus, readCachedPack, syncPacks } from './packs';
 
 type CachedPacks = {
   moments: MomentsPack | null;
@@ -48,6 +48,7 @@ export function PacksProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
+      await getCachedPackManifest();
       setPacks(await readPacks());
       const status = await syncPacks();
       setSyncStatus(status);

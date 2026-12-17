@@ -1,10 +1,9 @@
 import { MOMENTS, type MomentId } from '@lamp/shared';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   FlatList,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
+  type FlatListProps,
   Pressable,
   StyleSheet,
   useWindowDimensions,
@@ -40,6 +39,14 @@ export function MomentFeedScreen({ momentId }: MomentFeedScreenProps) {
   const [pageHeight, setPageHeight] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [hasSwiped, setHasSwiped] = useState(false);
+  const [contentHeights, setContentHeights] = useState<Record<string, number>>({});
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 1 }).current;
+  const onViewableItemsChanged = useRef<
+    NonNullable<FlatListProps<FeedItem>['onViewableItemsChanged']>
+  >(({ viewableItems }) => {
+    const index = viewableItems.find((item) => item.isViewable)?.index;
+    if (index !== null && index !== undefined) setCurrentIndex(index);
+  }).current;
 
   const items = useMemo<FeedItem[]>(() => {
     if (!packMoment) return [];
@@ -65,10 +72,9 @@ export function MomentFeedScreen({ momentId }: MomentFeedScreenProps) {
     });
   }, [packMoment, packs.notes, passages]);
 
-  const onScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (pageHeight <= 0) return;
-    setCurrentIndex(Math.round(event.nativeEvent.contentOffset.y / pageHeight));
-  };
+  const hasOverflow = items.some(
+    (item) => pageHeight > 0 && (contentHeights[item.osis] ?? 0) > pageHeight,
+  );
 
   const goBack = () => {
     if (router.canGoBack()) {
@@ -123,20 +129,45 @@ export function MomentFeedScreen({ momentId }: MomentFeedScreenProps) {
           <FlatList
             data={items}
             decelerationRate="fast"
-            getItemLayout={(_, index) => ({
-              index,
-              length: pageHeight,
-              offset: pageHeight * index,
-            })}
+            getItemLayout={
+              hasOverflow
+                ? undefined
+                : (_, index) => ({
+                    index,
+                    length: pageHeight,
+                    offset: pageHeight * index,
+                  })
+            }
             keyExtractor={(item) => item.osis}
             onLayout={(event) => setPageHeight(event.nativeEvent.layout.height)}
-            onMomentumScrollEnd={onScrollEnd}
             onScrollBeginDrag={() => setHasSwiped(true)}
-            pagingEnabled
+            onViewableItemsChanged={onViewableItemsChanged}
+            pagingEnabled={!hasOverflow}
             renderItem={({ item }) => (
-              <View style={[styles.page, { height: pageHeight || height }]}>
+              <View
+                style={[
+                  styles.page,
+                  {
+                    height:
+                      (contentHeights[item.osis] ?? 0) > pageHeight
+                        ? undefined
+                        : pageHeight || height,
+                    minHeight: pageHeight || height,
+                  },
+                ]}
+                testID={`verse-page-${item.osis}`}
+              >
                 <View
                   style={[styles.verseContent, { gap: space[24], paddingHorizontal: space[32] }]}
+                  onLayout={(event) => {
+                    const measuredHeight = event.nativeEvent.layout.height;
+                    setContentHeights((current) =>
+                      current[item.osis] === measuredHeight
+                        ? current
+                        : { ...current, [item.osis]: measuredHeight },
+                    );
+                  }}
+                  testID={`verse-content-${item.osis}`}
                 >
                   {item.note && (
                     <View
@@ -170,6 +201,8 @@ export function MomentFeedScreen({ momentId }: MomentFeedScreenProps) {
             )}
             showsVerticalScrollIndicator={false}
             style={styles.list}
+            testID="moment-feed-list"
+            viewabilityConfig={viewabilityConfig}
           />
         )}
 

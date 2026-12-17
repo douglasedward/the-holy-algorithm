@@ -1,4 +1,5 @@
-import { render } from '@testing-library/react-native';
+import { act, render } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { useBiblePassages } from '../../../data/bible';
 import { getSampleBibleVerse } from '../../../testing/bibleFixture';
@@ -67,5 +68,29 @@ describe('MomentFeedScreen', () => {
     expect(screen.getByText('A reviewed note for new readers.')).toBeTruthy();
     expect(screen.getByText('Psalm 34:18 · BSB')).toBeTruthy();
     expect(screen.getByText('Swipe up for more')).toBeTruthy();
+  });
+
+  it('switches to a readable continuous list when a verse page overflows', async () => {
+    const screen = await render(
+      <ThemeProvider themeName="light">
+        <MomentFeedScreen momentId="anxious" />
+      </ThemeProvider>,
+    );
+    const list = screen.getByTestId('moment-feed-list');
+
+    expect(list.props.pagingEnabled).toBe(true);
+    const content = screen.getByTestId(`verse-content-${sampleVerse.osis}`);
+    await act(async () => {
+      list.props.onLayout({ nativeEvent: { layout: { height: 400 } } });
+      content.props.onLayout({ nativeEvent: { layout: { height: 500 } } });
+    });
+
+    const updatedList = screen.getByTestId('moment-feed-list');
+    expect(updatedList.props.pagingEnabled).toBe(false);
+    expect(updatedList.props.getItemLayout).toBeUndefined();
+    expect(
+      StyleSheet.flatten(screen.getByTestId(`verse-page-${sampleVerse.osis}`).props.style),
+    ).toMatchObject({ height: undefined, minHeight: 400 });
+    expect(screen.getByText(sampleVerse.text)).toBeTruthy();
   });
 });

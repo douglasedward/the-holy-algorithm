@@ -1,6 +1,7 @@
 import { MOMENTS } from '@lamp/shared';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AppState, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../../components/Button';
@@ -17,12 +18,34 @@ import { useTheme } from '../../theme/useTheme';
 export function TodayScreen() {
   const { colors, radius, sizes, space } = useTheme();
   const { packs, loading, syncStatus, refresh } = usePacks();
-  const votdOsis = getVotdOsis(packs.votd);
+  const [today, setToday] = useState(() => new Date());
+  const votdOsis = getVotdOsis(packs.votd, today);
   const votd = useBiblePassage('BSB', votdOsis);
   const votdText = votd?.verses
     .filter((verse) => !verse.omitted && verse.text)
     .map((verse) => verse.text)
     .join(' ');
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const updateDateAndSchedule = () => {
+      if (timer) clearTimeout(timer);
+      const now = new Date();
+      setToday(now);
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timer = setTimeout(updateDateAndSchedule, nextMidnight.getTime() - now.getTime());
+    };
+
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') updateDateAndSchedule();
+    });
+    updateDateAndSchedule();
+
+    return () => {
+      clearTimeout(timer);
+      subscription.remove();
+    };
+  }, []);
 
   return (
     <SafeAreaView
@@ -38,7 +61,7 @@ export function TodayScreen() {
         }}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={[styles.topBar, { height: space[56] }]}>
+        <View style={[styles.topBar, { minHeight: space[56], paddingVertical: space[8] }]}>
           <Pressable
             accessibilityLabel="Kids space"
             accessibilityRole="button"
@@ -50,8 +73,9 @@ export function TodayScreen() {
                 backgroundColor: colors.surface,
                 borderColor: colors.border,
                 borderRadius: radius.pill,
-                height: sizes.button.m,
+                minHeight: sizes.button.m,
                 paddingHorizontal: space[16],
+                paddingVertical: space[8],
               },
             ]}
           >

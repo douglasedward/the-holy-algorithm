@@ -18,7 +18,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   const { colors, radius, sizes, space } = useTheme();
-  const height = size === 'l' ? sizes.button.l : sizes.button.m;
+  const minHeight = size === 'l' ? sizes.button.l : sizes.button.m;
 
   return (
     <Pressable
@@ -28,9 +28,10 @@ export function Button({
       style={(state) => [
         styles.base,
         {
-          height,
+          minHeight,
           borderRadius: radius.pill,
           paddingHorizontal: space[24],
+          paddingVertical: space[8],
           opacity: disabled ? 0.4 : state.pressed ? 0.82 : 1,
           backgroundColor:
             variant === 'primary'

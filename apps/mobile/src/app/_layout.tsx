@@ -9,7 +9,7 @@ import { useEffect } from 'react';
 import 'react-native-reanimated';
 
 import { BibleDatabaseProvider } from '../data/BibleDatabaseProvider';
-import { syncPacks } from '../data/packs';
+import { PacksProvider } from '../data/PacksProvider';
 import { ThemeProvider } from '../theme/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
@@ -27,7 +27,6 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded) {
       void SplashScreen.hideAsync();
-      void syncPacks();
     }
   }, [loaded]);
 
@@ -36,10 +35,13 @@ export default function RootLayout() {
   return (
     <BibleDatabaseProvider>
       <ThemeProvider>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="bible" />
-        </Stack>
+        <PacksProvider>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="bible" />
+            <Stack.Screen name="moment/[id]" />
+          </Stack>
+        </PacksProvider>
       </ThemeProvider>
     </BibleDatabaseProvider>
   );

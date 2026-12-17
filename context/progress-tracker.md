@@ -13,6 +13,16 @@ Update this file after every meaningful implementation change.
 ## In Progress
 
 - Unit 16: Today and feed.
+  - Today reads the published verse-of-the-day and moment packs, rendering
+    verse text from `bible.db`; the moment feed is vertically paged and shows
+    matching approved new-reader notes.
+  - Free-text matching and the ritual action remain for their scheduled units
+    (25 and 21).
+  - Needs an approved pack bundle before first-install/offline content can be
+    verified end to end.
+  - Bible fixture-backed mobile tests and theme-derived layout fixes are
+    verified; first-install and iOS simulator verification remain blocked by
+    the missing approved bundle and unavailable iOS runtime.
 
 ## Completed
 
@@ -331,6 +341,9 @@ first.
   `apps/mobile/assets/packs/` yet. Unit 15's cached sync is implemented, but
   the first-install fallback must be supplied from an approved published pack
   and copied by `lamp pack` only after Unit 8 content approval.
+- **Unit 16 empty-state copy.** Today and feed need a product-approved message
+  for the case where no published pack is available. The current unavailable
+  and retry messages are provisional.
 - **Accuracy Set coverage vs the full BSB edition comparison.** The active eval
   compares all its BSB/KJV rows against normalized pipeline text; 17
   source-gold discrepancies are handled only by `apps/api/eval/errata.json`.

@@ -8,14 +8,11 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 18: Saved tab.
+- Unit 19: Share.
 
 ## In Progress
 
-- Unit 18: Saved tab.
-  - Collections, All / With notes, search and collection detail follow in the
-    next mobile unit.
-  - Unit 17 supplies the local save and note repository this tab will read.
+- Unit 19: Share.
 
 ## Completed
 
@@ -192,6 +189,14 @@ Update this file after every meaningful implementation change.
   - selecting a Bible-reader verse reveals an inline action bar;
   - the Note sheet edits private notes and records a note-dot state;
   - focused user-data tests and the full mobile Jest suite pass.
+- Unit 18, Saved tab (2026-12-18):
+  - Collections group saved verses by moment, with an Other collection for
+    unassociated or retired moment IDs;
+  - All / With notes filtering and saved-verse search cover reference, text,
+    moment name and private note content;
+  - collection detail lists saved verses and note dots, and opens the reader
+    at the saved reference;
+  - the local repository exposes reactive saved lists and note-aware queries.
 - WEB source re-pin (2026-12-17): reviewed the updated helloao `ENGWEBP` file;
   48 normalized verse records changed with no key or omitted-verse changes.
   The new SHA-256 is pinned, all references validate, and `bible.db` was
@@ -312,7 +317,7 @@ first.
 16. **Today and feed.** T-01 Today (chips, the verse-of-the-day card, the input
     with its privacy note), T-03 moment feed, T-04 new-reader note.
 17. **User data and verse actions.** Done (2026-12-18).
-18. **Saved tab.** S-01, S-02, S-03.
+18. **Saved tab.** Done (2026-12-18). S-01, S-02, S-03.
 19. **Share.** The T-07 share sheet (Paper, Night, Amber).
 20. **Context.** T-08 Context and the T-09 Sources sheet, from the context pack.
 21. **Daily ritual.** R-01 to R-04, with the days-this-month count.
@@ -337,6 +342,9 @@ first.
 
 ## Open Questions
 
+- **Unit 18 Saved empty-state copy.** The Saved tab currently uses provisional copy
+  for "No saved verses" and "No notes yet". Replace it with user-approved copy
+  before publication.
 - **Unit 15 bundled pack set.** No approved pack bundle is present in
   `apps/mobile/assets/packs/` yet. Unit 15's cached sync is implemented, but
   the first-install fallback must be supplied from an approved published pack
@@ -347,10 +355,6 @@ first.
 - **Unit 16 end-to-end verification.** The app still needs first-install
   verification with an approved pack bundle and iOS simulator checks in Light
   and Dark before its full offline behavior is verified.
-- **Notes for retired moment references.** A note keyed to an OSIS range can
-  remain in `lamp.db` after a later moment pack stops surfacing that range.
-  Unit 18 should make stored notes discoverable independently of the current
-  pack, or define another in-app recovery path.
 - **Accuracy Set coverage vs the full BSB edition comparison.** The active eval
   compares all its BSB/KJV rows against normalized pipeline text; 17
   source-gold discrepancies are handled only by `apps/api/eval/errata.json`.

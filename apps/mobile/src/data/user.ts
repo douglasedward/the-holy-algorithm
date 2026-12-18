@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 let userDatabase: SQLiteDatabase | null = null;
 const savedVerseListeners = new Map<string, Set<() => void>>();
 const verseNoteListeners = new Map<string, Set<() => void>>();
+const userDataListeners = new Set<() => void>();
 
 function subscribe(
   listeners: Map<string, Set<() => void>>,
@@ -27,12 +28,25 @@ function notify(listeners: Map<string, Set<() => void>>, osis: string): void {
   }
 }
 
+function notifyUserDataListeners(): void {
+  for (const listener of userDataListeners) {
+    listener();
+  }
+}
+
 export function subscribeToSavedVerse(osis: string, listener: () => void): () => void {
   return subscribe(savedVerseListeners, osis, listener);
 }
 
 export function subscribeToVerseNote(osis: string, listener: () => void): () => void {
   return subscribe(verseNoteListeners, osis, listener);
+}
+
+export function subscribeToUserData(listener: () => void): () => void {
+  userDataListeners.add(listener);
+  return () => {
+    userDataListeners.delete(listener);
+  };
 }
 
 export function getUserDatabase(): SQLiteDatabase {
@@ -91,6 +105,43 @@ export function getSavedVerse(db: SQLiteDatabase, osis: string): SavedVerse | nu
     : null;
 }
 
+export function getSavedVerses(db: SQLiteDatabase): SavedVerse[] {
+  const rows = db.getAllSync<{
+    osis: string;
+    translation: Translation;
+    moment_id: string | null;
+    created_at: number;
+  }>(
+    `SELECT osis, translation, moment_id, created_at
+     FROM saved_verses
+     ORDER BY created_at DESC, osis ASC`,
+  );
+
+  return rows.map((row) => ({
+    osis: row.osis,
+    translation: row.translation,
+    momentId: row.moment_id,
+    createdAt: row.created_at,
+  }));
+}
+
+export function getSavedVerseCollection(db: SQLiteDatabase, momentId: string | null): SavedVerse[] {
+  return getSavedVerses(db).filter((saved) =>
+    momentId === null ? saved.momentId === null : saved.momentId === momentId,
+  );
+}
+
+export function getSavedVersesWithNotes(db: SQLiteDatabase): SavedVerse[] {
+  const rows = db.getAllSync<{ osis: string }>(
+    `SELECT saved_verses.osis
+     FROM saved_verses
+     INNER JOIN verse_notes ON verse_notes.osis = saved_verses.osis
+     ORDER BY saved_verses.created_at DESC, saved_verses.osis ASC`,
+  );
+  const osisSet = new Set(rows.map((row) => row.osis));
+  return getSavedVerses(db).filter((saved) => osisSet.has(saved.osis));
+}
+
 export function saveVerse(
   db: SQLiteDatabase,
   osis: string,
@@ -109,11 +160,13 @@ export function saveVerse(
     Date.now(),
   );
   notify(savedVerseListeners, osis);
+  notifyUserDataListeners();
 }
 
 export function removeSavedVerse(db: SQLiteDatabase, osis: string): void {
   db.runSync('DELETE FROM saved_verses WHERE osis = ?', osis);
   notify(savedVerseListeners, osis);
+  notifyUserDataListeners();
 }
 
 export function getVerseNote(db: SQLiteDatabase, osis: string): string | null {
@@ -129,6 +182,7 @@ export function setVerseNote(db: SQLiteDatabase, osis: string, note: string): vo
   if (!trimmed) {
     db.runSync('DELETE FROM verse_notes WHERE osis = ?', osis);
     notify(verseNoteListeners, osis);
+    notifyUserDataListeners();
     return;
   }
 
@@ -141,6 +195,21 @@ export function setVerseNote(db: SQLiteDatabase, osis: string, note: string): vo
     Date.now(),
   );
   notify(verseNoteListeners, osis);
+  notifyUserDataListeners();
+}
+
+export function useSavedVerses(): SavedVerse[] {
+  const db = getUserDatabase();
+  const [savedVerses, setSavedVerses] = useState(() => getSavedVerses(db));
+
+  useEffect(() => {
+    const refresh = () => setSavedVerses(getSavedVerses(db));
+    const unsubscribe = subscribeToUserData(refresh);
+    refresh();
+    return unsubscribe;
+  }, [db]);
+
+  return savedVerses;
 }
 
 export function useSavedVerse(

@@ -7,7 +7,6 @@ other work. Changed files are kept, so a re-pin starts from the bytes that were 
 
 import hashlib
 import json
-import shutil
 import urllib.request
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
@@ -47,12 +46,16 @@ def http_get(url: str) -> bytes:
         return body
 
 
-def _is_json(data: bytes) -> bool:
-    try:
-        json.loads(data)
-    except ValueError:
-        return False
-    return True
+def _wrong_format(source: Pinned, data: bytes) -> str | None:
+    """What an error page served with a 200 isn't, or None for a plausible file."""
+    if source.cache_name.endswith(".json"):
+        try:
+            json.loads(data)
+        except ValueError:
+            return "not JSON"
+    elif not data.strip() or data.lstrip().startswith(b"<"):
+        return "not CSV"
+    return None
 
 
 def check_upstream(
@@ -60,9 +63,10 @@ def check_upstream(
 ) -> UpstreamResult:
     """Compare every source with its pin, saving the changed files under `out_dir`.
 
-    One source failing never hides a change in another: both are reported.
+    One source failing never hides a change in another: both are reported. A saved file
+    is only ever replaced by a newer change, because it may be under review and upstream
+    may no longer serve it.
     """
-    shutil.rmtree(out_dir, ignore_errors=True)
     changes: list[UpstreamChange] = []
     failures: list[str] = []
     for source in sources:
@@ -74,9 +78,8 @@ def check_upstream(
         actual = hashlib.sha256(data).hexdigest()
         if actual == source.sha256:
             continue
-        # An error page served with a 200 isn't a new text.
-        if source.cache_name.endswith(".json") and not _is_json(data):
-            failures.append(f"{source.url}: the response is not JSON")
+        if problem := _wrong_format(source, data):
+            failures.append(f"{source.url}: the response is {problem}")
             continue
         saved = out_dir / source.cache_name
         saved.parent.mkdir(parents=True, exist_ok=True)

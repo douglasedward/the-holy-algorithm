@@ -35,7 +35,12 @@ jobs:
           number=$(gh issue list --state open --label upstream-change --limit 1 \
             --json number --jq '.[0].number // empty')
           if [[ -n "$number" ]]; then
-            gh issue edit "$number" --body-file pipeline/out/upstream-issue.md
+            # GitHub doesn't notify anyone of an edited body, so a new change also comments.
+            current=$(gh issue view "$number" --json body --jq .body | tr -d '\r')
+            if [[ "$current" != "$(cat pipeline/out/upstream-issue.md)" ]]; then
+              gh issue edit "$number" --body-file pipeline/out/upstream-issue.md
+              gh issue comment "$number" --body-file pipeline/out/upstream-issue.md
+            fi
           else
             gh issue create --title "Upstream Bible sources changed" \
               --label upstream-change --body-file pipeline/out/upstream-issue.md

@@ -27,7 +27,12 @@ the files here until the new text is reviewed. From `pipeline/`:
 2. Review the saved file against the old one.
 3. Replace the committed file, for example:
    `gzip -9 -n -c .cache/upstream/helloao/BSB.complete.json > sources/helloao/BSB.complete.json.gz`
-4. Update its SHA-256 in `lamp/sources.py`.
+4. In `lamp/sources.py`, update its SHA-256 and review that source's `errata`,
+   `omitted` and `remaps`. An entry the new file no longer needs fails `normalize`.
 5. Run `uv run --env-file .env lamp all`, which also rebuilds
    `apps/mobile/assets/bible.db`.
-6. Commit the source file, the pin and `bible.db` together.
+6. Run `uv run pytest`. Regenerate any fixture it reports with its writer in
+   `tests/fixtures/`, for example `write_api_fixtures.py`.
+7. Commit the source file, the pin, `bible.db` and the fixtures together.
+8. After the deploy, purge the CDN cache (see "Bible Text" in
+   `context/architecture.md`).

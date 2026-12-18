@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from urllib.error import URLError
 
+import pytest
+
 from lamp.sources import DataFile, Source
 from lamp.upstream import UpstreamChange, check_upstream, issue_body
 
@@ -79,6 +81,19 @@ def test_an_html_page_is_a_failure_not_a_change(tmp_path: Path) -> None:
     assert saved_files(tmp_path) == []
 
 
+@pytest.mark.parametrize("body", [b"\n <!doctype html><title>Maintenance</title>", b"", b"\n"])
+def test_an_error_page_for_a_csv_is_a_failure_not_a_change(tmp_path: Path, body: bytes) -> None:
+    file = DataFile("123", "topics.csv", sha256(b"topic\n"))
+
+    result = check_upstream([file], tmp_path, FakeUpstream({file.url: body}))
+
+    assert result.changes == ()
+    (failure,) = result.failures
+    assert file.url in failure
+    assert "not CSV" in failure
+    assert saved_files(tmp_path) == []
+
+
 def test_a_changed_csv_is_a_change(tmp_path: Path) -> None:
     file = DataFile("123", "topics.csv", sha256(b"topic\n"))
 
@@ -88,12 +103,14 @@ def test_a_changed_csv_is_a_change(tmp_path: Path) -> None:
     assert result.failures == ()
 
 
-def test_clears_files_saved_by_an_earlier_run(tmp_path: Path) -> None:
-    check_upstream([A], tmp_path, FakeUpstream({A.url: CHANGED}))
+@pytest.mark.parametrize("later", [PINNED, URLError("down")])
+def test_a_later_run_keeps_the_file_under_review(tmp_path: Path, later: bytes | Exception) -> None:
+    # helloao serves only its latest version, and its caches can serve the old one again.
+    (change,) = check_upstream([A], tmp_path, FakeUpstream({A.url: CHANGED})).changes
 
-    check_upstream([A], tmp_path, FakeUpstream({A.url: PINNED}))
+    check_upstream([A], tmp_path, FakeUpstream({A.url: later}))
 
-    assert saved_files(tmp_path) == []
+    assert change.saved.read_bytes() == CHANGED
 
 
 def test_the_issue_body_lists_every_change() -> None:

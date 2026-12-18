@@ -8,21 +8,14 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 16: Today and feed.
+- Unit 18: Saved tab.
 
 ## In Progress
 
-- Unit 16: Today and feed.
-  - Today reads the published verse-of-the-day and moment packs, rendering
-    verse text from `bible.db`; the moment feed is vertically paged and shows
-    matching approved new-reader notes.
-  - Free-text matching and the ritual action remain for their scheduled units
-    (25 and 21).
-  - Needs an approved pack bundle before first-install/offline content can be
-    verified end to end.
-  - Bible fixture-backed mobile tests and theme-derived layout fixes are
-    verified; first-install and iOS simulator verification remain blocked by
-    the missing approved bundle and unavailable iOS runtime.
+- Unit 18: Saved tab.
+  - Collections, All / With notes, search and collection detail follow in the
+    next mobile unit.
+  - Unit 17 supplies the local save and note repository this tab will read.
 
 ## Completed
 
@@ -190,6 +183,15 @@ Update this file after every meaningful implementation change.
   - the app starts pack sync after fonts load, retaining the cached set on
     network or validation failure;
   - focused pack tests and the full mobile Jest suite pass.
+- Unit 17, User data and verse actions (2026-12-18):
+  - `lamp.db` opens locally and runs its ordered schema migration for saved
+    verses and private verse notes;
+  - Save toggles with an amber glow and persists OSIS, translation and moment
+    identity without storing verse text;
+  - the reader and moment feed provide Save and Note actions;
+  - selecting a Bible-reader verse reveals an inline action bar;
+  - the Note sheet edits private notes and records a note-dot state;
+  - focused user-data tests and the full mobile Jest suite pass.
 - WEB source re-pin (2026-12-17): reviewed the updated helloao `ENGWEBP` file;
   48 normalized verse records changed with no key or omitted-verse changes.
   The new SHA-256 is pinned, all references validate, and `bible.db` was
@@ -309,9 +311,7 @@ first.
       SHA-256 verification and an atomic swap.
 16. **Today and feed.** T-01 Today (chips, the verse-of-the-day card, the input
     with its privacy note), T-03 moment feed, T-04 new-reader note.
-17. **User data and verse actions.**
-    - `lamp.db` with migrations, Save (with the glow) and the T-06 Note sheet.
-    - The reader's inline action bar.
+17. **User data and verse actions.** Done (2026-12-18).
 18. **Saved tab.** S-01, S-02, S-03.
 19. **Share.** The T-07 share sheet (Paper, Night, Amber).
 20. **Context.** T-08 Context and the T-09 Sources sheet, from the context pack.
@@ -344,6 +344,13 @@ first.
 - **Unit 16 empty-state copy.** Today and feed need a product-approved message
   for the case where no published pack is available. The current unavailable
   and retry messages are provisional.
+- **Unit 16 end-to-end verification.** The app still needs first-install
+  verification with an approved pack bundle and iOS simulator checks in Light
+  and Dark before its full offline behavior is verified.
+- **Notes for retired moment references.** A note keyed to an OSIS range can
+  remain in `lamp.db` after a later moment pack stops surfacing that range.
+  Unit 18 should make stored notes discoverable independently of the current
+  pack, or define another in-app recovery path.
 - **Accuracy Set coverage vs the full BSB edition comparison.** The active eval
   compares all its BSB/KJV rows against normalized pipeline text; 17
   source-gold discrepancies are handled only by `apps/api/eval/errata.json`.

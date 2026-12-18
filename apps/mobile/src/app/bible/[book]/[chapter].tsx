@@ -1,6 +1,7 @@
 import type { Translation } from '@lamp/shared/schemas';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import type { ComponentRef } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../../components/Icon';
@@ -11,12 +12,24 @@ import { useTheme } from '../../../theme/useTheme';
 
 export default function ReaderScreen() {
   const { colors, radius, sizes, space } = useTheme();
-  const params = useLocalSearchParams<{ book: string; chapter: string }>();
+  const params = useLocalSearchParams<{
+    book: string;
+    chapter: string;
+    osis?: string;
+    translation?: Translation;
+  }>();
   const bookId = Array.isArray(params.book) ? params.book[0] : params.book;
   const chapterParam = Array.isArray(params.chapter) ? params.chapter[0] : params.chapter;
+  const osisParam = Array.isArray(params.osis) ? params.osis[0] : params.osis;
+  const translationParam = Array.isArray(params.translation)
+    ? params.translation[0]
+    : params.translation;
   const chapterNumber = Number(chapterParam);
-  const [translation, setTranslation] = useState<Translation>('BSB');
-  const [selectedOsis, setSelectedOsis] = useState<string | null>(null);
+  const [translation, setTranslation] = useState<Translation>(
+    translationParam === 'KJV' || translationParam === 'WEB' ? translationParam : 'BSB',
+  );
+  const [selectedOsis, setSelectedOsis] = useState<string | null>(osisParam ?? null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const chapter = useBibleChapter(translation, bookId, chapterNumber);
 
@@ -57,6 +70,7 @@ export default function ReaderScreen() {
       </View>
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={[
           {
             paddingBottom: space[24],
@@ -116,7 +130,18 @@ export default function ReaderScreen() {
                 {verse.verse} — omitted
               </Text>
             ) : (
-              <View key={verse.osis} style={[styles.verseLine, { marginBottom: space[12] }]}>
+              <View
+                key={verse.osis}
+                onLayout={(event) => {
+                  if (osisParam === verse.osis) {
+                    scrollRef.current?.scrollTo({
+                      y: Math.max(0, event.nativeEvent.layout.y - sizes.button.m),
+                      animated: false,
+                    });
+                  }
+                }}
+                style={[styles.verseLine, { marginBottom: space[12] }]}
+              >
                 <Pressable
                   accessible
                   accessibilityLabel={`${verse.reference} · ${translation}: ${verse.text}`}

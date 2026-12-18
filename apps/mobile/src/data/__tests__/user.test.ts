@@ -2,6 +2,8 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import {
   getSavedVerse,
+  getSavedVerses,
+  getSavedVersesWithNotes,
   getVerseNote,
   removeSavedVerse,
   saveVerse,
@@ -35,6 +37,29 @@ function createDb() {
         state.delete(`note:${osis}`);
       }
     }),
+    getAllSync: jest.fn((sql: string) => {
+      if (sql.includes('INNER JOIN verse_notes')) {
+        return [...state.entries()]
+          .filter(([key]) => key.startsWith('saved:'))
+          .filter(([key]) => state.has(`note:${key.slice('saved:'.length)}`))
+          .map(([key, value]) => ({
+            osis: key.slice('saved:'.length),
+            created_at: (value as { created_at: number }).created_at,
+          }))
+          .sort((a, b) => b.created_at - a.created_at)
+          .map(({ osis }) => ({ osis }));
+      }
+      if (sql.includes('FROM saved_verses')) {
+        return [...state.entries()]
+          .filter(([key]) => key.startsWith('saved:'))
+          .map(([, value]) => value)
+          .sort(
+            (a, b) =>
+              (b as { created_at: number }).created_at - (a as { created_at: number }).created_at,
+          );
+      }
+      return [];
+    }),
   } as unknown as SQLiteDatabase;
 
   return { db, state };
@@ -63,6 +88,19 @@ describe('user verse data', () => {
 
     setVerseNote(db, 'PSA.34.18', '   ');
     expect(getVerseNote(db, 'PSA.34.18')).toBeNull();
+  });
+
+  it('lists all saved verses and saved verses that have notes', () => {
+    const { db } = createDb();
+
+    saveVerse(db, 'PHP.4.6', 'BSB', 'anxious');
+    saveVerse(db, 'PSA.34.18', 'BSB', 'afraid');
+    setVerseNote(db, 'PSA.34.18', 'A private note.');
+
+    expect(getSavedVerses(db).map((saved) => saved.osis)).toEqual(
+      expect.arrayContaining(['PSA.34.18', 'PHP.4.6']),
+    );
+    expect(getSavedVersesWithNotes(db).map((saved) => saved.osis)).toEqual(['PSA.34.18']);
   });
 
   it('notifies mounted verse actions when save or note state changes', () => {

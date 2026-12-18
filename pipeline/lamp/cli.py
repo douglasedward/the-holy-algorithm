@@ -45,7 +45,7 @@ STEPS: tuple[str, ...] = (
 COMMANDS: tuple[str, ...] = (*STEPS, "embed", "all", "draft")
 
 HELP: dict[str, str] = {
-    "ingest": "Fetch the pinned Bible texts and Holy Algorithm tables into .cache/, checked.",
+    "ingest": "Unpack the pinned sources into .cache/, checked.",
     "normalize": "Normalize the cached texts to OSIS-keyed verses in out/bible/.",
     "validate": "Resolve every Holy Algorithm reference against the text; write out/report.json.",
     "load": "Load the Bible text and the dataset credits into Postgres.",
@@ -59,10 +59,15 @@ HELP: dict[str, str] = {
 }
 
 
+def sources_dir(root: Path) -> Path:
+    """The committed upstream files the pins describe: pipeline/sources/."""
+    return root / "sources"
+
+
 def run_ingest(root: Path) -> None:
-    ingest(SOURCES, root / ".cache")
+    ingest(SOURCES, root / ".cache", sources_dir(root))
     print(f"ingest: {len(SOURCES)} Bible texts cached and verified.")
-    ingest(HOLY_ALGORITHM.files, root / ".cache")
+    ingest(HOLY_ALGORITHM.files, root / ".cache", sources_dir(root))
     print(f"ingest: {len(HOLY_ALGORITHM.files)} Holy Algorithm tables cached and verified.")
 
 

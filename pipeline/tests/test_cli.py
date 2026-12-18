@@ -334,6 +334,19 @@ def test_build_bible_db_writes_the_apps_bundled_bible(
     assert con.execute("SELECT count(DISTINCT translation_id) FROM verses").fetchone() == (3,)
 
 
+def test_ingest_never_uses_the_network(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def refuse(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("ingest used the network")
+
+    monkeypatch.setattr("socket.socket.connect", refuse)
+    (tmp_path / "sources").symlink_to(cli.PIPELINE_DIR / "sources")
+
+    assert main(["ingest"], root=tmp_path) == 0
+    assert "3 Bible texts" in capsys.readouterr().out
+
+
 def test_normalize_without_a_cache_says_to_ingest_first(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -2,9 +2,9 @@
 
 ## Shape
 
-Two views, data flowing top to bottom. Build time is the pipeline, the only
-code that reads upstream sources. Runtime is everything that serves people and
-never calls those sources (invariant 5).
+Two views, data flowing top to bottom. Build time is the pipeline, which builds
+from pinned copies of the upstream files. Runtime is everything that serves
+people and never calls those sources (invariant 5).
 
 **Build time**
 
@@ -13,6 +13,9 @@ never calls those sources (invariant 5).
   BSB, KJV, WEB                  Zenodo, CC BY 4.0
          │                              │
          └──────────────┬───────────────┘
+                        ▼  a reviewed re-pin
+  pipeline/sources/  (the pinned files, committed)
+                        │
                         ▼
   pipeline/  (Python, uv)                               OpenAI
   ingest → normalize to OSIS → validate        ◄─────── lamp embed (vectors)
@@ -76,14 +79,16 @@ and records the version in Postgres.
 | Widget | `@bacons/apple-targets`, SwiftUI + WidgetKit, an App Group | Medium home screen widget: verse of the day and ritual state |
 | Shared code | `packages/shared` (TypeScript), with a Python twin in `pipeline/lamp/refs.py` | OSIS reference parsing and formatting, zod schemas, domain types |
 | Testing | Vitest (API, shared), jest-expo + React Native Testing Library (mobile), pytest (pipeline), evals in CI (accuracy and crisis recall gates, matching report) | |
-| CI | GitHub Actions | `turbo` typecheck/lint/test, pipeline tests, accuracy eval, preview deploys |
+| CI | GitHub Actions | Three checks per pull request, none of which contacts an upstream source: TypeScript (`turbo` typecheck/lint/test, the API build, the migration check), Pipeline (ruff, mypy, pytest) and Evals (the pipeline from `pipeline/sources/` on an empty database, `lamp check-bible-db`, the accuracy and crisis gates). Merges and production deploys wait for all three. A weekly workflow runs `lamp check-upstream` and opens an issue when a pinned source changed |
 
 ## System Boundaries
 
 - `pipeline/`: the only code that talks to the upstream sources (helloao, the
-  Zenodo dataset). It writes Postgres (the Bible tables, credits and content
-  drafts), `bible.db` and the bundled pack set. Re-runnable and deterministic,
-  apart from `lamp draft` and `lamp embed`. Never imported by the apps.
+  Zenodo dataset), and only in `lamp check-upstream`. Every other step builds
+  from the files committed in `pipeline/sources/`. It writes Postgres (the
+  Bible tables, credits and content drafts), `bible.db` and the bundled pack
+  set. Re-runnable and deterministic, apart from `lamp draft` and
+  `lamp embed`. Never imported by the apps.
 - `apps/api/src/routes/v1/`: public read API and `/v1/match`. Thin handlers:
   validate, call a service, set cache headers.
 - `apps/api/src/mcp/`: MCP tool definitions. They call the same services as
@@ -219,8 +224,11 @@ How the pipeline turns helloao's text into verses (unit 3, decided 2026-12-14).
 - **Sources, pinned:** BSB is `BSB`, KJV is `eng_kjv` (it keeps LORD/Lord;
   `eng_cpb` lowercases it), and WEB is `ENGWEBP`. Each is one
   `complete.json`, pinned by its SHA-256 in `pipeline/lamp/sources.py`.
-  helloao's own `sha256` field isn't the hash of that file. An upstream change
-  fails `lamp ingest` until the new file is reviewed and the pin updated.
+  helloao's own `sha256` field isn't the hash of that file. The exact files are
+  committed, gzipped, in `pipeline/sources/` (decided 2026-12-18), because
+  helloao serves only its latest version. An upstream change never blocks
+  other work: a weekly workflow opens an issue, and the text changes only
+  through a reviewed re-pin (see `pipeline/sources/README.md`).
 - **WEB source re-pin (2026-12-17):** the reviewed `ENGWEBP` file is pinned to
   SHA-256 `33b5a7f837ed4fe2fa56f2f0579225b884c25d1483a1a43cacf6bdf64b9d5ba7`.
   Compared with the prior pin, normalization changes 48 verse records; the
@@ -269,9 +277,10 @@ How the pipeline turns helloao's text into verses (unit 3, decided 2026-12-14).
   (`osis`, `superscription`) → verses (`osis`, `text` or `omitted`), plus
   the source, its checksum, the remaps and the errata. The same pinned input
   always gives the same bytes.
-- **Re-pinning the text** (a new upstream file or an erratum change): re-run
-  `lamp all`, then purge the Vercel CDN cache for `/v1/*`. The text routes
-  allow the CDN to keep a response for up to a week (see "Data API v1").
+- **Re-pinning the text** (a new upstream file or an erratum change): follow
+  `pipeline/sources/README.md` for a new file, re-run `lamp all`, then purge
+  the Vercel CDN cache for `/v1/*`. The text routes allow the CDN to keep a
+  response for up to a week (see "Data API v1").
 
 ## Holy Algorithm Data
 
@@ -282,7 +291,8 @@ How the pipeline turns the Holy Algorithm dataset into OSIS-keyed records
   DOI 10.5281/zenodo.25138091, CC BY 4.0). Only its four CSV tables are used:
   `topics`, `topic_verses`, `verse_meanings` and `devotionals`. Each is pinned
   by its SHA-256 in `pipeline/lamp/sources.py`. Zenodo records are immutable,
-  so a new upstream version is a new record and a deliberate re-pin.
+  so a new upstream version is a new record and a deliberate re-pin. The files
+  are committed in `pipeline/sources/` with their credit.
 - **Parsing:** strict. UTF-8 with no byte-order mark, exactly the header in
   the dataset's codebook, the field count on every row, and pydantic models
   per row (page URLs must be on holyalgorithm.app). The cross-table rules also

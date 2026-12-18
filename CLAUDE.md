@@ -36,6 +36,9 @@ invent behavior.
   `uv run pytest` (set `TEST_DATABASE_URL` to the `lamp_test` URL to run the
   Postgres tests), `uv run lamp <step>`; steps that need `DATABASE_URL`
   (`load`, `pack`, `all`) run with `uv run --env-file .env lamp <step>`
+- Text checks: `uv run lamp check-bible-db` (the committed `bible.db` matches
+  the pipeline output; CI runs it) and `uv run lamp check-upstream` (helloao and
+  Zenodo against the pins). To re-pin, follow `pipeline/sources/README.md`
 - Drafting (costs money, never in `all`; needs `OPENAI_API_KEY`):
   `uv run --env-file .env lamp draft moments|votd [--moment ID | --month N]`
 - Publish a pack version from the approved content:

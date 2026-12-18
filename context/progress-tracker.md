@@ -202,6 +202,18 @@ Update this file after every meaningful implementation change.
   The new SHA-256 is pinned, all references validate, and `bible.db` was
   regenerated to keep on-device and server text aligned. See "Bible Text" in
   `architecture.md`.
+- CI scope (2026-12-18):
+  - the pinned helloao and Zenodo files are committed in `pipeline/sources/`,
+    and `lamp ingest` reads them without the network;
+  - the evals run in their own CI job, on an empty migrated database, and a
+    missing fixture fails it;
+  - `lamp check-bible-db` proves the committed `bible.db` holds the pipeline's
+    text;
+  - `lamp check-upstream` and a weekly workflow report upstream changes in a
+    GitHub issue.
+  Still to do after the merge: require the three checks on `main`, and add them
+  as Vercel Deployment Checks (the user).
+  See the CI row in `architecture.md`.
 
 ## Next Up
 
@@ -355,6 +367,9 @@ first.
 - **Unit 16 end-to-end verification.** The app still needs first-install
   verification with an approved pack bundle and iOS simulator checks in Light
   and Dark before its full offline behavior is verified.
+- **New BSB file upstream.** helloao published a new BSB `complete.json` on
+  2026-12-17 (SHA-256 `1656c491…`). Lamp stays on the pinned file until the new
+  text is reviewed and re-pinned as its own unit.
 - **Accuracy Set coverage vs the full BSB edition comparison.** The active eval
   compares all its BSB/KJV rows against normalized pipeline text; 17
   source-gold discrepancies are handled only by `apps/api/eval/errata.json`.
@@ -381,9 +396,18 @@ first.
 
 ## Architecture Decisions
 
+- **CI scope, decided 2026-12-18 (see
+  `docs/superpowers/specs/2026-12-18-ci-scope-design.md`):**
+  - a pull request goes red only because of something in that pull request, so
+    its checks never contact helloao or Zenodo;
+  - the pinned source files are committed, compressed. Running the evals from
+    `bible.db` and keeping the files in a GitHub Release were considered;
+  - a red check blocks both the merge and the production deploy;
+  - upstream changes are reported weekly and reviewed as their own unit.
+
 - **Evals in CI, decided 2026-12-16 (unit 11):**
-  - the gate is blocking only when all reviewed accuracy fixtures and
-    `eval-manifest.json` are present; otherwise CI defers it with a notice;
+  - the gate always blocks, and a missing fixture or `eval-manifest.json` fails
+    it (2026-12-18; until then CI skipped the gate with a notice);
   - ASV quote rows are intentionally skipped and reported, because Lamp ingests
     only BSB, KJV and WEB;
   - imported Accuracy Set originals are immutable; comparison-only corrections

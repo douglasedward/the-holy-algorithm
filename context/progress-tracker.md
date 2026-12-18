@@ -8,11 +8,11 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 19: Share.
+- Unit 20: Context.
 
 ## In Progress
 
-- Unit 19: Share.
+- Unit 20: Context.
 
 ## Completed
 
@@ -197,6 +197,11 @@ Update this file after every meaningful implementation change.
   - collection detail lists saved verses and note dots, and opens the reader
     at the saved reference;
   - the local repository exposes reactive saved lists and note-aware queries.
+- Unit 19, Share (2026-12-18):
+  - the verse action rail opens a native-style share modal;
+  - the sheet previews Paper, Night and Amber image styles, then captures and
+    shares the verse through iOS sharing;
+  - focused share tests and the full mobile Jest suite pass.
 - WEB source re-pin (2026-12-17): reviewed the updated helloao `ENGWEBP` file;
   48 normalized verse records changed with no key or omitted-verse changes.
   The new SHA-256 is pinned, all references validate, and `bible.db` was
@@ -318,8 +323,9 @@ first.
     with its privacy note), T-03 moment feed, T-04 new-reader note.
 17. **User data and verse actions.** Done (2026-12-18).
 18. **Saved tab.** Done (2026-12-18). S-01, S-02, S-03.
-19. **Share.** The T-07 share sheet (Paper, Night, Amber).
-20. **Context.** T-08 Context and the T-09 Sources sheet, from the context pack.
+19. **Share.** Done (2026-12-18). The T-07 share sheet (Paper, Night, Amber).
+20. **Context.** In progress. T-08 Context and the T-09 Sources sheet, from the
+    context pack.
 21. **Daily ritual.** R-01 to R-04, with the days-this-month count.
 22. **Home screen widget.**
     - A medium WidgetKit widget (SwiftUI, through `@bacons/apple-targets`):

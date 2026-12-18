@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon } from '../../../components/Icon';
 import { Text } from '../../../components/Text';
+import { VerseActions } from '../../../components/VerseActions';
 import { useBibleChapter } from '../../../data/bible';
 import { useTheme } from '../../../theme/useTheme';
 
@@ -15,6 +16,7 @@ export default function ReaderScreen() {
   const chapterParam = Array.isArray(params.chapter) ? params.chapter[0] : params.chapter;
   const chapterNumber = Number(chapterParam);
   const [translation, setTranslation] = useState<Translation>('BSB');
+  const [selectedOsis, setSelectedOsis] = useState<string | null>(null);
 
   const chapter = useBibleChapter(translation, bookId, chapterNumber);
 
@@ -114,27 +116,49 @@ export default function ReaderScreen() {
                 {verse.verse} — omitted
               </Text>
             ) : (
-              <View
+              <Pressable
                 key={verse.osis}
                 accessible
                 accessibilityLabel={`${verse.reference} · ${translation}: ${verse.text}`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: selectedOsis === verse.osis }}
+                onPress={() =>
+                  setSelectedOsis((current) => (current === verse.osis ? null : verse.osis))
+                }
                 style={[styles.verseLine, { marginBottom: space[12] }]}
               >
-                <Text
-                  variant="caption"
-                  style={{
-                    color: colors.secondary,
-                    marginRight: space[8],
-                    marginTop: space[4],
-                    minWidth: space[20],
-                  }}
-                >
-                  {verse.verse}
-                </Text>
-                <Text variant="verse.md" style={styles.verseText}>
-                  {verse.text}
-                </Text>
-              </View>
+                <View style={[styles.verseRow, { minHeight: space[32] }]}>
+                  <Text
+                    variant="caption"
+                    style={{
+                      color: colors.secondary,
+                      marginRight: space[8],
+                      marginTop: space[4],
+                      minWidth: space[20],
+                    }}
+                  >
+                    {verse.verse}
+                  </Text>
+                  <Text variant="verse.md" style={styles.verseText}>
+                    {verse.text}
+                  </Text>
+                </View>
+                {selectedOsis === verse.osis ? (
+                  <View
+                    style={[
+                      styles.inlineActions,
+                      {
+                        borderTopColor: colors.border,
+                        marginTop: space[8],
+                        paddingLeft: space[24],
+                        paddingTop: space[8],
+                      },
+                    ]}
+                  >
+                    <VerseActions osis={verse.osis} translation={translation} />
+                  </View>
+                ) : null}
+              </Pressable>
             ),
           )}
         </View>
@@ -168,7 +192,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   verseLine: {
+    flexDirection: 'column',
+  },
+  verseRow: {
     flexDirection: 'row',
+  },
+  inlineActions: {
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
   verseText: {
     flex: 1,

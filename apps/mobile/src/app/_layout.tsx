@@ -40,6 +40,10 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="bible" />
             <Stack.Screen name="moment/[id]" />
+            <Stack.Screen
+              name="note/[osis]"
+              options={{ presentation: 'transparentModal', animation: 'fade' }}
+            />
           </Stack>
         </PacksProvider>
       </ThemeProvider>

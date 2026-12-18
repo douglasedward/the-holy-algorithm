@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Text';
+import { VerseActions } from '../../components/VerseActions';
 import { useBiblePassages } from '../../data/bible';
 import { usePacks } from '../../data/PacksProvider';
 import { useTheme } from '../../theme/useTheme';
@@ -196,6 +197,7 @@ export function MomentFeedScreen({ momentId }: MomentFeedScreenProps) {
                   <Text variant="verse.ref" style={{ color: colors.secondary }}>
                     {item.reference} · BSB
                   </Text>
+                  <VerseActions osis={item.osis} translation="BSB" momentId={momentId} />
                 </View>
               </View>
             )}

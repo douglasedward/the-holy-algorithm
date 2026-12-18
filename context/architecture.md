@@ -148,7 +148,13 @@ and records the version in Postgres.
   is reproducible and changes only when the text is deliberately re-pinned, so
   a clone can build the app without running the pipeline.
 - **App `lamp.db` (on the device):**
-  - saves, notes, ritual completions and settings;
+  - `schema_version`: the ordered mobile migration version;
+  - `saved_verses`: OSIS reference, translation, optional moment ID and save
+    timestamp; no verse text is stored;
+  - `verse_notes`: OSIS reference, private note text and update timestamp;
+    note text remains exclusively on the device, is never synced or logged,
+    and is not transmitted to Lamp's server;
+  - later migrations add ritual completions and settings;
   - the cached current pack set.
   The first launch uses a pack set bundled with the binary, so the app works
   offline from install.

@@ -14,6 +14,7 @@ from lamp.embed import EmbedError
 from lamp.ingest import cache_path
 from lamp.pack import PackError, PackFile, PackVersion
 from lamp.sources import HOLY_ALGORITHM, SOURCES
+from lamp.upstream import UpstreamChange, UpstreamResult
 from lamp.validate import Report
 from tests.bible_fixtures import sample_texts
 from tests.validation_fixtures import holy_algorithm_files
@@ -351,6 +352,48 @@ def test_ingest_never_uses_the_network(
 
     assert main(["ingest"], root=tmp_path) == 0
     assert "3 Bible texts" in capsys.readouterr().out
+
+
+CHANGE = UpstreamChange("https://example.com/a.json", "old", "new", Path("a.json"))
+
+
+@pytest.mark.parametrize(
+    ("changes", "failures", "exit_code"),
+    [
+        ((), (), 0),
+        ((CHANGE,), (), 0),
+        ((), ("https://example.com/b.json: down",), 1),
+        ((CHANGE,), ("https://example.com/b.json: down",), 1),
+    ],
+)
+def test_check_upstream_writes_the_issue_and_fails_only_when_it_could_not_check(
+    changes: tuple[UpstreamChange, ...],
+    failures: tuple[str, ...],
+    exit_code: int,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    issue = tmp_path / "out" / "upstream-issue.md"
+    issue.parent.mkdir()
+    issue.write_text("from an earlier run")
+    monkeypatch.setattr(
+        cli, "check_upstream", lambda _sources, _out: UpstreamResult(changes, failures)
+    )
+
+    assert main(["check-upstream"], root=tmp_path) == exit_code
+
+    if changes:
+        assert CHANGE.url in issue.read_text()
+    else:
+        assert not issue.exists()
+    err = capsys.readouterr().err
+    assert all(failure in err for failure in failures)
+
+
+def test_checking_upstream_is_not_a_pipeline_step() -> None:
+    assert "check-upstream" in COMMANDS
+    assert "check-upstream" not in STEPS
 
 
 def test_normalize_without_a_cache_says_to_ingest_first(

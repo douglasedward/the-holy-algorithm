@@ -1,0 +1,42 @@
+name: Upstream sources
+
+on:
+  schedule:
+    - cron: '0 9 * * 1' # Mondays, 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-sources
+
+jobs:
+  check:
+    name: Compare with the pins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2 (no floating major tags)
+        with:
+          working-directory: pipeline
+      - run: uv sync --locked --project pipeline
+      # Green when a source changed; red only when one couldn't be checked.
+      - run: uv run --project pipeline lamp check-upstream
+      # Runs after a failed check too: one source being down must not hide a change in another.
+      - name: Open or update the issue
+        if: ${{ !cancelled() && hashFiles('pipeline/out/upstream-issue.md') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create upstream-change --force \
+            --color d4c5f9 --description "A pinned source changed upstream"
+          number=$(gh issue list --state open --label upstream-change --limit 1 \
+            --json number --jq '.[0].number // empty')
+          if [[ -n "$number" ]]; then
+            gh issue edit "$number" --body-file pipeline/out/upstream-issue.md
+          else
+            gh issue create --title "Upstream Bible sources changed" \
+              --label upstream-change --body-file pipeline/out/upstream-issue.md
+          fi

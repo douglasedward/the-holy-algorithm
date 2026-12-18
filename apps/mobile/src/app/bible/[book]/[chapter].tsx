@@ -116,18 +116,17 @@ export default function ReaderScreen() {
                 {verse.verse} — omitted
               </Text>
             ) : (
-              <Pressable
-                key={verse.osis}
-                accessible
-                accessibilityLabel={`${verse.reference} · ${translation}: ${verse.text}`}
-                accessibilityRole="button"
-                accessibilityState={{ selected: selectedOsis === verse.osis }}
-                onPress={() =>
-                  setSelectedOsis((current) => (current === verse.osis ? null : verse.osis))
-                }
-                style={[styles.verseLine, { marginBottom: space[12] }]}
-              >
-                <View style={[styles.verseRow, { minHeight: space[32] }]}>
+              <View key={verse.osis} style={[styles.verseLine, { marginBottom: space[12] }]}>
+                <Pressable
+                  accessible
+                  accessibilityLabel={`${verse.reference} · ${translation}: ${verse.text}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: selectedOsis === verse.osis }}
+                  onPress={() =>
+                    setSelectedOsis((current) => (current === verse.osis ? null : verse.osis))
+                  }
+                  style={[styles.verseRow, { minHeight: sizes.button.m }]}
+                >
                   <Text
                     variant="caption"
                     style={{
@@ -142,7 +141,7 @@ export default function ReaderScreen() {
                   <Text variant="verse.md" style={styles.verseText}>
                     {verse.text}
                   </Text>
-                </View>
+                </Pressable>
                 {selectedOsis === verse.osis ? (
                   <View
                     style={[
@@ -158,7 +157,7 @@ export default function ReaderScreen() {
                     <VerseActions osis={verse.osis} translation={translation} />
                   </View>
                 ) : null}
-              </Pressable>
+              </View>
             ),
           )}
         </View>

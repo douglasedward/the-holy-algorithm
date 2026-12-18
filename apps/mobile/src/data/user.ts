@@ -3,6 +3,37 @@ import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 
 let userDatabase: SQLiteDatabase | null = null;
+const savedVerseListeners = new Map<string, Set<() => void>>();
+const verseNoteListeners = new Map<string, Set<() => void>>();
+
+function subscribe(
+  listeners: Map<string, Set<() => void>>,
+  osis: string,
+  listener: () => void,
+): () => void {
+  const osisListeners = listeners.get(osis) ?? new Set<() => void>();
+  osisListeners.add(listener);
+  listeners.set(osis, osisListeners);
+
+  return () => {
+    osisListeners.delete(listener);
+    if (osisListeners.size === 0) listeners.delete(osis);
+  };
+}
+
+function notify(listeners: Map<string, Set<() => void>>, osis: string): void {
+  for (const listener of listeners.get(osis) ?? []) {
+    listener();
+  }
+}
+
+export function subscribeToSavedVerse(osis: string, listener: () => void): () => void {
+  return subscribe(savedVerseListeners, osis, listener);
+}
+
+export function subscribeToVerseNote(osis: string, listener: () => void): () => void {
+  return subscribe(verseNoteListeners, osis, listener);
+}
 
 export function getUserDatabase(): SQLiteDatabase {
   if (userDatabase) return userDatabase;
@@ -77,10 +108,12 @@ export function saveVerse(
     momentId,
     Date.now(),
   );
+  notify(savedVerseListeners, osis);
 }
 
 export function removeSavedVerse(db: SQLiteDatabase, osis: string): void {
   db.runSync('DELETE FROM saved_verses WHERE osis = ?', osis);
+  notify(savedVerseListeners, osis);
 }
 
 export function getVerseNote(db: SQLiteDatabase, osis: string): string | null {
@@ -95,6 +128,7 @@ export function setVerseNote(db: SQLiteDatabase, osis: string, note: string): vo
   const trimmed = note.trim();
   if (!trimmed) {
     db.runSync('DELETE FROM verse_notes WHERE osis = ?', osis);
+    notify(verseNoteListeners, osis);
     return;
   }
 
@@ -106,6 +140,7 @@ export function setVerseNote(db: SQLiteDatabase, osis: string, note: string): vo
     trimmed,
     Date.now(),
   );
+  notify(verseNoteListeners, osis);
 }
 
 export function useSavedVerse(
@@ -120,20 +155,22 @@ export function useSavedVerse(
   const [saved, setSaved] = useState(() => getSavedVerse(db, osis) !== null);
 
   useEffect(() => {
-    setSaved(getSavedVerse(db, osis) !== null);
+    const refresh = () => setSaved(getSavedVerse(db, osis) !== null);
+    const unsubscribe = subscribeToSavedVerse(osis, refresh);
+    refresh();
+    return unsubscribe;
   }, [db, osis]);
 
   const toggleSaved = useCallback(() => {
-    if (saved) {
+    const currentlySaved = getSavedVerse(db, osis) !== null;
+    if (currentlySaved) {
       removeSavedVerse(db, osis);
-      setSaved(false);
       return false;
     }
 
     saveVerse(db, osis, translation, momentId);
-    setSaved(true);
     return true;
-  }, [db, momentId, osis, saved, translation]);
+  }, [db, momentId, osis, translation]);
 
   return { saved, toggleSaved };
 }
@@ -146,13 +183,15 @@ export function useVerseNote(osis: string): {
   const [note, setNote] = useState(() => getVerseNote(db, osis));
 
   useEffect(() => {
-    setNote(getVerseNote(db, osis));
+    const refresh = () => setNote(getVerseNote(db, osis));
+    const unsubscribe = subscribeToVerseNote(osis, refresh);
+    refresh();
+    return unsubscribe;
   }, [db, osis]);
 
   const saveNote = useCallback(
     (nextNote: string) => {
       setVerseNote(db, osis, nextNote);
-      setNote(nextNote.trim() ? nextNote.trim() : null);
     },
     [db, osis],
   );

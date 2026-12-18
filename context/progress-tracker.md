@@ -344,6 +344,13 @@ first.
 - **Unit 16 empty-state copy.** Today and feed need a product-approved message
   for the case where no published pack is available. The current unavailable
   and retry messages are provisional.
+- **Unit 16 end-to-end verification.** The app still needs first-install
+  verification with an approved pack bundle and iOS simulator checks in Light
+  and Dark before its full offline behavior is verified.
+- **Notes for retired moment references.** A note keyed to an OSIS range can
+  remain in `lamp.db` after a later moment pack stops surfacing that range.
+  Unit 18 should make stored notes discoverable independently of the current
+  pack, or define another in-app recovery path.
 - **Accuracy Set coverage vs the full BSB edition comparison.** The active eval
   compares all its BSB/KJV rows against normalized pipeline text; 17
   source-gold discrepancies are handled only by `apps/api/eval/errata.json`.

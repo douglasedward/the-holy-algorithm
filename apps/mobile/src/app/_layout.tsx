@@ -42,7 +42,11 @@ export default function RootLayout() {
             <Stack.Screen name="moment/[id]" />
             <Stack.Screen
               name="note/[osis]"
-              options={{ presentation: 'transparentModal', animation: 'fade' }}
+              options={{
+                presentation: 'formSheet',
+                sheetAllowedDetents: 'fitToContents',
+                sheetGrabberVisible: true,
+              }}
             />
           </Stack>
         </PacksProvider>

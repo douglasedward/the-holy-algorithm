@@ -2,6 +2,7 @@ import type { Translation } from '@lamp/shared/schemas';
 import { router } from 'expo-router';
 import { useRef } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { createNoteIntent } from '../data/noteIntent';
 import { useSavedVerse, useVerseNote } from '../data/user';
 import { useTheme } from '../theme/useTheme';
 import { Icon } from './Icon';
@@ -72,11 +73,12 @@ export function VerseActions({ osis, translation, momentId }: VerseActionsProps)
       <Pressable
         accessibilityLabel={note ? 'Edit verse note' : 'Add verse note'}
         accessibilityRole="button"
-        onPress={() =>
+        onPress={() => {
+          const intent = createNoteIntent(osis, translation);
           router.push(
-            `/note/${encodeURIComponent(osis)}?translation=${encodeURIComponent(translation)}` as never,
-          )
-        }
+            `/note/${encodeURIComponent(osis)}?translation=${encodeURIComponent(translation)}&intent=${intent}` as never,
+          );
+        }}
         style={[styles.action, { minHeight: sizes.button.m, minWidth: sizes.button.m }]}
       >
         <View style={[styles.noteIcon, { height: sizes.icon, width: sizes.icon }]}>

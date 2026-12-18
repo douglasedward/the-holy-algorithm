@@ -1,6 +1,14 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { getSavedVerse, getVerseNote, removeSavedVerse, saveVerse, setVerseNote } from '../user';
+import {
+  getSavedVerse,
+  getVerseNote,
+  removeSavedVerse,
+  saveVerse,
+  setVerseNote,
+  subscribeToSavedVerse,
+  subscribeToVerseNote,
+} from '../user';
 
 function createDb() {
   const state = new Map<string, unknown>();
@@ -55,5 +63,25 @@ describe('user verse data', () => {
 
     setVerseNote(db, 'PSA.34.18', '   ');
     expect(getVerseNote(db, 'PSA.34.18')).toBeNull();
+  });
+
+  it('notifies mounted verse actions when save or note state changes', () => {
+    const { db } = createDb();
+    const savedListener = jest.fn();
+    const noteListener = jest.fn();
+    const unsubscribeSaved = subscribeToSavedVerse('PHP.4.6', savedListener);
+    const unsubscribeNote = subscribeToVerseNote('PHP.4.6', noteListener);
+
+    saveVerse(db, 'PHP.4.6', 'BSB');
+    setVerseNote(db, 'PHP.4.6', 'A private note.');
+    expect(savedListener).toHaveBeenCalledTimes(1);
+    expect(noteListener).toHaveBeenCalledTimes(1);
+
+    unsubscribeSaved();
+    unsubscribeNote();
+    removeSavedVerse(db, 'PHP.4.6');
+    setVerseNote(db, 'PHP.4.6', '');
+    expect(savedListener).toHaveBeenCalledTimes(1);
+    expect(noteListener).toHaveBeenCalledTimes(1);
   });
 });

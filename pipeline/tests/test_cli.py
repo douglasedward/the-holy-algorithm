@@ -32,6 +32,12 @@ def test_openai_commands_are_not_pipeline_steps(command: str) -> None:
     assert command not in STEPS
 
 
+def test_checking_bible_db_is_not_a_pipeline_step() -> None:
+    # `all` rebuilds bible.db; the check is for CI, against the committed file.
+    assert "check-bible-db" in COMMANDS
+    assert "check-bible-db" not in STEPS
+
+
 @pytest.mark.parametrize(
     "command", [c for c in COMMANDS if c not in RUNNERS and c not in ARG_RUNNERS]
 )

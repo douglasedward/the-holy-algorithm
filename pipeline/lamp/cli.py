@@ -12,7 +12,7 @@ import psycopg
 from pydantic import ValidationError
 
 from lamp.bible import BibleText, read_bible, write_bible
-from lamp.bible_db import BibleDbError, build_bible_db
+from lamp.bible_db import BibleDbError, build_bible_db, check_bible_db
 from lamp.credits import credit_rows
 from lamp.draft.errors import DraftError
 from lamp.holy_algorithm import DatasetError, HolyAlgorithmData, read_tables
@@ -42,7 +42,8 @@ STEPS: tuple[str, ...] = (
 
 # Commands that run only on purpose. `embed` and `draft` call OpenAI: they cost money and
 # aren't deterministic, so `all` never runs them (decided 2026-12-14).
-COMMANDS: tuple[str, ...] = (*STEPS, "embed", "all", "draft")
+# `check-bible-db` is for CI: it compares the committed file instead of rebuilding it.
+COMMANDS: tuple[str, ...] = (*STEPS, "check-bible-db", "embed", "all", "draft")
 
 HELP: dict[str, str] = {
     "ingest": "Unpack the pinned sources into .cache/, checked.",
@@ -51,6 +52,7 @@ HELP: dict[str, str] = {
     "load": "Load the Bible text and the dataset credits into Postgres.",
     "embed": "Embed every verse into pgvector (calls OpenAI).",
     "build-bible-db": "Build apps/mobile/assets/bible.db.",
+    "check-bible-db": "Check that the committed bible.db holds the normalized text.",
     "pack": "Copy the current published pack version into the app's bundled pack set.",
     "all": "Run the pipeline steps in order (never embed or draft).",
     "draft": "Draft moment lists, verses of the day, notes or context with OpenAI, "
@@ -145,6 +147,13 @@ def run_build_bible_db(root: Path) -> None:
     build_bible_db(rows, path)
     size = path.stat().st_size / 1_000_000
     print(f"build-bible-db: {len(rows.verses)} verses, {size:.1f} MB -> {path}")
+
+
+def run_check_bible_db(root: Path) -> None:
+    rows = bible_rows(read_texts(root))
+    path = bible_db_path(root)
+    check_bible_db(rows, path)
+    print(f"check-bible-db: {len(rows.verses)} verses match {path}")
 
 
 def database_url() -> str:
@@ -367,7 +376,12 @@ IMPLEMENTED: dict[str, Callable[[Path], None]] = {
 }
 
 # Commands with their own runner that aren't steps.
-RUNNERS: dict[str, Callable[[Path], None]] = {**IMPLEMENTED, "all": run_all, "embed": run_embed}
+RUNNERS: dict[str, Callable[[Path], None]] = {
+    **IMPLEMENTED,
+    "check-bible-db": run_check_bible_db,
+    "all": run_all,
+    "embed": run_embed,
+}
 
 # Commands that take arguments of their own.
 ARG_RUNNERS: dict[str, Callable[[Path, argparse.Namespace], None]] = {"draft": run_draft}

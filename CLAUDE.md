@@ -27,7 +27,7 @@ invent behavior.
 - API locally: `pnpm --filter api dev` (port 3000, or `PORT`)
 - Local Postgres: `docker compose up -d` (start Colima first); the databases
   are `lamp`, `lamp_test` (pipeline tests) and `lamp_api_test` (API tests), all
-  `postgresql://lamp:lamp@localhost:5432/…`
+  `postgresql://lamp:lamp@localhost:5434/…`
 - API route tests: set `API_TEST_DATABASE_URL` to the `lamp_api_test` URL
   (they wipe and reload it, and skip without it)
 - Schema: `pnpm --filter @lamp/api db:generate` (after editing

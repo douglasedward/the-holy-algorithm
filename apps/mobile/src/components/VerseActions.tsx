@@ -105,6 +105,22 @@ export function VerseActions({ osis, translation, momentId }: VerseActionsProps)
           Note
         </Text>
       </Pressable>
+
+      <Pressable
+        accessibilityLabel="Share verse"
+        accessibilityRole="button"
+        onPress={() => {
+          router.push(
+            `/share/${encodeURIComponent(osis)}?translation=${encodeURIComponent(translation)}` as never,
+          );
+        }}
+        style={[styles.action, { minHeight: sizes.button.m, minWidth: sizes.button.m }]}
+      >
+        <Icon name="square.and.arrow.up" size={sizes.icon} color={colors.primary} />
+        <Text variant="caption" style={{ color: colors.secondary }}>
+          Share
+        </Text>
+      </Pressable>
     </View>
   );
 }

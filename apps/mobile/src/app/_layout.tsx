@@ -41,6 +41,14 @@ export default function RootLayout() {
             <Stack.Screen name="bible" />
             <Stack.Screen name="moment/[id]" />
             <Stack.Screen
+              name="share/[osis]"
+              options={{
+                presentation: 'formSheet',
+                sheetAllowedDetents: [0.92],
+                sheetGrabberVisible: true,
+              }}
+            />
+            <Stack.Screen
               name="note/[osis]"
               options={{
                 presentation: 'formSheet',

@@ -12,17 +12,18 @@ import psycopg
 from pydantic import ValidationError
 
 from lamp.bible import BibleText, read_bible, write_bible
-from lamp.bible_db import BibleDbError, build_bible_db
+from lamp.bible_db import BibleDbError, build_bible_db, check_bible_db
 from lamp.credits import credit_rows
 from lamp.draft.errors import DraftError
 from lamp.holy_algorithm import DatasetError, HolyAlgorithmData, read_tables
-from lamp.ingest import SourceError, ingest, load_source, read_pinned
+from lamp.ingest import Pinned, SourceError, ingest, load_source, read_pinned
 from lamp.load import LoadError, connect, load
 from lamp.moments import MOMENT_IDS, MOMENTS
 from lamp.normalize import NormalizeError, align, normalize_translation
 from lamp.pack import PackError, current_version, write_bundled_packs
 from lamp.rows import RowsError, bible_rows
 from lamp.sources import HOLY_ALGORITHM, SOURCES
+from lamp.upstream import UpstreamError, check_upstream, issue_body
 from lamp.validate import ValidateError, validate, write_outputs
 from lamp.verse_index import VerseIndex
 
@@ -42,15 +43,20 @@ STEPS: tuple[str, ...] = (
 
 # Commands that run only on purpose. `embed` and `draft` call OpenAI: they cost money and
 # aren't deterministic, so `all` never runs them (decided 2026-12-14).
-COMMANDS: tuple[str, ...] = (*STEPS, "embed", "all", "draft")
+# `check-bible-db` is for CI: it compares the committed file instead of rebuilding it.
+# `check-upstream` is for the weekly workflow: it's the only command that contacts helloao
+# and Zenodo.
+COMMANDS: tuple[str, ...] = (*STEPS, "check-bible-db", "check-upstream", "embed", "all", "draft")
 
 HELP: dict[str, str] = {
-    "ingest": "Fetch the pinned Bible texts and Holy Algorithm tables into .cache/, checked.",
+    "ingest": "Unpack the pinned sources into .cache/, checked.",
     "normalize": "Normalize the cached texts to OSIS-keyed verses in out/bible/.",
     "validate": "Resolve every Holy Algorithm reference against the text; write out/report.json.",
     "load": "Load the Bible text and the dataset credits into Postgres.",
     "embed": "Embed every verse into pgvector (calls OpenAI).",
     "build-bible-db": "Build apps/mobile/assets/bible.db.",
+    "check-bible-db": "Check that the committed bible.db holds the normalized text.",
+    "check-upstream": "Check whether helloao or Zenodo changed a pinned source.",
     "pack": "Copy the current published pack version into the app's bundled pack set.",
     "all": "Run the pipeline steps in order (never embed or draft).",
     "draft": "Draft moment lists, verses of the day, notes or context with OpenAI, "
@@ -59,10 +65,15 @@ HELP: dict[str, str] = {
 }
 
 
+def sources_dir(root: Path) -> Path:
+    """The committed upstream files the pins describe: pipeline/sources/."""
+    return root / "sources"
+
+
 def run_ingest(root: Path) -> None:
-    ingest(SOURCES, root / ".cache")
+    ingest(SOURCES, root / ".cache", sources_dir(root))
     print(f"ingest: {len(SOURCES)} Bible texts cached and verified.")
-    ingest(HOLY_ALGORITHM.files, root / ".cache")
+    ingest(HOLY_ALGORITHM.files, root / ".cache", sources_dir(root))
     print(f"ingest: {len(HOLY_ALGORITHM.files)} Holy Algorithm tables cached and verified.")
 
 
@@ -140,6 +151,30 @@ def run_build_bible_db(root: Path) -> None:
     build_bible_db(rows, path)
     size = path.stat().st_size / 1_000_000
     print(f"build-bible-db: {len(rows.verses)} verses, {size:.1f} MB -> {path}")
+
+
+def run_check_bible_db(root: Path) -> None:
+    rows = bible_rows(read_texts(root))
+    path = bible_db_path(root)
+    check_bible_db(rows, path)
+    print(f"check-bible-db: {len(rows.verses)} verses match {path}")
+
+
+def run_check_upstream(root: Path) -> None:
+    sources: list[Pinned] = [*SOURCES, *HOLY_ALGORITHM.files]
+    result = check_upstream(sources, root / ".cache" / "upstream")
+    for change in result.changes:
+        print(f"check-upstream: {change.url} changed -> {change.saved}")
+    # The workflow opens an issue from this file, so write it even when a check failed.
+    issue = root / "out" / "upstream-issue.md"
+    if result.changes:
+        issue.parent.mkdir(parents=True, exist_ok=True)
+        issue.write_text(issue_body(result.changes), encoding="utf-8")
+    else:
+        issue.unlink(missing_ok=True)
+    if result.failures:
+        raise UpstreamError("couldn't check " + "; ".join(result.failures))
+    print(f"check-upstream: {len(sources)} sources checked, {len(result.changes)} changed.")
 
 
 def database_url() -> str:
@@ -362,7 +397,13 @@ IMPLEMENTED: dict[str, Callable[[Path], None]] = {
 }
 
 # Commands with their own runner that aren't steps.
-RUNNERS: dict[str, Callable[[Path], None]] = {**IMPLEMENTED, "all": run_all, "embed": run_embed}
+RUNNERS: dict[str, Callable[[Path], None]] = {
+    **IMPLEMENTED,
+    "check-bible-db": run_check_bible_db,
+    "check-upstream": run_check_upstream,
+    "all": run_all,
+    "embed": run_embed,
+}
 
 # Commands that take arguments of their own.
 ARG_RUNNERS: dict[str, Callable[[Path, argparse.Namespace], None]] = {"draft": run_draft}
@@ -405,6 +446,7 @@ def main(argv: Sequence[str] | None = None, *, root: Path = PIPELINE_DIR) -> int
         DraftError,
         PackError,
         StepError,
+        UpstreamError,
     ) as error:
         print(f"lamp {args.command}: {error}", file=sys.stderr)
         return 1

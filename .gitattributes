@@ -3,3 +3,7 @@ pipeline/tests/fixtures/holy_algorithm/*.csv -text
 
 # The app's bundled Bible, built by `lamp build-bible-db`: a binary, never diffed or merged.
 apps/mobile/assets/bible.db binary
+
+# The pinned upstream sources: exact bytes, never converted or diffed.
+pipeline/sources/**/*.gz binary
+pipeline/sources/**/*.csv -text

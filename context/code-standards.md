@@ -72,8 +72,10 @@
   - exception: `lamp draft` and `lamp embed` call OpenAI, so they are intentionally
     non-deterministic and may produce different reports and model choices for the
     same inputs; `lamp all` never runs them;
-  - downloads are cached under `pipeline/.cache/` (gitignored), pinned by
-    the SHA-256 checksums recorded in `pipeline/lamp/sources.py`;
+  - the upstream files are committed under `pipeline/sources/` and pinned by
+    the SHA-256 checksums recorded in `pipeline/lamp/sources.py`. `lamp ingest`
+    unpacks them into `pipeline/.cache/` (gitignored) and never uses the
+    network;
   - upstream records are parsed with strict pydantic models (unknown fields
     and block types fail), so a format change can't leak into verse text.
 - Tests never hit the network. Upstream input for tests comes from the pinned
@@ -88,6 +90,12 @@
   run them in order. `all` skips a step that isn't built yet and says so.
   `pack` copies the current published pack version into the app's bundled
   set; it never builds or uploads packs (the API's publish service does).
+- Two checks are never part of `all` (decided 2026-12-18):
+  - `uv run lamp check-bible-db` compares the committed `bible.db` with the
+    normalized text, row by row. CI runs it.
+  - `uv run lamp check-upstream` compares helloao and Zenodo with the pins. It
+    is the only command that contacts them, and only the weekly workflow runs
+    it automatically. Pull request checks never do.
 - Two commands call OpenAI and are never part of `all` (decided 2026-12-14):
   they cost money and aren't deterministic, so they run only on purpose.
   - `uv run lamp embed` embeds every verse into pgvector.
@@ -240,9 +248,8 @@
   - matching quality report: labeled sample texts with expected moments;
     reported, not blocking, using the zero-budget keyword fallback in CI.
   - CI requires `API_TEST_DATABASE_URL`; the runner refuses `DATABASE_URL`
-    fallback, removes `OPENAI_API_KEY` and sets `AI_DAILY_BUDGET_USD=0`. It
-    defers until all reviewed
-    fixtures and `eval-manifest.json` are present.
+    fallback, removes `OPENAI_API_KEY` and sets `AI_DAILY_BUDGET_USD=0`.
+    A missing fixture fails the run.
 - **Mobile (jest-expo + React Native Testing Library):**
   - pure logic: the `verse.xl` / `verse.lg` choice at 120 characters, the crisis
     keyword fallback, the days-this-month count, pack validation;

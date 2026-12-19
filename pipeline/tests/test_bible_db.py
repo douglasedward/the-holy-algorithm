@@ -1,10 +1,11 @@
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
 
 from lamp.bible import Chapter
-from lamp.bible_db import SCHEMA_VERSION, BibleDbError, build_bible_db
+from lamp.bible_db import SCHEMA_VERSION, BibleDbError, build_bible_db, check_bible_db
 from lamp.rows import TABLES, BibleRows, bible_rows
 from tests.bible_fixtures import sample_texts
 
@@ -111,3 +112,58 @@ def test_a_failed_build_keeps_the_old_file(rows: BibleRows, tmp_path: Path) -> N
         build_bible_db(broken, path)
     assert path.read_bytes() == before
     assert sorted(p.name for p in tmp_path.iterdir()) == ["bible.db"]
+
+
+def test_check_accepts_the_database_it_built(rows: BibleRows, tmp_path: Path) -> None:
+    path = tmp_path / "bible.db"
+    build_bible_db(rows, path)
+    before = path.read_bytes()
+
+    check_bible_db(rows, path)
+
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (
+            "UPDATE verses SET text = text || 'x' "
+            "WHERE translation_id = 'BSB' AND osis = 'PHP.4.6'",
+            r"verses.*PHP\.4\.6",
+        ),
+        (
+            "DELETE FROM verses WHERE translation_id = 'KJV' AND osis = 'PHP.4.7'",
+            r"verses.*PHP\.4\.7",
+        ),
+        ("UPDATE translations SET source_sha256 = 'old' WHERE id = 'WEB'", "translations.*WEB"),
+        ("PRAGMA user_version = 99", "schema version 99"),
+    ],
+)
+def test_check_names_what_differs(
+    rows: BibleRows, tmp_path: Path, change: str, message: str
+) -> None:
+    path = tmp_path / "bible.db"
+    build_bible_db(rows, path)
+    with closing(sqlite3.connect(path)) as con, con:
+        con.execute(change)
+
+    with pytest.raises(BibleDbError, match=message):
+        check_bible_db(rows, path)
+
+
+def test_check_reports_a_missing_file_without_creating_it(rows: BibleRows, tmp_path: Path) -> None:
+    path = tmp_path / "bible.db"
+
+    with pytest.raises(BibleDbError, match=r"bible\.db"):
+        check_bible_db(rows, path)
+
+    assert not path.exists()
+
+
+def test_check_reports_a_file_that_is_not_a_database(rows: BibleRows, tmp_path: Path) -> None:
+    path = tmp_path / "bible.db"
+    path.write_bytes(b"not a database" * 100)
+
+    with pytest.raises(BibleDbError, match=r"bible\.db"):
+        check_bible_db(rows, path)

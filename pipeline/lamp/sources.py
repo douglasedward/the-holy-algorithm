@@ -1,9 +1,9 @@
 """The upstream sources: one pinned helloao file per translation, and the Holy Algorithm data.
 
-Each file is pinned by the SHA-256 of its bytes, so a run is byte-reproducible and an
-upstream change fails `lamp ingest` instead of slipping in. helloao's own `sha256` field in
-available_translations.json is not the hash of complete.json, so we record our own. To take
-an upstream update, review the new file, then update the pin here.
+Each file is pinned by the SHA-256 of its (uncompressed) bytes and committed under
+pipeline/sources/, so a run is byte-reproducible and never depends on upstream. helloao's
+own `sha256` field in available_translations.json is not the hash of complete.json, so we
+record our own. To take an upstream update, follow pipeline/sources/README.md.
 """
 
 from dataclasses import dataclass

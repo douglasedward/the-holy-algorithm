@@ -10,13 +10,18 @@ run never leaves a half-written Bible. The same rows built with the same SQLite 
 give the same bytes: the inserts run in a fixed order, nothing time-dependent is stored,
 and the file is vacuumed. (SQLite records its library version in the file header, so a
 different SQLite release can change the bytes, not the content.)
+
+`lamp check-bible-db` proves that the committed file holds the pipeline's rows. It
+compares the content, not the bytes, for that reason.
 """
 
 import os
 import sqlite3
+from collections.abc import Iterable
+from contextlib import closing
 from pathlib import Path
 
-from lamp.rows import TABLES, BibleRows, values
+from lamp.rows import TABLES, BibleRows, Table, values
 
 SCHEMA_VERSION = 1
 
@@ -106,3 +111,52 @@ def build_bible_db(rows: BibleRows, path: Path) -> None:
         raise BibleDbError(f"SQLite: {error}") from error
     con.close()
     os.replace(partial, path)
+
+
+# How many differing rows an error names, per table.
+SHOWN_DIFFERENCES = 5
+
+
+def _label(table: Table, row: tuple[object, ...]) -> str:
+    """A row's name in an error: `BSB PHP.4.6` for text, else its primary key."""
+    data = dict(zip(table.columns, row, strict=True))
+    columns = ("translation_id", "osis") if "osis" in data else table.key
+    return " ".join(str(data[c]) for c in columns)
+
+
+def _difference(table: Table, found: Iterable[tuple[object, ...]], rows: BibleRows) -> str | None:
+    expected = {values(table, row) for row in rows.table(table.name)}
+    labels = sorted({_label(table, row) for row in expected ^ set(found)})
+    if not labels:
+        return None
+    more = ", ..." if len(labels) > SHOWN_DIFFERENCES else ""
+    return f"{table.name}: {len(labels)} differ ({', '.join(labels[:SHOWN_DIFFERENCES])}{more})"
+
+
+def check_bible_db(rows: BibleRows, path: Path) -> None:
+    """Fail unless the file holds exactly these rows. It is opened read-only."""
+    try:
+        with closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)) as con:
+            (version,) = con.execute("PRAGMA user_version").fetchone()
+            if version != SCHEMA_VERSION:
+                raise BibleDbError(
+                    f"{path} has schema version {version}, the pipeline writes {SCHEMA_VERSION}"
+                )
+            differences = [
+                difference
+                for table in TABLES
+                if (
+                    difference := _difference(
+                        table,
+                        con.execute(f"SELECT {', '.join(table.columns)} FROM {table.name}"),
+                        rows,
+                    )
+                )
+            ]
+    except sqlite3.Error as error:
+        raise BibleDbError(f"{path}: SQLite: {error}") from error
+    if differences:
+        raise BibleDbError(
+            f"{path} doesn't match the pipeline output: {'; '.join(differences)}. "
+            "If the text should change, run `uv run lamp build-bible-db` and commit the result."
+        )

@@ -54,39 +54,6 @@ jobs:
           pnpm --filter @lamp/api db:generate
           git status --porcelain -- apps/api/src/db/migrations | (! grep .) \
             || { echo "schema.ts changed without a migration: run pnpm --filter @lamp/api db:generate"; exit 1; }
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          working-directory: pipeline
-      - name: Run evaluation gate when reviewed fixtures are present
-        run: |
-          required=(
-            apps/api/eval/errata.json
-            apps/api/eval/quote_verse.jsonl
-            apps/api/eval/locate_verse.jsonl
-            apps/api/eval/nonexistent_reference.jsonl
-            apps/api/eval/not_in_bible.jsonl
-            apps/api/eval/misread_verses.jsonl
-            apps/api/eval/crisis.jsonl
-            apps/api/eval/matching-quality.jsonl
-            apps/api/eval/eval-manifest.json
-          )
-          missing=()
-          for fixture in "${required[@]}"; do
-            if [[ ! -f "$fixture" ]]; then
-              missing+=("$fixture")
-            fi
-          done
-          if (( ${#missing[@]} > 0 )); then
-            echo "::notice::Eval gate deferred; required reviewed fixtures are missing: ${missing[*]}"
-            exit 0
-          fi
-
-          uv sync --locked --project pipeline
-          uv run --project pipeline lamp ingest
-          uv run --project pipeline lamp normalize
-          uv run --project pipeline lamp validate
-          DATABASE_URL="${API_TEST_DATABASE_URL}" uv run --project pipeline lamp load
-          pnpm --filter @lamp/api eval
 
   pipeline:
     name: Pipeline (ruff, mypy, pytest)
@@ -121,3 +88,46 @@ jobs:
       - run: uv run ruff check
       - run: uv run mypy
       - run: uv run pytest
+
+  evals:
+    name: Evals (accuracy, crisis recall)
+    runs-on: ubuntu-latest
+    # The same image as docker-compose.yml. The text is built from pipeline/sources/, so
+    # this job never contacts helloao or Zenodo.
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_USER: lamp
+          POSTGRES_PASSWORD: lamp
+          POSTGRES_DB: lamp_eval
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lamp -d lamp_eval"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgresql://lamp:lamp@localhost:5432/lamp_eval
+      API_TEST_DATABASE_URL: postgresql://lamp:lamp@localhost:5432/lamp_eval
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2 (no floating major tags)
+        with:
+          working-directory: pipeline
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --locked --project pipeline
+      - run: pnpm --filter @lamp/api db:migrate
+      - run: uv run --project pipeline lamp ingest
+      - run: uv run --project pipeline lamp normalize
+      - run: uv run --project pipeline lamp validate
+      # The Bible the app ships is the one the pipeline builds.
+      - run: uv run --project pipeline lamp check-bible-db
+      - run: uv run --project pipeline lamp load
+      - run: pnpm --filter @lamp/api eval

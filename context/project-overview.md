@@ -165,8 +165,8 @@ runtime fetches from GitHub or third-party Bible APIs.
   - Save, with an amber glow;
   - Note, in a sheet;
   - Share as image, in three styles (Paper, Night, Amber);
-  - Context: the passage with the selection highlighted, "About this passage",
-    "Did you know?", related verses, and an "AI-assisted · Reviewed · Sources"
+  - Context: the whole chapter, opened at the highlighted selection, then
+    "About this passage", "Did you know?", related verses, and an "AI-assisted · Reviewed · Sources"
     tag that opens a sources sheet.
 - **Daily ritual:** Read, Reflect (an optional private thought), Pray, then Done
   ("You showed up today." and "12 days this month"). No confetti, no streak.

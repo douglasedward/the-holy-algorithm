@@ -1,8 +1,12 @@
 import {
+  type ContextPack,
+  ContextPack as ContextPackSchema,
   type MomentsPack,
   MomentsPack as MomentsPackSchema,
   type NotesPack,
   NotesPack as NotesPackSchema,
+  type SourcesPack,
+  SourcesPack as SourcesPackSchema,
   type VotdPack,
   VotdPack as VotdPackSchema,
 } from '@lamp/shared/schemas';
@@ -14,6 +18,8 @@ type CachedPacks = {
   moments: MomentsPack | null;
   votd: VotdPack | null;
   notes: NotesPack | null;
+  context: ContextPack | null;
+  sources: SourcesPack | null;
 };
 
 type PacksContextValue = {
@@ -23,20 +29,30 @@ type PacksContextValue = {
   refresh: () => Promise<void>;
 };
 
-const emptyPacks: CachedPacks = { moments: null, votd: null, notes: null };
+const emptyPacks: CachedPacks = {
+  moments: null,
+  votd: null,
+  notes: null,
+  context: null,
+  sources: null,
+};
 const PacksContext = createContext<PacksContextValue | null>(null);
 
 async function readPacks(): Promise<CachedPacks> {
-  const [moments, votd, notes] = await Promise.all([
+  const [moments, votd, notes, context, sources] = await Promise.all([
     readCachedPack('moments'),
     readCachedPack('votd'),
     readCachedPack('notes'),
+    readCachedPack('context'),
+    readCachedPack('sources'),
   ]);
 
   return {
     moments: moments === null ? null : MomentsPackSchema.parse(moments),
     votd: votd === null ? null : VotdPackSchema.parse(votd),
     notes: notes === null ? null : NotesPackSchema.parse(notes),
+    context: context === null ? null : ContextPackSchema.parse(context),
+    sources: sources === null ? null : SourcesPackSchema.parse(sources),
   };
 }
 

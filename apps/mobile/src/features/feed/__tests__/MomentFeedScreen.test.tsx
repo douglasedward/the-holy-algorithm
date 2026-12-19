@@ -33,6 +33,7 @@ jest.mock('../../../data/PacksProvider', () => ({
         notes: [{ osis: 'PSA.34.18', note: 'A reviewed note for new readers.' }],
       },
       votd: null,
+      context: null,
     },
     loading: false,
     syncStatus: { status: 'unchanged', version: 1 },

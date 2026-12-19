@@ -8,11 +8,11 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 20: Context.
+- Unit 21: Daily ritual.
 
 ## In Progress
 
-- Unit 20: Context.
+- Unit 21: Daily ritual. Not started.
 
 ## Completed
 
@@ -201,6 +201,15 @@ Update this file after every meaningful implementation change.
   - the sheet previews Paper, Night and Amber image styles, then captures and
     shares the verse through iOS sharing;
   - focused share tests and the full mobile Jest suite pass.
+- Unit 20, Context (2026-12-19):
+  - the Context action in the feed and the reader, hidden when no reviewed
+    context covers the verse;
+  - T-08: the whole chapter opened at the highlighted selection, the reviewed
+    notes, and related verses that open the reader;
+  - T-09: the Sources sheet, with approved copy that says the notes are
+    AI-drafted, reviewed and cite no outside sources;
+  - `PacksProvider` also reads the `context` and `sources` packs.
+  See `docs/superpowers/specs/2026-12-19-mobile-context-design.md`.
 - WEB source re-pin (2026-12-17): reviewed the updated helloao `ENGWEBP` file;
   48 normalized verse records changed with no key or omitted-verse changes.
   The new SHA-256 is pinned, all references validate, and `bible.db` was
@@ -334,7 +343,7 @@ first.
 17. **User data and verse actions.** Done (2026-12-18).
 18. **Saved tab.** Done (2026-12-18). S-01, S-02, S-03.
 19. **Share.** Done (2026-12-18). The T-07 share sheet (Paper, Night, Amber).
-20. **Context.** In progress. T-08 Context and the T-09 Sources sheet, from the
+20. **Context.** Done (2026-12-19); see Completed. T-08 Context and the T-09 Sources sheet, from the
     context pack.
 21. **Daily ritual.** R-01 to R-04, with the days-this-month count.
 22. **Home screen widget.**
@@ -361,6 +370,13 @@ first.
 - **Unit 18 Saved empty-state copy.** The Saved tab currently uses provisional copy
   for "No saved verses" and "No notes yet". Replace it with user-approved copy
   before publication.
+- **Unit 20 end-to-end verification.** Context still needs a simulator or
+  iPhone check in Light and Dark, with a synced pack that has approved context:
+  the opening position, the highlight, the Sources sheet height and the four
+  verse actions at large text sizes.
+- **Unit 20 unavailable copy.** A link to a verse with no context shows the
+  provisional "Context isn't available for this verse." The app's own buttons
+  never lead there. Replace it with user-approved copy before publication.
 - **Unit 15 bundled pack set.** No approved pack bundle is present in
   `apps/mobile/assets/packs/` yet. Unit 15's cached sync is implemented, but
   the first-install fallback must be supplied from an approved published pack
@@ -399,6 +415,11 @@ first.
   truthfully. Decide in unit 9.
 
 ## Architecture Decisions
+
+- **Context, decided 2026-12-19 (unit 20):** the Context screen shows the whole
+  chapter, not a window around the verse or reviewed passage bounds, so it needs
+  no pack change. The Sources sheet says plainly that the notes cite no outside
+  sources, because they are drafted from the verse text alone.
 
 - **CI scope, decided 2026-12-18 (see
   `docs/superpowers/specs/2026-12-18-ci-scope-design.md`):**

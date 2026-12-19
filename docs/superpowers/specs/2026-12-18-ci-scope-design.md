@@ -1,6 +1,10 @@
 # CI scope: design
 
-Date: 2026-12-18. Status: waiting for approval.
+Date: 2026-12-18. Status: approved and built.
+
+**Changed on 2026-12-19:** the checks stay advisory. Goal 3 and "Blocking merges
+and deploys" below were not adopted: there is no ruleset on `main` and no Vercel
+Deployment Checks.
 
 ## Why
 

@@ -79,7 +79,7 @@ and records the version in Postgres.
 | Widget | `@bacons/apple-targets`, SwiftUI + WidgetKit, an App Group | Medium home screen widget: verse of the day and ritual state |
 | Shared code | `packages/shared` (TypeScript), with a Python twin in `pipeline/lamp/refs.py` | OSIS reference parsing and formatting, zod schemas, domain types |
 | Testing | Vitest (API, shared), jest-expo + React Native Testing Library (mobile), pytest (pipeline), evals in CI (accuracy and crisis recall gates, matching report) | |
-| CI | GitHub Actions | Three checks per pull request, none of which contacts an upstream source: TypeScript (`turbo` typecheck/lint/test, the API build, the migration check), Pipeline (ruff, mypy, pytest) and Evals (the pipeline from `pipeline/sources/` on an empty database, `lamp check-bible-db`, the accuracy and crisis gates). Merges and production deploys wait for all three. A weekly workflow runs `lamp check-upstream` and opens an issue when a pinned source changed |
+| CI | GitHub Actions | Three checks per pull request, none of which contacts an upstream source: TypeScript (`turbo` typecheck/lint/test, the API build, the migration check), Pipeline (ruff, mypy, pytest) and Evals (the pipeline from `pipeline/sources/` on an empty database, `lamp check-bible-db`, the accuracy and crisis gates). The checks are advisory (decided 2026-12-19): a red one doesn't stop a merge or a Vercel deploy. A weekly workflow runs `lamp check-upstream` and opens an issue when a pinned source changed |
 
 ## System Boundaries
 

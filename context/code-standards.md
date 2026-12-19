@@ -238,15 +238,16 @@
   - accuracy gate: the Holy Algorithm Bible Accuracy Set against the API and
     MCP tools; it validates exact source row counts, normalized quote and
     misread text, nonexistent references, lookup accuracy and saying
-    verification. It blocks deploys on any misquote or invented reference.
+    verification. Any misquote or invented reference fails CI.
     ASV rows are reported and skipped because Lamp supports BSB, KJV and WEB.
     Imported originals stay unchanged; separately approved corrections live in
     `apps/api/eval/errata.json`.
   - crisis recall gate: crisis phrasings that must always set `crisis: true`
-    (the shared keyword fallback with fake AI calls); blocks deploys on any
-    miss;
+    (the shared keyword fallback with fake AI calls); any miss fails CI;
   - matching quality report: labeled sample texts with expected moments;
-    reported, not blocking, using the zero-budget keyword fallback in CI.
+    reported, never failing CI, using the zero-budget keyword fallback.
+  - CI is advisory: a red check doesn't stop a merge or a deploy, so look at the
+    checks before merging.
   - CI requires `API_TEST_DATABASE_URL`; the runner refuses `DATABASE_URL`
     fallback, removes `OPENAI_API_KEY` and sets `AI_DAILY_BUDGET_USD=0`.
     A missing fixture fails the run.

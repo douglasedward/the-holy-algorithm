@@ -115,13 +115,16 @@ runtime fetches from GitHub or third-party Bible APIs.
   `lookup_reference` and `check_saying`. They return exact text plus an OSIS ID
   and the translation.
 - **Evals in CI:**
-  - accuracy gate: Holy Algorithm's Bible Accuracy Set against the MCP/API. A
-    deploy fails if any verse is misquoted, any reference is invented, or any
+  - accuracy gate: Holy Algorithm's Bible Accuracy Set against the MCP/API. CI
+    fails if any verse is misquoted, any reference is invented, or any
     saying is misattributed;
   - crisis recall gate: a set of crisis phrasings that must always set
-    `crisis: true`. A miss fails the deploy;
+    `crisis: true`. A miss fails CI;
   - matching quality report: a labeled set of sample texts with their
-    expected moments, reported on every run but not blocking.
+    expected moments, reported on every run; it never fails CI.
+
+  The checks are advisory (decided 2026-12-19): a failure is visible on the
+  pull request but doesn't stop a merge or a deploy.
 - **Admin tool:** a few server-rendered pages behind a single admin login.
   - Review drafts and edit, approve or reject them, one at a time or in bulk
     by group (for example, all Anxious notes) after a spot-check.

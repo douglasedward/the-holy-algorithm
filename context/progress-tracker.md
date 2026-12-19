@@ -134,13 +134,12 @@ Update this file after every meaningful implementation change.
     recorded in `apps/api/eval/README.md`;
   - 17 separate comparison errata correct source-gold differences against
     pipeline output without changing the imported rows;
-  - CI's blocking gate is active and runs `pnpm --filter @lamp/api eval`;
+  - CI's eval gate is active and runs `pnpm --filter @lamp/api eval`;
   - ASV quote rows are skipped and reported because Lamp supports BSB, KJV and
     WEB only;
   - Psalm superscriptions and inferred-source spacing are handled by a
     separate `errata.json`; imported originals remain unchanged;
-  - the crisis recall gate blocks deploys, and matching quality is a
-    non-blocking report;
+  - a crisis recall miss fails CI, and matching quality is only reported;
   - unit tests cover normalized exact matching, errata, complete fixture
     counts, offline database pinning, crisis recall and the matching report.
   - Verified: 200 supported quote rows passed (100 ASV rows skipped), all
@@ -216,8 +215,7 @@ Update this file after every meaningful implementation change.
     text;
   - `lamp check-upstream` and a weekly workflow report upstream changes in a
     GitHub issue.
-  Still to do after the merge: require the three checks on `main`, and add them
-  as Vercel Deployment Checks (the user).
+  The checks stay advisory; see Architecture Decisions.
   See the CI row in `architecture.md`.
 
 ## Next Up
@@ -408,20 +406,22 @@ first.
     its checks never contact helloao or Zenodo;
   - the pinned source files are committed, compressed. Running the evals from
     `bible.db` and keeping the files in a GitHub Release were considered;
-  - a red check blocks both the merge and the production deploy;
+  - the checks are advisory (decided 2026-12-19, replacing the design's
+    blocking merges and deploys): there is no GitHub ruleset on `main` and no
+    Vercel Deployment Checks, so a red check is a signal to look before merging;
   - upstream changes are reported weekly and reviewed as their own unit.
 
 - **Evals in CI, decided 2026-12-16 (unit 11):**
-  - the gate always blocks, and a missing fixture or `eval-manifest.json` fails
-    it (2026-12-18; until then CI skipped the gate with a notice);
+  - a failed gate fails CI, and so does a missing fixture or
+    `eval-manifest.json` (2026-12-18; until then CI skipped the gate with a notice);
   - ASV quote rows are intentionally skipped and reported, because Lamp ingests
     only BSB, KJV and WEB;
   - imported Accuracy Set originals are immutable; comparison-only corrections
     live in the separate `errata.json` fixture;
   - quote and misread comparisons normalize Unicode, case and punctuation
     boundaries, while saying verification checks exact normalized phrases;
-  - crisis recall uses the shared offline keyword fallback and blocks deploys;
-    matching quality is reported without blocking.
+  - crisis recall uses the shared offline keyword fallback, and a miss fails CI;
+    matching quality is only reported.
 
 - **Moments content and packs, decided 2026-12-15 (unit 7; see "Moments
   Content and Packs" in `architecture.md`):**
@@ -584,7 +584,7 @@ first.
   - The AI budget gets a hard cutoff with a keyword fallback.
   - No bot protection. Browser tools like BotID and Turnstile don't fit a native
     app or MCP callers, and App Attest would store per-install keys.
-  - The crisis recall gate blocks deploys; the matching quality report doesn't.
+  - A crisis recall miss fails CI; the matching quality report doesn't.
   - The admin tool gets bulk approve, a pack diff, rollback and an audit log.
     All editorial content stays gated.
 - **Metrics: server-side daily aggregate counters only.** No app analytics SDK,

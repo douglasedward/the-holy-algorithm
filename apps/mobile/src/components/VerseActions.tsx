@@ -1,8 +1,10 @@
 import type { Translation } from '@lamp/shared/schemas';
 import { router } from 'expo-router';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { findContextEntry } from '../data/context';
 import { createNoteIntent } from '../data/noteIntent';
+import { usePacks } from '../data/PacksProvider';
 import { useSavedVerse, useVerseNote } from '../data/user';
 import { useTheme } from '../theme/useTheme';
 import { Icon } from './Icon';
@@ -18,6 +20,8 @@ export function VerseActions({ osis, translation, momentId }: VerseActionsProps)
   const { colors, sizes, space } = useTheme();
   const { saved, toggleSaved } = useSavedVerse(osis, translation, momentId);
   const { note } = useVerseNote(osis);
+  const { context } = usePacks().packs;
+  const hasContext = useMemo(() => findContextEntry(context, osis) !== null, [context, osis]);
   const glow = useRef(new Animated.Value(0)).current;
 
   const handleSave = () => {
@@ -121,6 +125,24 @@ export function VerseActions({ osis, translation, momentId }: VerseActionsProps)
           Share
         </Text>
       </Pressable>
+
+      {hasContext ? (
+        <Pressable
+          accessibilityLabel="Open context"
+          accessibilityRole="button"
+          onPress={() => {
+            router.push(
+              `/context/${encodeURIComponent(osis)}?translation=${encodeURIComponent(translation)}` as never,
+            );
+          }}
+          style={[styles.action, { minHeight: sizes.button.m, minWidth: sizes.button.m }]}
+        >
+          <Icon name="text.book.closed" size={sizes.icon} color={colors.primary} />
+          <Text variant="caption" style={{ color: colors.secondary }}>
+            Context
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

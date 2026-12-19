@@ -137,6 +137,21 @@ export function getChapter(
   };
 }
 
+/** Every chapter a reference touches, whole and in order. */
+export function getChapters(
+  db: SQLiteDatabase,
+  translation: Translation,
+  osis: string,
+): BibleChapter[] {
+  const ref = parseOsis(osis);
+  const chapters: BibleChapter[] = [];
+  for (let number = ref.start.chapter; number <= ref.end.chapter; number += 1) {
+    const chapter = getChapter(db, translation, ref.book, number);
+    if (chapter) chapters.push(chapter);
+  }
+  return chapters;
+}
+
 export function getPassage(
   db: SQLiteDatabase,
   translation: Translation,
@@ -197,6 +212,11 @@ export function useBibleChapter(
     () => getChapter(db, translation, bookId, chapterNumber),
     [db, translation, bookId, chapterNumber],
   );
+}
+
+export function useBibleChapters(translation: Translation, osis: string | null): BibleChapter[] {
+  const db = useSQLiteContext();
+  return useMemo(() => (osis ? getChapters(db, translation, osis) : []), [db, translation, osis]);
 }
 
 export function useBiblePassage(

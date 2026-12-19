@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { getSampleBibleChapter, getSampleBibleVerse } from '../../testing/bibleFixture';
-import { getChapter, getPassage, listBooks } from '../bible';
+import { getChapter, getChapters, getPassage, listBooks } from '../bible';
 
 describe('Bible data', () => {
   it('filters and lists books within a testament', () => {
@@ -138,5 +138,24 @@ describe('Bible data', () => {
 
     expect(() => getPassage(db, 'BSB', 'PHP.4')).toThrow('Expected a verse or verse range');
     expect(db.getAllSync).not.toHaveBeenCalled();
+  });
+
+  it('reads every chapter a reference touches', () => {
+    const db = {
+      getFirstSync: jest.fn(
+        (_sql: string, _translation: string, book: string, chapter: number) => ({
+          osis: `${book}.${chapter}`,
+          book_id: book,
+          chapter,
+          verse_count: 0,
+          superscription: null,
+        }),
+      ),
+      getAllSync: jest.fn(() => []),
+    } as unknown as SQLiteDatabase;
+    const read = (osis: string) => getChapters(db, 'BSB', osis).map((chapter) => chapter.osis);
+
+    expect(read('PSA.34.18')).toEqual(['PSA.34']);
+    expect(read('PSA.34.22-PSA.35.1')).toEqual(['PSA.34', 'PSA.35']);
   });
 });

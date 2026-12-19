@@ -31,6 +31,14 @@ describe('PacksProvider', () => {
     await render(<PacksProvider>{null}</PacksProvider>);
 
     await waitFor(() => expect(syncPacks).toHaveBeenCalledTimes(1));
-    expect(calls.slice(0, 5)).toEqual(['recover', 'read', 'read', 'read', 'sync']);
+    expect(calls.indexOf('recover')).toBe(0);
+    expect(calls.indexOf('sync')).toBe(6);
+    expect(jest.mocked(readCachedPack).mock.calls.slice(0, 5).flat()).toEqual([
+      'moments',
+      'votd',
+      'notes',
+      'context',
+      'sources',
+    ]);
   });
 });

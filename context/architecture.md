@@ -626,6 +626,12 @@ decided 2026-12-15).
   - `GET /v1/context/:osis` ships with the context copy (unit 8b).
     It uses the same strong ETag and five-minute cache policy as the other
     current-pack reads.
+- **Context in the app** (unit 20, decided 2026-12-19): read from the cached
+  `context` pack, so it works offline; the app doesn't call
+  `/v1/context/:osis`. A verse uses its own entry, or else the shortest entry
+  that contains it (`apps/mobile/src/data/context.ts`). With no entry, or a
+  legacy four-file pack, the app hides the Context action. The pack holds no
+  passage bounds: the app shows the whole chapter from `bible.db`.
 - **Tests:**
   - the publish service runs against `lamp_api_test` with an in-memory Blob
     store;

@@ -143,6 +143,7 @@ Build these in `src/components/`. They take props only and use theme tokens.
   - Each action is a 44 pt target with a caption label.
   - Save active: a filled amber bookmark and the label "Saved".
   - Note active: an amber dot.
+  - Context shows only when reviewed context covers the verse.
   - **The rail sits at the bottom, below the verse, not on the right edge.** A
     right rail would narrow the verse to about 290 pt and make long verses wrap
     far more. A bottom row keeps the verse full width, stays in thumb reach, and
@@ -169,8 +170,14 @@ Build these in `src/components/`. They take props only and use theme tokens.
 - **ShareSheet**: a preview of the share image, three styles (Paper, Night,
   Amber), and the iOS share button.
 - **ContextSection**:
-  - an "About this passage" block, a "Did you know?" card and related-verse rows;
+  - an "About this passage" block, a "Did you know?" card (only when there is
+    one) and related-verse rows (a tap opens the reader);
   - the tag "AI-assisted · Reviewed · Sources", which opens the sources sheet.
+- **SourcesSheet** (T-09), title "Sources":
+  - "About these notes": "Drafted with AI and reviewed by a person before
+    publishing. They don't cite outside sources.";
+  - "Bible text": each translation's name and code, then "All public domain.";
+  - "Topic data": the credit line from the sources pack.
 - **CollectionCard**: the moment name, a count and the first verse excerpt.
 - **ListRow**: Toggle, Value + chevron, Destructive (`danger.text`). It sits in an
   inset grouped list (`bg.surface`, radius `md`).
@@ -228,6 +235,9 @@ Illustrations (Kids): simple, flat, warm vector shapes in the Kids palette:
   - The verse is centered with 32 pt side margins.
   - The action rail and the "Swipe up for more" hint sit at the bottom. Hide the
     hint after the first swipe.
+- **Context** (T-08): full screen with an inline back bar. The whole chapter in
+  the current translation, opened at the selection, which sits on `accent.soft`.
+  The ContextSection follows the chapter.
 - **Sheets**: native-style bottom sheets with a grabber, `xl` top corners,
   `bg.surface`, and a scrim (28% ink in light, 55% black in dark).
 - **Today**, from top to bottom: header, greeting, verse-of-the-day card,

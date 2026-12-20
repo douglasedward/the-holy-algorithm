@@ -8,11 +8,11 @@ Update this file after every meaningful implementation change.
 
 ## Current Goal
 
-- Unit 21: Daily ritual.
+- Unit 22: Home screen widget.
 
 ## In Progress
 
-- Unit 21: Daily ritual. Not started.
+- Unit 22: Home screen widget. Not started.
 
 ## Completed
 
@@ -210,6 +210,15 @@ Update this file after every meaningful implementation change.
     AI-drafted, reviewed and cite no outside sources;
   - `PacksProvider` also reads the `context` and `sources` packs.
   See `docs/superpowers/specs/2026-12-19-mobile-context-design.md`.
+- Unit 21, Daily ritual (2026-12-19):
+  - the Today card opens the ritual, then shows "Done today" and "Read again";
+  - R-01 to R-04 on one full-screen route, with fixed Reflect and Pray lines. A
+    ritual keeps the date and verse it opened with, and "Amen" records the day
+    once;
+  - "Your thoughts", from a row in Saved: past thoughts, editable and deletable;
+  - `lamp.db` has ordered migrations; version 2 adds `ritual_days`. The tests run
+    them on a real in-memory SQLite (`src/testing/sqlite.ts`).
+  See `docs/superpowers/specs/2026-12-19-mobile-ritual-design.md`.
 - WEB source re-pin (2026-12-17): reviewed the updated helloao `ENGWEBP` file;
   48 normalized verse records changed with no key or omitted-verse changes.
   The new SHA-256 is pinned, all references validate, and `bible.db` was
@@ -345,7 +354,8 @@ first.
 19. **Share.** Done (2026-12-18). The T-07 share sheet (Paper, Night, Amber).
 20. **Context.** Done (2026-12-19); see Completed. T-08 Context and the T-09 Sources sheet, from the
     context pack.
-21. **Daily ritual.** R-01 to R-04, with the days-this-month count.
+21. **Daily ritual.** Done (2026-12-19); see Completed. R-01 to R-04, with the
+    days-this-month count, and Your thoughts.
 22. **Home screen widget.**
     - A medium WidgetKit widget (SwiftUI, through `@bacons/apple-targets`):
       today's verse of the day with its reference, plus a quiet "Done today"
@@ -377,10 +387,25 @@ first.
 - **Unit 20 unavailable copy.** A link to a verse with no context shows the
   provisional "Context isn't available for this verse." The app's own buttons
   never lead there. Replace it with user-approved copy before publication.
+- **Unit 21 end-to-end verification.** The ritual and Your thoughts still need a
+  simulator or iPhone check in Light and Dark, with a synced pack: the keyboard
+  over the thought field, large text sizes, VoiceOver, Reduce Motion, and an
+  update over an install that already has saves and notes.
+- **Unit 21 provisional copy.** Replace with user-approved copy before
+  publication: "Leave without finishing?" / "What you wrote won't be kept.",
+  "Delete this thought?" / "You can't undo this.", "That thought isn't
+  available." and "No thoughts yet".
+- **`lamp.db` and device backups.** `expo-sqlite` keeps `lamp.db` in the app's
+  Documents folder, which iOS includes in iCloud and computer backups, so "Only
+  on this iPhone." and "Everything stays on this iPhone." may not be strictly
+  true for notes (unit 17) and ritual thoughts (unit 21). Either exclude the file
+  from backups, which loses that data when moving to a new phone, or adjust the
+  copy. Decide before publication.
 - **Unit 15 bundled pack set.** No approved pack bundle is present in
   `apps/mobile/assets/packs/` yet. Unit 15's cached sync is implemented, but
   the first-install fallback must be supplied from an approved published pack
-  and copied by `lamp pack` only after Unit 8 content approval.
+  and copied by `lamp pack` only after Unit 8 content approval. The app also has
+  no code that reads a bundled set yet, so that must be added with the files.
 - **Unit 16 empty-state copy.** Today and feed need a product-approved message
   for the case where no published pack is available. The current unavailable
   and retry messages are provisional.
@@ -415,6 +440,11 @@ first.
   truthfully. Decide in unit 9.
 
 ## Architecture Decisions
+
+- **Daily ritual, decided 2026-12-19 (unit 21):** the Reflect and Pray lines are
+  fixed app copy, the same every day, so there is no `ritual` pack and no drafting.
+  A thought belongs to its ritual day rather than to the verse's note, and people
+  can reread, edit and delete it.
 
 - **Context, decided 2026-12-19 (unit 20):** the Context screen shows the whole
   chapter, not a window around the verse or reviewed passage bounds, so it needs

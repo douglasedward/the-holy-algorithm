@@ -9,6 +9,7 @@ import { Icon } from '../../components/Icon';
 import { Text } from '../../components/Text';
 import { getPassage } from '../../data/bible';
 import { getUserDatabase, getVerseNote, useSavedVerses } from '../../data/user';
+import { ThoughtsRow } from '../../features/ritual/ThoughtsRow';
 import { textStyles } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
@@ -161,6 +162,8 @@ export default function SavedScreen() {
             value={search}
           />
         </View>
+
+        {filter === 'all' && search.trim() === '' ? <ThoughtsRow /> : null}
 
         {collections.length > 0 || otherItems.length > 0 ? (
           <View style={{ marginTop: space[24] }}>

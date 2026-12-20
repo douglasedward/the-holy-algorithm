@@ -197,7 +197,9 @@
   by the admin publish flow.
 - **Mobile:** only `src/data/` talks to SQLite.
   - `bible.ts` reads `bible.db`;
-  - `user.ts` handles saves, notes, ritual days and settings;
+  - `user.ts` opens `lamp.db` and handles saves, notes and settings;
+  - `ritual.ts` handles finished ritual days and their thoughts;
+  - `migrations.ts` holds the `lamp.db` migrations;
   - `packs.ts` handles the cached pack set and sync.
 - Run user-database migrations on startup, in order, with a schema version
   table.

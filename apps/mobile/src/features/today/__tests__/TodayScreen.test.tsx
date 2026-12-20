@@ -3,6 +3,11 @@ import { router } from 'expo-router';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import { useBiblePassage } from '../../../data/bible';
+import { migrateUserDatabase } from '../../../data/migrations';
+import { completeRitual } from '../../../data/ritual';
+import { getUserDatabase } from '../../../data/user';
+import { getSampleBibleVerse } from '../../../testing/bibleFixture';
+import { createTestDatabase } from '../../../testing/sqlite';
 import { ThemeProvider } from '../../../theme/ThemeProvider';
 import { TodayScreen } from '../TodayScreen';
 
@@ -33,9 +38,28 @@ jest.mock('../../../data/bible', () => ({
   useBiblePassage: jest.fn(() => null),
 }));
 
+jest.mock('../../../data/user', () => ({ getUserDatabase: jest.fn() }));
+
+const givenVerses = () =>
+  jest.mocked(useBiblePassage).mockImplementation((_translation, osis) => {
+    if (!osis) return null;
+    const { text, verse } = getSampleBibleVerse(osis);
+    return {
+      osis,
+      reference: osis,
+      verses: [{ osis, reference: osis, verse, text, omitted: false }],
+    };
+  });
+
 describe('TodayScreen', () => {
+  let db: ReturnType<typeof createTestDatabase>;
+
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.mocked(useBiblePassage).mockReturnValue(null);
+    db = createTestDatabase();
+    migrateUserDatabase(db);
+    jest.mocked(getUserDatabase).mockReturnValue(db);
   });
 
   afterEach(() => {
@@ -108,5 +132,54 @@ describe('TodayScreen', () => {
       appState.listener?.('active');
     });
     expect(useBiblePassage).toHaveBeenLastCalledWith('BSB', 'PHP.4.8');
+  });
+
+  it('begins the ritual when the verse is available', async () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 19, 9) });
+    givenVerses();
+    const screen = await render(
+      <ThemeProvider themeName="light">
+        <TodayScreen />
+      </ThemeProvider>,
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Begin ›' }));
+    expect(router.push).toHaveBeenCalledWith('/ritual');
+    expect(screen.queryByText('Done today')).toBeNull();
+  });
+
+  it('disables the ritual when there is no verse', async () => {
+    const screen = await render(
+      <ThemeProvider themeName="light">
+        <TodayScreen />
+      </ThemeProvider>,
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Begin ›' }));
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it('shows a finished day with the verse that was read', async () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 19, 9) });
+    givenVerses();
+    completeRitual(db, {
+      date: '2026-12-19',
+      osis: 'PHP.4.6',
+      translation: 'KJV',
+      thought: null,
+    });
+    const screen = await render(
+      <ThemeProvider themeName="light">
+        <TodayScreen />
+      </ThemeProvider>,
+    );
+
+    expect(useBiblePassage).toHaveBeenLastCalledWith('KJV', 'PHP.4.6');
+    expect(screen.getByText('PHP.4.6 · KJV')).toBeTruthy();
+    expect(screen.getByText('Done today')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Begin ›' })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Read again' }));
+    expect(router.push).toHaveBeenCalledWith('/ritual');
   });
 });

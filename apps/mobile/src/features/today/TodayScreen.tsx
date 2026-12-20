@@ -11,7 +11,8 @@ import { MomentChip } from '../../components/MomentChip';
 import { Text } from '../../components/Text';
 import { useBiblePassage } from '../../data/bible';
 import { usePacks } from '../../data/PacksProvider';
-import { getVotdOsis } from '../../data/today';
+import { useRitualDay } from '../../data/ritual';
+import { getVotdOsis, localDateKey } from '../../data/today';
 import { textStyles } from '../../theme/typography';
 import { useTheme } from '../../theme/useTheme';
 
@@ -19,8 +20,11 @@ export function TodayScreen() {
   const { colors, radius, sizes, space } = useTheme();
   const { packs, loading, syncStatus, refresh } = usePacks();
   const [today, setToday] = useState(() => new Date());
-  const votdOsis = getVotdOsis(packs.votd, today);
-  const votd = useBiblePassage('BSB', votdOsis);
+  // A finished day keeps the verse that was read, even if a later pack changes the day's verse.
+  const ritualDay = useRitualDay(localDateKey(today));
+  const votdOsis = ritualDay?.osis ?? getVotdOsis(packs.votd, today);
+  const translation = ritualDay?.translation ?? 'BSB';
+  const votd = useBiblePassage(translation, votdOsis);
   const votdText = votd?.verses
     .filter((verse) => !verse.omitted && verse.text)
     .map((verse) => verse.text)
@@ -115,7 +119,9 @@ export function TodayScreen() {
           {votd && votdText ? (
             <View style={{ gap: space[8] }}>
               <Text variant="calloutStrong">Verse of the day</Text>
-              <Text variant="verse.ref">{votd.reference} · BSB</Text>
+              <Text variant="verse.ref">
+                {votd.reference} · {translation}
+              </Text>
               <Text variant="verse.md">{votdText}</Text>
             </View>
           ) : (
@@ -139,15 +145,25 @@ export function TodayScreen() {
             </View>
           )}
 
-          <View style={styles.votdFooter}>
-            <Text variant="callout" style={{ color: colors.secondary }}>
-              Read · Reflect · Pray
-            </Text>
+          <View style={[styles.votdFooter, { gap: space[8] }]}>
+            {ritualDay ? (
+              <View style={[styles.doneToday, { gap: space[8] }]}>
+                <Icon name="checkmark" size={space[16]} color={colors.accentStrong} />
+                <Text variant="callout" style={{ color: colors.secondary }}>
+                  Done today
+                </Text>
+              </View>
+            ) : (
+              <Text variant="callout" style={{ color: colors.secondary }}>
+                Read · Reflect · Pray
+              </Text>
+            )}
             <Button
-              accessibilityHint="The daily ritual is part of a later release."
-              disabled
-              label="Begin ›"
+              disabled={!votdText}
+              label={ritualDay ? 'Read again' : 'Begin ›'}
+              onPress={() => router.push('/ritual')}
               size="m"
+              variant={ritualDay ? 'secondary' : 'primary'}
             />
           </View>
         </View>
@@ -255,7 +271,12 @@ const styles = StyleSheet.create({
   votdFooter: {
     alignItems: 'center',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
+  },
+  doneToday: {
+    alignItems: 'center',
+    flexDirection: 'row',
   },
   chips: {
     alignItems: 'flex-start',

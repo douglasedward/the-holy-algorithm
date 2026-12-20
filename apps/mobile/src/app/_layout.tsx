@@ -42,6 +42,19 @@ export default function RootLayout() {
             <Stack.Screen name="moment/[id]" />
             <Stack.Screen name="context/[osis]" />
             <Stack.Screen
+              name="ritual/index"
+              options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+            />
+            <Stack.Screen name="ritual/thoughts" />
+            <Stack.Screen
+              name="ritual/thought/[date]"
+              options={{
+                presentation: 'formSheet',
+                sheetAllowedDetents: [0.92],
+                sheetGrabberVisible: true,
+              }}
+            />
+            <Stack.Screen
               name="context/sources"
               options={{
                 presentation: 'formSheet',

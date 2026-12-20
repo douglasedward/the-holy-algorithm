@@ -169,7 +169,10 @@ runtime fetches from GitHub or third-party Bible APIs.
     "About this passage", "Did you know?", related verses, and an "AI-assisted · Reviewed · Sources"
     tag that opens a sources sheet.
 - **Daily ritual:** Read, Reflect (an optional private thought), Pray, then Done
-  ("You showed up today." and "12 days this month"). No confetti, no streak.
+  ("You showed up today." and "12 days this month"). The Reflect and Pray lines
+  are the same every day. No confetti, no streak.
+- **Your thoughts:** past ritual thoughts, newest first, opened from a row in
+  Saved. Each opens its day's verse and can be edited or deleted.
 - **Home screen widget:** a medium widget showing today's verse of the day with
   its reference and translation, and a quiet "Done today" check once the ritual
   is complete. Tapping it opens today's ritual. It works offline and follows

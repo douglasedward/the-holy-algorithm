@@ -2,6 +2,8 @@ import type { Translation } from '@lamp/shared/schemas';
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 
+import { migrateUserDatabase } from './migrations';
+
 let userDatabase: SQLiteDatabase | null = null;
 const savedVerseListeners = new Map<string, Set<() => void>>();
 const verseNoteListeners = new Map<string, Set<() => void>>();
@@ -53,24 +55,8 @@ export function getUserDatabase(): SQLiteDatabase {
   if (userDatabase) return userDatabase;
 
   const db = openDatabaseSync('lamp.db');
-  db.execSync(`
-    PRAGMA journal_mode = WAL;
-    CREATE TABLE IF NOT EXISTS schema_version (
-      version INTEGER PRIMARY KEY
-    );
-    CREATE TABLE IF NOT EXISTS saved_verses (
-      osis TEXT PRIMARY KEY,
-      translation TEXT NOT NULL CHECK (translation IN ('BSB', 'KJV', 'WEB')),
-      moment_id TEXT,
-      created_at INTEGER NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS verse_notes (
-      osis TEXT PRIMARY KEY,
-      note TEXT NOT NULL,
-      updated_at INTEGER NOT NULL
-    );
-    INSERT OR IGNORE INTO schema_version (version) VALUES (1);
-  `);
+  db.execSync('PRAGMA journal_mode = WAL');
+  migrateUserDatabase(db);
   userDatabase = db;
   return db;
 }

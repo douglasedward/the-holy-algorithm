@@ -128,7 +128,7 @@ and records the version in Postgres.
   - `drafts`: the curated content, one row per item with its status
     (draft/approved/rejected); the approved rows are the content: moment
     verse lists and the 365-day verse of the day (unit 7), later new-reader
-    notes, context, ritual and Kids items (see "Moments Content and Packs");
+    notes, context and Kids items (see "Moments Content and Packs");
   - `datasets` and `dataset_files`: the credited third-party datasets (Holy
     Algorithm) and their pinned files (see "Dataset Credits");
   - `pack_versions` and `pack_files`: every published version, its files'
@@ -138,8 +138,7 @@ and records the version in Postgres.
   - `counters_daily` (date, metric, key, count).
 - **Data packs (Vercel Blob behind the CDN):**
   - immutable files at `/packs/{version}/{name}.json`: `moments`, `votd`,
-    `helplines`, `sources`, `notes` and `context` (unit 8), later `ritual` and
-    `kids`;
+    `helplines`, `sources`, `notes` and `context` (unit 8), later `kids`;
   - `GET /v1/packs/manifest` names the current version and file hashes. It has
     `Cache-Control: public, max-age=300` and an ETag;
   - pack files are cached for a year (`public, max-age=31536000`). Vercel Blob
@@ -153,13 +152,18 @@ and records the version in Postgres.
   is reproducible and changes only when the text is deliberately re-pinned, so
   a clone can build the app without running the pipeline.
 - **App `lamp.db` (on the device):**
-  - `schema_version`: the ordered mobile migration version;
+  - `schema_version`: the applied migration versions. The migrations are an
+    ordered list in `apps/mobile/src/data/migrations.ts`, each applied once in
+    its own transaction; a shipped one is never edited;
   - `saved_verses`: OSIS reference, translation, optional moment ID and save
     timestamp; no verse text is stored;
   - `verse_notes`: OSIS reference, private note text and update timestamp;
     note text remains exclusively on the device, is never synced or logged,
     and is not transmitted to Lamp's server;
-  - later migrations add ritual completions and settings;
+  - `ritual_days`: one row per finished daily ritual, keyed by the local date
+    it was opened on, with the OSIS reference, translation, optional private
+    thought and completion time. Like notes, thoughts never leave the device;
+  - later migrations add settings;
   - the cached current pack set.
   The first launch uses a pack set bundled with the binary, so the app works
   offline from install.
@@ -544,8 +548,9 @@ decided 2026-12-15).
     never call OpenAI.
 - **Staged drafting** (decided 2026-12-15): unit 7 drafts the moment lists
   (10 × 12) and the verse of the day (365). Unit 8 drafts new-reader notes and
-  context copy only for verses approved in the admin tool (unit 8b). Ritual
-  prompts come with unit 21, Kids explanations with unit 26.
+  context copy only for verses approved in the admin tool (unit 8b). Kids
+  explanations come with unit 26. The ritual has no drafted content: its Reflect
+  and Pray lines are fixed app copy (decided 2026-12-19).
 - **`drafts` table:** one row per item, so the admin tool (unit 8) can approve
   or reject one at a time or in bulk by group:
   - `kind` (`moment_verse` or `votd`), `group_key` (the moment ID, or the
@@ -574,7 +579,7 @@ decided 2026-12-15).
     from the `datasets` table, so the app's Sources and credits screen reads
     them offline (invariant 10).
   `sources` in a content file lists the dataset IDs it draws on
-  (`["holy_algorithm"]`). Later units add `notes`, `context`, `ritual` and
+  (`["holy_algorithm"]`). Later units add `notes`, `context` and
   `kids` files with their own schemas.
 - **Publishing (one builder):** `apps/api/src/services/publish.ts`:
   1. takes an advisory lock and reserves a new version;

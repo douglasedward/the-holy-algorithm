@@ -11,11 +11,7 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('expo-sqlite', () => ({
-  openDatabaseSync: () => ({
-    execSync: jest.fn(),
-    getFirstSync: jest.fn(() => null),
-    runSync: jest.fn(),
-  }),
+  openDatabaseSync: () => jest.requireActual('../../../testing/sqlite').createTestDatabase(),
   useSQLiteContext: () => ({}),
 }));
 

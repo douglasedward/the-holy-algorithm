@@ -153,7 +153,19 @@ Build these in `src/components/`. They take props only and use theme tokens.
 - **RitualStep**:
   - close button, progress dots (3) and centered content;
   - one full-width primary button: "Continue", then "Amen" on step 3;
-  - no tab bar.
+  - no tab bar;
+  - Reflect: "What stays with you from this verse?", with a ThoughtInput;
+  - Pray: "Take a quiet moment to pray." and "Bring God whatever this verse
+    stirred in you. Your own words are enough.";
+  - Done: "You showed up today.", "12 days this month" ("1 day this month") and
+    "Back to Today";
+  - steps change with a 200 ms crossfade.
+- **ThoughtInput**: a multiline field, "Write a thought, if you like…", with
+  "Only on this iPhone." under it.
+- **ThoughtsRow** and **Your thoughts**: the Saved row shows a count and is hidden
+  with no thoughts, while searching and under With notes. The list shows the
+  date, the reference with its translation, and the thought. An entry opens as a
+  sheet with the verse, Save / Cancel and "Delete thought".
 - **SupportCard**: on `support.bg`, a heading, one line of text, a filled
   `support.text` call button and an outlined text button, plus a dismiss
   control.

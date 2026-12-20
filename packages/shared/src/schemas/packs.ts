@@ -146,7 +146,7 @@ export const ContextPack = z.strictObject({
 });
 export type ContextPack = z.infer<typeof ContextPack>;
 
-/** The files of a pack version (unit 7). Later units add notes, context, ritual and kids. */
+/** The files of a pack version (unit 7). Later units add notes, context and kids. */
 export const PackName = z.enum(['moments', 'votd', 'helplines', 'sources', 'notes', 'context']);
 export type PackName = z.infer<typeof PackName>;
 
